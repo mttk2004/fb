@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { MessageSquare, MessageCircle, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -6,6 +6,7 @@ import { chatApi } from '@/features/chat/api/chatApi';
 import { profileApi } from '@/features/profile/api/profileApi';
 import { useChatStore } from '@/features/chat/stores/useChatStore';
 import { Avatar } from '@/components/ui/Avatar';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { formatRelativeTime } from '@/lib/utils';
 import { ConversationSummary, UserProfile } from '@/types';
 
@@ -20,6 +21,7 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
 }) => {
   const queryClient = useQueryClient();
   const { openChat, activeTarget, closeChat } = useChatStore();
+  const [conversationToDelete, setConversationToDelete] = useState<{ userId: string; name: string } | null>(null);
 
   const { data: conversations = [], isLoading } = useQuery({
     queryKey: ['chat', 'conversations'],
@@ -50,6 +52,7 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
     mutationFn: (otherUserId: string) => chatApi.deleteConversation(otherUserId),
     onSuccess: (_, otherUserId) => {
       toast.success('Đã xóa cuộc trò chuyện');
+      setConversationToDelete(null);
       queryClient.invalidateQueries({ queryKey: ['chat', 'conversations'] });
       queryClient.invalidateQueries({ queryKey: ['chat', 'unread-count'] });
       queryClient.invalidateQueries({ queryKey: ['chat', 'messages', otherUserId] });
@@ -59,14 +62,13 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
     },
     onError: () => {
       toast.error('Không thể xóa cuộc trò chuyện');
+      setConversationToDelete(null);
     },
   });
 
-  const handleDeleteConversation = (e: React.MouseEvent, otherUserId: string) => {
+  const handleDeleteConversation = (e: React.MouseEvent, otherUserId: string, name: string) => {
     e.stopPropagation();
-    if (window.confirm('Bạn có chắc chắn muốn xóa cuộc trò chuyện này không?')) {
-      deleteConversationMutation.mutate(otherUserId);
-    }
+    setConversationToDelete({ userId: otherUserId, name });
   };
 
   if (!isOpen) return null;
@@ -143,7 +145,7 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
                       <span className="w-2 h-2 rounded-full bg-fb-primary" />
                     )}
                     <button
-                      onClick={(e) => handleDeleteConversation(e, conv.otherUserId)}
+                      onClick={(e) => handleDeleteConversation(e, conv.otherUserId, displayName)}
                       className="p-1.5 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-rose-500 opacity-0 group-hover:opacity-100 transition-opacity"
                       title="Xóa cuộc trò chuyện"
                     >
@@ -156,6 +158,22 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
           )}
         </div>
       </div>
+
+      {/* Modal xác nhận xóa cuộc trò chuyện */}
+      <ConfirmModal
+        isOpen={Boolean(conversationToDelete)}
+        onClose={() => setConversationToDelete(null)}
+        onConfirm={() => {
+          if (conversationToDelete) {
+            deleteConversationMutation.mutate(conversationToDelete.userId);
+          }
+        }}
+        title="Xóa cuộc trò chuyện?"
+        message={`Bạn có chắc chắn muốn xóa toàn bộ tin nhắn trong cuộc trò chuyện với ${conversationToDelete?.name || 'người dùng này'} không? Thao tác này không thể hoàn tác.`}
+        confirmText="Xóa"
+        cancelText="Hủy"
+        isLoading={deleteConversationMutation.isPending}
+      />
     </>
   );
 };

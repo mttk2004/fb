@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Check, Heart, MessageCircle, UserPlus, Bell, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { notificationApi } from '@/features/notification/api/notificationApi';
 import { Avatar } from '@/components/ui/Avatar';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { formatRelativeTime, formatFullDateTime } from '@/lib/utils';
 import { NotificationType, NotificationResponse } from '@/types';
 
@@ -16,6 +18,10 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
   onClose,
 }) => {
   const queryClient = useQueryClient();
+  const [deleteTarget, setDeleteTarget] = useState<{
+    type: 'all' | 'single';
+    id?: string;
+  } | null>(null);
 
   const { data: notifications = [], isLoading } = useQuery({
     queryKey: ['notifications'],
@@ -42,16 +48,28 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
   const deleteNotificationMutation = useMutation({
     mutationFn: (id: string) => notificationApi.deleteNotification(id),
     onSuccess: () => {
+      toast.success('Đã xóa thông báo');
+      setDeleteTarget(null);
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
       queryClient.invalidateQueries({ queryKey: ['notifications', 'unread-count'] });
+    },
+    onError: () => {
+      toast.error('Không thể xóa thông báo');
+      setDeleteTarget(null);
     },
   });
 
   const clearAllMutation = useMutation({
     mutationFn: () => notificationApi.clearAllNotifications(),
     onSuccess: () => {
+      toast.success('Đã xóa tất cả thông báo');
+      setDeleteTarget(null);
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
       queryClient.invalidateQueries({ queryKey: ['notifications', 'unread-count'] });
+    },
+    onError: () => {
+      toast.error('Không thể xóa thông báo');
+      setDeleteTarget(null);
     },
   });
 
@@ -105,11 +123,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
                   Đã đọc
                 </button>
                 <button
-                  onClick={() => {
-                    if (window.confirm('Bạn có chắc muốn xóa tất cả thông báo không?')) {
-                      clearAllMutation.mutate();
-                    }
-                  }}
+                  onClick={() => setDeleteTarget({ type: 'all' })}
                   className="text-xs font-semibold text-rose-500 hover:text-rose-600 hover:underline flex items-center gap-1"
                   title="Xóa tất cả thông báo"
                 >
@@ -180,7 +194,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      deleteNotificationMutation.mutate(notif.id);
+                      setDeleteTarget({ type: 'single', id: notif.id });
                     }}
                     className="opacity-0 group-hover:opacity-100 p-1.5 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-rose-500 transition-all"
                     title="Xóa thông báo này"
@@ -193,6 +207,28 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
           )}
         </div>
       </div>
+
+      {/* Modal xác nhận xóa thông báo */}
+      <ConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => {
+          if (deleteTarget?.type === 'all') {
+            clearAllMutation.mutate();
+          } else if (deleteTarget?.type === 'single' && deleteTarget.id) {
+            deleteNotificationMutation.mutate(deleteTarget.id);
+          }
+        }}
+        title={deleteTarget?.type === 'all' ? 'Xóa tất cả thông báo?' : 'Xóa thông báo?'}
+        message={
+          deleteTarget?.type === 'all'
+            ? 'Bạn có chắc chắn muốn xóa toàn bộ thông báo không? Thao tác này không thể hoàn tác.'
+            : 'Bạn có chắc chắn muốn xóa thông báo này không?'
+        }
+        confirmText="Xóa"
+        cancelText="Hủy"
+        isLoading={clearAllMutation.isPending || deleteNotificationMutation.isPending}
+      />
     </>
   );
 };
