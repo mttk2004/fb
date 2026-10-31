@@ -1,6 +1,6 @@
 import React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Check, Heart, MessageCircle, UserPlus, Bell } from 'lucide-react';
+import { Check, Heart, MessageCircle, UserPlus, Bell, Trash2 } from 'lucide-react';
 import { notificationApi } from '@/features/notification/api/notificationApi';
 import { Avatar } from '@/components/ui/Avatar';
 import { formatRelativeTime, formatFullDateTime } from '@/lib/utils';
@@ -33,6 +33,22 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
 
   const markAllReadMutation = useMutation({
     mutationFn: () => notificationApi.markAllAsRead(),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['notifications', 'unread-count'] });
+    },
+  });
+
+  const deleteNotificationMutation = useMutation({
+    mutationFn: (id: string) => notificationApi.deleteNotification(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['notifications', 'unread-count'] });
+    },
+  });
+
+  const clearAllMutation = useMutation({
+    mutationFn: () => notificationApi.clearAllNotifications(),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
       queryClient.invalidateQueries({ queryKey: ['notifications', 'unread-count'] });
@@ -77,13 +93,32 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
           <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
             Thông báo
           </h3>
-          <button
-            onClick={() => markAllReadMutation.mutate()}
-            className="text-xs font-semibold text-fb-primary hover:underline flex items-center gap-1"
-          >
-            <Check className="w-3.5 h-3.5" />
-            Đánh dấu đã đọc tất cả
-          </button>
+          <div className="flex items-center gap-3">
+            {notifications.length > 0 && (
+              <>
+                <button
+                  onClick={() => markAllReadMutation.mutate()}
+                  className="text-xs font-semibold text-fb-primary hover:underline flex items-center gap-1"
+                  title="Đánh dấu tất cả là đã đọc"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  Đã đọc
+                </button>
+                <button
+                  onClick={() => {
+                    if (window.confirm('Bạn có chắc muốn xóa tất cả thông báo không?')) {
+                      clearAllMutation.mutate();
+                    }
+                  }}
+                  className="text-xs font-semibold text-rose-500 hover:text-rose-600 hover:underline flex items-center gap-1"
+                  title="Xóa tất cả thông báo"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Xóa tất cả
+                </button>
+              </>
+            )}
+          </div>
         </div>
 
         {/* List */}
@@ -112,7 +147,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
                 onClick={() => {
                   if (!notif.isRead) markReadMutation.mutate(notif.id);
                 }}
-                className={`flex items-start gap-3 p-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer ${
+                className={`group relative flex items-start gap-3 p-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer ${
                   !notif.isRead ? 'bg-blue-50/50 dark:bg-blue-950/20' : ''
                 }`}
               >
@@ -124,7 +159,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
                   />
                   {getActionIcon(notif.type)}
                 </div>
-                <div className="flex-1 min-w-0">
+                <div className="flex-1 min-w-0 pr-2">
                   <p className="text-xs text-slate-800 dark:text-slate-200 leading-snug">
                     <span className="font-semibold text-slate-900 dark:text-slate-100">
                       {notif.actor?.fullName || 'Người dùng'}
@@ -138,9 +173,21 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
                     {formatRelativeTime(notif.createdAt)}
                   </p>
                 </div>
-                {!notif.isRead && (
-                  <span className="w-2.5 h-2.5 rounded-full bg-fb-primary shrink-0 self-center" />
-                )}
+                <div className="shrink-0 flex items-center gap-1 self-center">
+                  {!notif.isRead && (
+                    <span className="w-2.5 h-2.5 rounded-full bg-fb-primary" />
+                  )}
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      deleteNotificationMutation.mutate(notif.id);
+                    }}
+                    className="opacity-0 group-hover:opacity-100 p-1.5 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-rose-500 transition-all"
+                    title="Xóa thông báo này"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             ))
           )}
