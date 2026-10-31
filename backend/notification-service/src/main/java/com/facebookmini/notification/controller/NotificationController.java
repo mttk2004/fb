@@ -60,4 +60,12 @@ public class NotificationController {
         notificationService.deleteNotification(id, currentUserId);
         return ResponseEntity.ok(ApiResponse.success());
     }
+
+    @DeleteMapping
+    public ResponseEntity<ApiResponse<Void>> clearAllNotifications(
+            @CurrentUserId String currentUserId
+    ) {
+        notificationService.clearAllNotifications(currentUserId);
+        return ResponseEntity.ok(ApiResponse.success());
+    }
 }

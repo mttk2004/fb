@@ -104,4 +104,10 @@ public class NotificationService {
         notificationRepository.save(notification);
         log.info("Đã xóa mềm thông báo: id={}, recipientId={}", notificationId, recipientId);
     }
+
+    @Transactional
+    public void clearAllNotifications(String recipientId) {
+        int deletedCount = notificationRepository.softDeleteAllByRecipientId(recipientId, Instant.now());
+        log.info("Đã xóa mềm toàn bộ {} thông báo của user: {}", deletedCount, recipientId);
+    }
 }

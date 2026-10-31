@@ -28,4 +28,8 @@ public interface NotificationRepository extends JpaRepository<Notification, Stri
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE Notification n SET n.isRead = true, n.updatedAt = :now WHERE n.recipientId = :recipientId AND n.isRead = false AND n.deleted = false")
     int markAllAsReadByRecipientId(@Param("recipientId") String recipientId, @Param("now") Instant now);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE Notification n SET n.deleted = true, n.deletedAt = :now, n.deletedBy = :recipientId, n.updatedAt = :now WHERE n.recipientId = :recipientId AND n.deleted = false")
+    int softDeleteAllByRecipientId(@Param("recipientId") String recipientId, @Param("now") Instant now);
 }

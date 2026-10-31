@@ -93,4 +93,15 @@ class NotificationServiceTest {
         assertTrue(result.isEmpty());
         verify(notificationRepository).save(any(Notification.class));
     }
+
+    @Test
+    @DisplayName("clearAllNotifications should invoke repository bulk soft-delete")
+    void testClearAllNotifications() {
+        when(notificationRepository.softDeleteAllByRecipientId(eq("user-1"), any(java.time.Instant.class)))
+                .thenReturn(5);
+
+        assertDoesNotThrow(() -> notificationService.clearAllNotifications("user-1"));
+
+        verify(notificationRepository).softDeleteAllByRecipientId(eq("user-1"), any(java.time.Instant.class));
+    }
 }
