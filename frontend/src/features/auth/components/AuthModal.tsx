@@ -20,6 +20,45 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');
   const [otp, setOtp] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const clearFieldError = (field: string) => {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const switchMode = (newMode: 'login' | 'register' | 'verify') => {
+    setMode(newMode);
+    setFieldErrors({});
+  };
+
+  const handleApiError = (err: any, defaultMessage: string) => {
+    const data = err.response?.data;
+    const errorsList: Array<{ field?: string; reason?: string }> = data?.errors || [];
+
+    if (Array.isArray(errorsList) && errorsList.length > 0) {
+      const newErrors: Record<string, string> = {};
+      const reasons: string[] = [];
+      errorsList.forEach((e) => {
+        if (e.field && e.reason) {
+          newErrors[e.field] = e.reason;
+          reasons.push(e.reason);
+        }
+      });
+      if (Object.keys(newErrors).length > 0) {
+        setFieldErrors(newErrors);
+        toast.error(reasons.join('\n') || data?.message || defaultMessage);
+        return;
+      }
+    }
+
+    const msg = data?.message || defaultMessage;
+    toast.error(msg);
+  };
 
   const loginMutation = useMutation({
     mutationFn: (credentials: { username: string; password: string }) => authApi.login(credentials),
@@ -29,8 +68,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
       onClose();
     },
     onError: (err: any) => {
-      const msg = err.response?.data?.message || err.response?.data?.errors?.[0]?.reason || 'Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.';
-      toast.error(msg);
+      handleApiError(err, 'Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.');
     },
   });
 
@@ -38,11 +76,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
     mutationFn: () => authApi.register({ email, password, username, fullName }),
     onSuccess: (data) => {
       toast.success(data.message || 'Đăng ký thành công! Vui lòng nhập mã OTP.');
-      setMode('verify');
+      switchMode('verify');
     },
     onError: (err: any) => {
-      const msg = err.response?.data?.message || err.response?.data?.errors?.[0]?.reason || 'Đăng ký không thành công. Tên người dùng hoặc email có thể đã tồn tại.';
-      toast.error(msg);
+      handleApiError(err, 'Đăng ký không thành công. Vui lòng kiểm tra lại thông tin.');
     },
   });
 
@@ -57,13 +94,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
       });
     },
     onError: (err: any) => {
-      const msg = err.response?.data?.message || 'Mã OTP không đúng hoặc đã hết hạn.';
-      toast.error(msg);
+      handleApiError(err, 'Mã OTP không đúng hoặc đã hết hạn.');
     },
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setFieldErrors({});
     if (mode === 'login') {
       loginMutation.mutate({ username: usernameOrEmail, password });
     } else if (mode === 'register') {
@@ -114,10 +151,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 required
                 maxLength={6}
                 value={otp}
-                onChange={(e) => setOtp(e.target.value)}
+                onChange={(e) => {
+                  setOtp(e.target.value);
+                  clearFieldError('otp');
+                }}
                 placeholder="Ví dụ: 123456"
-                className="w-full px-3 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 border-none focus:ring-1 focus:ring-fb-primary text-slate-900 dark:text-slate-100 font-mono text-center text-lg tracking-widest font-bold"
+                className={`w-full px-3 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-mono text-center text-lg tracking-widest font-bold transition-colors ${
+                  fieldErrors.otp
+                    ? 'border border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
+                    : 'border-none focus:ring-1 focus:ring-fb-primary'
+                }`}
               />
+              {fieldErrors.otp && (
+                <p className="text-[11px] text-rose-500 font-medium mt-1 text-center animate-fade-in">
+                  {fieldErrors.otp}
+                </p>
+              )}
             </div>
           </div>
         )}
@@ -132,10 +181,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 type="text"
                 required
                 value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
+                onChange={(e) => {
+                  setFullName(e.target.value);
+                  clearFieldError('fullName');
+                }}
                 placeholder="Ví dụ: Nguyễn Văn A"
-                className="w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border-none focus:ring-1 focus:ring-fb-primary text-slate-900 dark:text-slate-100"
+                className={`w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 transition-colors ${
+                  fieldErrors.fullName
+                    ? 'border border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
+                    : 'border-none focus:ring-1 focus:ring-fb-primary'
+                }`}
               />
+              {fieldErrors.fullName && (
+                <p className="text-[11px] text-rose-500 font-medium mt-1 animate-fade-in">
+                  {fieldErrors.fullName}
+                </p>
+              )}
             </div>
 
             <div>
@@ -145,12 +206,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
               <input
                 type="text"
                 required
-                pattern="^[a-zA-Z0-9_]{4,50}$"
                 value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                onChange={(e) => {
+                  setUsername(e.target.value);
+                  clearFieldError('username');
+                }}
                 placeholder="Ví dụ: nguyen_a"
-                className="w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border-none focus:ring-1 focus:ring-fb-primary text-slate-900 dark:text-slate-100"
+                className={`w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 transition-colors ${
+                  fieldErrors.username
+                    ? 'border border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
+                    : 'border-none focus:ring-1 focus:ring-fb-primary'
+                }`}
               />
+              {fieldErrors.username && (
+                <p className="text-[11px] text-rose-500 font-medium mt-1 animate-fade-in">
+                  {fieldErrors.username}
+                </p>
+              )}
             </div>
 
             <div>
@@ -161,10 +233,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 type="email"
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  clearFieldError('email');
+                }}
                 placeholder="name@example.com"
-                className="w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border-none focus:ring-1 focus:ring-fb-primary text-slate-900 dark:text-slate-100"
+                className={`w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 transition-colors ${
+                  fieldErrors.email
+                    ? 'border border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
+                    : 'border-none focus:ring-1 focus:ring-fb-primary'
+                }`}
               />
+              {fieldErrors.email && (
+                <p className="text-[11px] text-rose-500 font-medium mt-1 animate-fade-in">
+                  {fieldErrors.email}
+                </p>
+              )}
             </div>
           </>
         )}
@@ -178,10 +262,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
               type="text"
               required
               value={usernameOrEmail}
-              onChange={(e) => setUsernameOrEmail(e.target.value)}
+              onChange={(e) => {
+                setUsernameOrEmail(e.target.value);
+                clearFieldError('username');
+                clearFieldError('usernameOrEmail');
+              }}
               placeholder="kiettest hoặc name@example.com"
-              className="w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border-none focus:ring-1 focus:ring-fb-primary text-slate-900 dark:text-slate-100"
+              className={`w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 transition-colors ${
+                fieldErrors.username || fieldErrors.usernameOrEmail
+                  ? 'border border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
+                  : 'border-none focus:ring-1 focus:ring-fb-primary'
+              }`}
             />
+            {(fieldErrors.username || fieldErrors.usernameOrEmail) && (
+              <p className="text-[11px] text-rose-500 font-medium mt-1 animate-fade-in">
+                {fieldErrors.username || fieldErrors.usernameOrEmail}
+              </p>
+            )}
           </div>
         )}
 
@@ -194,10 +291,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
               type="password"
               required
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                clearFieldError('password');
+              }}
               placeholder="••••••••"
-              className="w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border-none focus:ring-1 focus:ring-fb-primary text-slate-900 dark:text-slate-100"
+              className={`w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 transition-colors ${
+                fieldErrors.password
+                  ? 'border border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
+                  : 'border-none focus:ring-1 focus:ring-fb-primary'
+              }`}
             />
+            {fieldErrors.password && (
+              <p className="text-[11px] text-rose-500 font-medium mt-1 animate-fade-in">
+                {fieldErrors.password}
+              </p>
+            )}
           </div>
         )}
 
@@ -232,7 +341,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
               Chưa có tài khoản?{' '}
               <button
                 type="button"
-                onClick={() => setMode('register')}
+                onClick={() => switchMode('register')}
                 className="text-fb-primary font-semibold hover:underline"
               >
                 Đăng ký ngay
@@ -243,7 +352,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
               Đã có tài khoản?{' '}
               <button
                 type="button"
-                onClick={() => setMode('login')}
+                onClick={() => switchMode('login')}
                 className="text-fb-primary font-semibold hover:underline"
               >
                 Đăng nhập
@@ -252,7 +361,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
           ) : (
             <button
               type="button"
-              onClick={() => setMode('login')}
+              onClick={() => switchMode('login')}
               className="text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 flex items-center justify-center gap-1 mx-auto"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
