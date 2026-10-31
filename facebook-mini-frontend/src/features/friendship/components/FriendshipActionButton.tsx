@@ -1,0 +1,443 @@
+import React, { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { 
+  UserPlus, 
+  UserCheck, 
+  UserMinus, 
+  UserX, 
+  Ban, 
+  Unlock, 
+  ChevronDown, 
+  Loader2, 
+  MoreHorizontal,
+  Check,
+  Clock
+} from 'lucide-react';
+import { friendApi } from '@/features/friendship/api/friendApi';
+import { FriendshipStatus } from '@/types';
+import { Modal } from '@/components/ui/Modal';
+import { toast } from 'sonner';
+
+interface FriendshipActionButtonProps {
+  targetUserId: string;
+  targetUserName?: string;
+  className?: string;
+}
+
+export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
+  targetUserId,
+  targetUserName = 'người dùng này',
+  className = '',
+}) => {
+  const queryClient = useQueryClient();
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [confirmModal, setConfirmModal] = useState<{
+    type: 'unfriend' | 'block' | 'cancelRequest' | null;
+    title: string;
+    description: string;
+  }>({
+    type: null,
+    title: '',
+    description: '',
+  });
+
+  // Query quan hệ hiện tại
+  const { data: status, isLoading } = useQuery({
+    queryKey: ['friendship-status', targetUserId],
+    queryFn: () => friendApi.getStatus(targetUserId),
+    enabled: Boolean(targetUserId),
+  });
+
+  const invalidateFriendData = () => {
+    queryClient.invalidateQueries({ queryKey: ['friendship-status', targetUserId] });
+    queryClient.invalidateQueries({ queryKey: ['friends', targetUserId] });
+    queryClient.invalidateQueries({ queryKey: ['friends-count', targetUserId] });
+    queryClient.invalidateQueries({ queryKey: ['mutual-friends', targetUserId] });
+    queryClient.invalidateQueries({ queryKey: ['mutual-count', targetUserId] });
+    queryClient.invalidateQueries({ queryKey: ['posts', 'feed'] });
+  };
+
+  // Các mutations
+  const sendRequestMutation = useMutation({
+    mutationFn: () => friendApi.sendRequest(targetUserId),
+    onSuccess: () => {
+      toast.success(`Đã gửi lời mời kết bạn đến ${targetUserName}`);
+      invalidateFriendData();
+    },
+    onError: () => toast.error('Không thể gửi lời mời kết bạn'),
+  });
+
+  const acceptRequestMutation = useMutation({
+    mutationFn: () => friendApi.acceptRequest(targetUserId),
+    onSuccess: () => {
+      toast.success(`Đã chấp nhận lời mời kết bạn của ${targetUserName}`);
+      invalidateFriendData();
+    },
+    onError: () => toast.error('Không thể chấp nhận lời mời kết bạn'),
+  });
+
+  const rejectRequestMutation = useMutation({
+    mutationFn: () => friendApi.rejectRequest(targetUserId),
+    onSuccess: () => {
+      toast.success(`Đã từ chối lời mời kết bạn`);
+      invalidateFriendData();
+    },
+    onError: () => toast.error('Không thể từ chối lời mời kết bạn'),
+  });
+
+  const cancelRequestMutation = useMutation({
+    mutationFn: () => friendApi.cancelRequest(targetUserId),
+    onSuccess: () => {
+      toast.success(`Đã hủy lời mời kết bạn`);
+      invalidateFriendData();
+      setConfirmModal({ type: null, title: '', description: '' });
+    },
+    onError: () => toast.error('Không thể hủy lời mời kết bạn'),
+  });
+
+  const unfriendMutation = useMutation({
+    mutationFn: () => friendApi.unfriend(targetUserId),
+    onSuccess: () => {
+      toast.success(`Đã hủy kết bạn với ${targetUserName}`);
+      invalidateFriendData();
+      setConfirmModal({ type: null, title: '', description: '' });
+    },
+    onError: () => toast.error('Không thể hủy kết bạn'),
+  });
+
+  const blockMutation = useMutation({
+    mutationFn: () => friendApi.blockUser(targetUserId),
+    onSuccess: () => {
+      toast.success(`Đã chặn ${targetUserName}`);
+      invalidateFriendData();
+      setConfirmModal({ type: null, title: '', description: '' });
+    },
+    onError: () => toast.error('Không thể chặn người dùng'),
+  });
+
+  const unblockMutation = useMutation({
+    mutationFn: () => friendApi.unblockUser(targetUserId),
+    onSuccess: () => {
+      toast.success(`Đã bỏ chặn ${targetUserName}`);
+      invalidateFriendData();
+    },
+    onError: () => toast.error('Không thể bỏ chặn người dùng'),
+  });
+
+  const isPendingAction =
+    sendRequestMutation.isPending ||
+    acceptRequestMutation.isPending ||
+    rejectRequestMutation.isPending ||
+    cancelRequestMutation.isPending ||
+    unfriendMutation.isPending ||
+    blockMutation.isPending ||
+    unblockMutation.isPending;
+
+  if (isLoading) {
+    return (
+      <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 text-xs ${className}`}>
+        <Loader2 className="w-4 h-4 animate-spin" />
+        <span>Đang kiểm tra...</span>
+      </div>
+    );
+  }
+
+  // 1. Trạng thái đã là bạn bè (FRIENDS hoặc ACCEPTED)
+  if (status === FriendshipStatus.FRIENDS || status === FriendshipStatus.ACCEPTED) {
+    return (
+      <div className={`relative inline-block ${className}`}>
+        <button
+          onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+          disabled={isPendingAction}
+          className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm"
+        >
+          {isPendingAction ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          ) : (
+            <UserCheck className="w-3.5 h-3.5 text-fb-primary" />
+          )}
+          <span>Bạn bè</span>
+          <ChevronDown className="w-3.5 h-3.5 text-slate-500 ml-0.5" />
+        </button>
+
+        {isDropdownOpen && (
+          <>
+            <div
+              className="fixed inset-0 z-20"
+              onClick={() => setIsDropdownOpen(false)}
+            />
+            <div className="absolute right-0 mt-1 w-52 bg-surface-light dark:bg-surface-dark rounded-xl shadow-xl border border-divider-light/80 dark:border-divider-dark py-1.5 z-30 animate-in fade-in zoom-in-95 duration-100 text-xs">
+              <button
+                onClick={() => {
+                  setIsDropdownOpen(false);
+                  setConfirmModal({
+                    type: 'unfriend',
+                    title: `Hủy kết bạn với ${targetUserName}?`,
+                    description: `Bạn có chắc chắn muốn hủy kết bạn với ${targetUserName}? Hai người sẽ không còn nhìn thấy bài viết riêng tư dành cho bạn bè của nhau.`,
+                  });
+                }}
+                className="w-full px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 text-red-600 dark:text-red-400 font-medium transition-colors"
+              >
+                <UserMinus className="w-4 h-4" />
+                <span>Hủy kết bạn</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  setIsDropdownOpen(false);
+                  setConfirmModal({
+                    type: 'block',
+                    title: `Chặn ${targetUserName}?`,
+                    description: `${targetUserName} sẽ không thể xem bài viết của bạn, không thể tìm thấy trang cá nhân hoặc gửi lời mời kết bạn cho bạn nữa.`,
+                  });
+                }}
+                className="w-full px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 text-slate-700 dark:text-slate-300 transition-colors"
+              >
+                <Ban className="w-4 h-4 text-slate-500" />
+                <span>Chặn người dùng</span>
+              </button>
+            </div>
+          </>
+        )}
+
+        {/* Modal xác nhận */}
+        <ConfirmActionModal
+          isOpen={Boolean(confirmModal.type)}
+          onClose={() => setConfirmModal({ type: null, title: '', description: '' })}
+          onConfirm={() => {
+            if (confirmModal.type === 'unfriend') unfriendMutation.mutate();
+            if (confirmModal.type === 'block') blockMutation.mutate();
+          }}
+          isLoading={isPendingAction}
+          title={confirmModal.title}
+          description={confirmModal.description}
+          confirmText={confirmModal.type === 'unfriend' ? 'Hủy kết bạn' : 'Chặn'}
+          isDanger
+        />
+      </div>
+    );
+  }
+
+  // 2. Trạng thái đã gửi lời mời kết bạn (PENDING_SENT)
+  if (status === FriendshipStatus.PENDING_SENT) {
+    return (
+      <div className={`relative inline-block ${className}`}>
+        <button
+          onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+          disabled={isPendingAction}
+          className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm"
+        >
+          {isPendingAction ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          ) : (
+            <Clock className="w-3.5 h-3.5 text-amber-500" />
+          )}
+          <span>Đã gửi lời mời</span>
+          <ChevronDown className="w-3.5 h-3.5 text-slate-400 ml-0.5" />
+        </button>
+
+        {isDropdownOpen && (
+          <>
+            <div
+              className="fixed inset-0 z-20"
+              onClick={() => setIsDropdownOpen(false)}
+            />
+            <div className="absolute right-0 mt-1 w-48 bg-surface-light dark:bg-surface-dark rounded-xl shadow-xl border border-divider-light/80 dark:border-divider-dark py-1.5 z-30 animate-in fade-in zoom-in-95 duration-100 text-xs">
+              <button
+                onClick={() => {
+                  setIsDropdownOpen(false);
+                  cancelRequestMutation.mutate();
+                }}
+                className="w-full px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 text-red-600 dark:text-red-400 font-medium transition-colors"
+              >
+                <UserX className="w-4 h-4" />
+                <span>Hủy lời mời</span>
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  // 3. Trạng thái nhận được lời mời kết bạn (PENDING_RECEIVED)
+  if (status === FriendshipStatus.PENDING_RECEIVED) {
+    return (
+      <div className={`flex items-center gap-2 ${className}`}>
+        <button
+          onClick={() => acceptRequestMutation.mutate()}
+          disabled={isPendingAction}
+          className="px-4 py-2 rounded-lg bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm"
+        >
+          {acceptRequestMutation.isPending ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          ) : (
+            <Check className="w-3.5 h-3.5" />
+          )}
+          <span>Chấp nhận</span>
+        </button>
+
+        <button
+          onClick={() => rejectRequestMutation.mutate()}
+          disabled={isPendingAction}
+          className="px-3.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs flex items-center gap-1.5 transition-colors"
+        >
+          {rejectRequestMutation.isPending ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          ) : (
+            <UserX className="w-3.5 h-3.5" />
+          )}
+          <span>Từ chối</span>
+        </button>
+      </div>
+    );
+  }
+
+  // 4. Trạng thái đã chặn đối phương (BLOCKED_BY_ME)
+  if (status === FriendshipStatus.BLOCKED_BY_ME || status === FriendshipStatus.BLOCKED) {
+    return (
+      <div className={`inline-block ${className}`}>
+        <button
+          onClick={() => unblockMutation.mutate()}
+          disabled={isPendingAction}
+          className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm"
+        >
+          {unblockMutation.isPending ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          ) : (
+            <Unlock className="w-3.5 h-3.5 text-amber-500" />
+          )}
+          <span>Bỏ chặn</span>
+        </button>
+      </div>
+    );
+  }
+
+  // 5. Trạng thái bị chặn (BLOCKED_BY_TARGET)
+  if (status === FriendshipStatus.BLOCKED_BY_TARGET) {
+    return null;
+  }
+
+  // 6. Trạng thái chưa kết bạn (NONE)
+  return (
+    <div className={`flex items-center gap-2 ${className}`}>
+      <button
+        onClick={() => sendRequestMutation.mutate()}
+        disabled={isPendingAction}
+        className="px-4 py-2 rounded-lg bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm"
+      >
+        {sendRequestMutation.isPending ? (
+          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+        ) : (
+          <UserPlus className="w-3.5 h-3.5" />
+        )}
+        <span>Thêm bạn bè</span>
+      </button>
+
+      <div className="relative">
+        <button
+          onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+          className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors shadow-sm"
+          title="Tùy chọn khác"
+        >
+          <MoreHorizontal className="w-4 h-4" />
+        </button>
+
+        {isDropdownOpen && (
+          <>
+            <div
+              className="fixed inset-0 z-20"
+              onClick={() => setIsDropdownOpen(false)}
+            />
+            <div className="absolute right-0 mt-1 w-44 bg-surface-light dark:bg-surface-dark rounded-xl shadow-xl border border-divider-light/80 dark:border-divider-dark py-1.5 z-30 text-xs">
+              <button
+                onClick={() => {
+                  setIsDropdownOpen(false);
+                  setConfirmModal({
+                    type: 'block',
+                    title: `Chặn ${targetUserName}?`,
+                    description: `Họ sẽ không thể gửi tin nhắn hoặc xem trang cá nhân của bạn.`,
+                  });
+                }}
+                className="w-full px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 text-red-600 dark:text-red-400 font-medium transition-colors"
+              >
+                <Ban className="w-4 h-4" />
+                <span>Chặn người dùng</span>
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+
+      <ConfirmActionModal
+        isOpen={Boolean(confirmModal.type)}
+        onClose={() => setConfirmModal({ type: null, title: '', description: '' })}
+        onConfirm={() => {
+          if (confirmModal.type === 'block') blockMutation.mutate();
+        }}
+        isLoading={isPendingAction}
+        title={confirmModal.title}
+        description={confirmModal.description}
+        confirmText="Chặn"
+        isDanger
+      />
+    </div>
+  );
+};
+
+// Component Modal xác nhận dùng chung
+interface ConfirmActionModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  isLoading: boolean;
+  title: string;
+  description: string;
+  confirmText: string;
+  isDanger?: boolean;
+}
+
+const ConfirmActionModal: React.FC<ConfirmActionModalProps> = ({
+  isOpen,
+  onClose,
+  onConfirm,
+  isLoading,
+  title,
+  description,
+  confirmText,
+  isDanger = false,
+}) => {
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} title={title}>
+      <div className="p-4 space-y-4 text-xs">
+        <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+          {description}
+        </p>
+
+        <div className="flex justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isLoading}
+            className="px-4 py-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold transition-colors"
+          >
+            Hủy
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            disabled={isLoading}
+            className={`px-4 py-2 rounded-lg text-white font-semibold flex items-center gap-1.5 transition-colors shadow-sm ${
+              isDanger
+                ? 'bg-red-600 hover:bg-red-700'
+                : 'bg-fb-primary hover:bg-fb-primary-hover'
+            }`}
+          >
+            {isLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+            <span>{confirmText}</span>
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+};

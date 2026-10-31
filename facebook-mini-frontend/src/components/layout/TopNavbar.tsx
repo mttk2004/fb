@@ -1,0 +1,302 @@
+import React, { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import {
+  Search,
+  Home,
+  Users,
+  Bell,
+  Sun,
+  Moon,
+  LogOut,
+  User as UserIcon,
+  ChevronDown,
+  X,
+} from 'lucide-react';
+import { Avatar } from '@/components/ui/Avatar';
+import { useAuthStore } from '@/features/auth/stores/useAuthStore';
+import { useThemeStore } from '@/features/theme/useThemeStore';
+import { NotificationPopover } from '@/features/notification/components/NotificationPopover';
+import { notificationApi } from '@/features/notification/api/notificationApi';
+import { friendApi } from '@/features/friendship/api/friendApi';
+import { searchApi, UserSearchResult } from '@/features/search/api/searchApi';
+
+interface TopNavbarProps {
+  activeTab: 'feed' | 'friends' | 'profile';
+  setActiveTab: (tab: 'feed' | 'friends' | 'profile') => void;
+  onOpenAuthModal: () => void;
+  onSelectUser?: (userId: string) => void;
+}
+
+export const TopNavbar: React.FC<TopNavbarProps> = ({
+  activeTab,
+  setActiveTab,
+  onOpenAuthModal,
+  onSelectUser,
+}) => {
+  const { currentUser, isAuthenticated, logout } = useAuthStore();
+  const { theme, toggleTheme } = useThemeStore();
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+
+  // Search state
+  const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery(searchQuery.trim());
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  const { data: searchResults = [] } = useQuery({
+    queryKey: ['search', 'users', debouncedQuery],
+    queryFn: () => searchApi.searchUsers(debouncedQuery),
+    enabled: debouncedQuery.length > 0,
+  });
+
+  // Badge 1: Unread notifications count
+  const { data: unreadNotifCount = 0 } = useQuery({
+    queryKey: ['notifications', 'unread-count'],
+    queryFn: () => notificationApi.getUnreadCount(),
+    enabled: isAuthenticated,
+    refetchInterval: 15000,
+  });
+
+  // Badge 2: Pending friend requests count
+  const { data: pendingFriendsCount = 0 } = useQuery({
+    queryKey: ['friends', 'pending-count'],
+    queryFn: () => friendApi.getPendingCount(),
+    enabled: isAuthenticated,
+    refetchInterval: 15000,
+  });
+
+  const handleUserClick = (userId: string) => {
+    if (onSelectUser) {
+      onSelectUser(userId);
+    }
+    setActiveTab('profile');
+    setIsSearchFocused(false);
+    setSearchQuery('');
+  };
+
+  return (
+    <header className="sticky top-0 z-40 h-14 bg-surface-light dark:bg-surface-dark border-b border-divider-light/60 dark:border-divider-dark px-4 shadow-xs">
+      <div className="max-w-7xl mx-auto h-full flex items-center justify-between gap-4">
+        {/* Left: Brand Logo & Search */}
+        <div className="flex items-center gap-2.5">
+          <div
+            onClick={() => setActiveTab('feed')}
+            className="flex items-center gap-2 cursor-pointer select-none shrink-0"
+          >
+            <div className="w-10 h-10 rounded-full bg-fb-primary text-white flex items-center justify-center font-bold text-2xl shadow-sm">
+              f
+            </div>
+            <span className="font-bold text-xl tracking-tight text-fb-primary hidden sm:inline">
+              facebook<span className="text-slate-700 dark:text-slate-200 text-sm font-medium ml-1">mini</span>
+            </span>
+          </div>
+
+          <div className="relative hidden md:block w-56 lg:w-72">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onFocus={() => setIsSearchFocused(true)}
+              placeholder="Tìm kiếm người dùng..."
+              className="w-full h-9 pl-9 pr-8 rounded-full bg-slate-100 dark:bg-slate-800 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 border-none focus:outline-hidden focus:ring-2 focus:ring-fb-primary/40 transition-all"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+
+            {/* Live Search Results Dropdown */}
+            {isSearchFocused && debouncedQuery && (
+              <>
+                <div
+                  className="fixed inset-0 z-40"
+                  onClick={() => setIsSearchFocused(false)}
+                />
+                <div className="absolute left-0 top-full mt-1.5 w-80 bg-surface-light dark:bg-surface-dark rounded-xl shadow-popover border border-divider-light/60 dark:border-divider-dark p-2 z-50 max-h-80 overflow-y-auto">
+                  <p className="text-[11px] font-bold text-slate-400 uppercase px-2 py-1">
+                    Kết quả tìm kiếm
+                  </p>
+                  {searchResults.length === 0 ? (
+                    <div className="p-3 text-center text-xs text-slate-400">
+                      Không tìm thấy người dùng nào phù hợp.
+                    </div>
+                  ) : (
+                    searchResults.map((user: UserSearchResult) => (
+                      <div
+                        key={user.id || user.userId}
+                        onClick={() => handleUserClick(user.username || user.userId || user.id)}
+                        className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+                      >
+                        <Avatar src={user.avatarUrl} name={user.fullName || user.username} size="sm" />
+                        <div className="min-w-0 flex-1">
+                          <p className="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate">
+                            {user.fullName || user.username}
+                          </p>
+                          <p className="text-[10px] text-slate-500 truncate">@{user.username}</p>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Center: Main Navigation Tabs */}
+        <nav className="flex items-center h-full gap-1 sm:gap-2">
+          <button
+            onClick={() => setActiveTab('feed')}
+            title="Bảng tin"
+            className={`h-full px-5 sm:px-8 flex items-center justify-center relative transition-colors ${
+              activeTab === 'feed'
+                ? 'text-fb-primary border-b-[3px] border-fb-primary font-semibold'
+                : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg h-11 my-auto'
+            }`}
+          >
+            <Home className="w-6 h-6" />
+          </button>
+
+          <button
+            onClick={() => setActiveTab('friends')}
+            title="Bạn bè"
+            className={`h-full px-5 sm:px-8 flex items-center justify-center relative transition-colors ${
+              activeTab === 'friends'
+                ? 'text-fb-primary border-b-[3px] border-fb-primary font-semibold'
+                : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg h-11 my-auto'
+            }`}
+          >
+            <div className="relative">
+              <Users className="w-6 h-6" />
+              {pendingFriendsCount > 0 && (
+                <span className="absolute -top-1.5 -right-2 bg-red-500 text-white text-[10px] font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center">
+                  {pendingFriendsCount}
+                </span>
+              )}
+            </div>
+          </button>
+        </nav>
+
+        {/* Right: Actions, Badges & Profile Menu */}
+        <div className="flex items-center gap-2">
+          {/* Dark / Light Toggle */}
+          <button
+            onClick={toggleTheme}
+            aria-label="Chuyển chế độ sáng tối"
+            className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-colors"
+          >
+            {theme === 'dark' ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
+          </button>
+
+          {/* Notifications Button with Dropdown Popover */}
+          <div className="relative">
+            <button
+              onClick={() => {
+                if (!isAuthenticated) {
+                  onOpenAuthModal();
+                  return;
+                }
+                setIsNotifOpen(!isNotifOpen);
+              }}
+              aria-label="Thông báo"
+              className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors relative ${
+                isNotifOpen
+                  ? 'bg-fb-primary text-white'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+              }`}
+            >
+              <Bell className="w-5 h-5" />
+              {unreadNotifCount > 0 && !isNotifOpen && (
+                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center">
+                  {unreadNotifCount}
+                </span>
+              )}
+            </button>
+
+            <NotificationPopover isOpen={isNotifOpen} onClose={() => setIsNotifOpen(false)} />
+          </div>
+
+          {/* User Profile / Menu */}
+          {isAuthenticated && currentUser ? (
+            <div className="relative">
+              <button
+                onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                className="flex items-center gap-1.5 p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                <Avatar src={currentUser.avatarUrl} name={currentUser.fullName || currentUser.username} size="sm" isOnline />
+                <ChevronDown className="w-3.5 h-3.5 text-slate-500 hidden sm:block" />
+              </button>
+
+              {isUserMenuOpen && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setIsUserMenuOpen(false)} />
+                  <div className="absolute right-0 top-full mt-2 w-72 rounded-xl bg-surface-light dark:bg-surface-dark shadow-popover border border-divider-light/60 dark:border-divider-dark p-2 z-50 animate-scale-in">
+                    {/* User header */}
+                    <div
+                      onClick={() => {
+                        handleUserClick(currentUser.userId);
+                        setIsUserMenuOpen(false);
+                      }}
+                      className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+                    >
+                      <Avatar src={currentUser.avatarUrl} name={currentUser.fullName || currentUser.username} size="md" />
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate">
+                          {currentUser.fullName || currentUser.username}
+                        </p>
+                        <p className="text-xs text-slate-500 truncate">@{currentUser.username}</p>
+                      </div>
+                    </div>
+
+                    <div className="h-px bg-divider-light/60 dark:bg-divider-dark my-1.5" />
+
+                    <button
+                      onClick={() => {
+                        handleUserClick(currentUser.userId);
+                        setIsUserMenuOpen(false);
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                    >
+                      <UserIcon className="w-4 h-4" />
+                      Xem trang cá nhân
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        logout();
+                        setIsUserMenuOpen(false);
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-lg transition-colors"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      Đăng xuất
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          ) : (
+            <button
+              onClick={onOpenAuthModal}
+              className="px-4 py-1.5 rounded-lg bg-fb-primary hover:bg-fb-primary-hover text-white text-xs font-semibold shadow-xs transition-colors"
+            >
+              Đăng nhập
+            </button>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+};

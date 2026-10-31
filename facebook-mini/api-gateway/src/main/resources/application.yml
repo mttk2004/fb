@@ -1,0 +1,89 @@
+server:
+  port: 8080 # Cánh cổng chính của toàn bộ hệ thống
+
+spring:
+  application:
+    name: api-gateway
+  threads:
+    virtual:
+      enabled: true
+  config:
+    # Tuyệt chiêu của Spring Boot hiện đại: Tự động nạp file .env như một file properties!
+    # optional:file:.env (khi chạy bằng IDE ở gốc dự án)
+    # optional:file:../.env (khi chạy lệnh mvn ở thư mục con)
+    import: optional:file:.env, optional:file:../.env
+  cloud:
+    gateway:
+      default-filters:
+        - name: RequestRateLimiter
+          args:
+            redis-rate-limiter.replenishRate: 30   # Nâng lên 30 requests/giây để hỗ trợ luồng tải trang SPA
+            redis-rate-limiter.burstCapacity: 60   # Cho phép bộc phát tối đa 60 requests
+            key-resolver: "#{@userKeyResolver}"
+      routes:
+        # Route 1: Auth Service
+        - id: auth-service-route
+          uri: ${AUTH_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/v1/auth/**
+
+        # Route 2a: User Posts (Resource phân cấp thuộc Post Service)
+        - id: user-posts-route
+          uri: ${POST_SERVICE_URL:http://localhost:8084}
+          predicates:
+            - Path=/api/v1/users/*/posts
+
+        # Route 2: User Service
+        - id: user-service-route
+          uri: ${USER_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/v1/users/**
+
+        # Route 3: Friendship Service
+        - id: friendship-service-route
+          uri: ${FRIENDSHIP_SERVICE_URL:http://localhost:8083}
+          predicates:
+            - Path=/api/v1/friends/**
+
+        # Route 4: Post Service
+        - id: post-service-route
+          uri: ${POST_SERVICE_URL:http://localhost:8084}
+          predicates:
+            - Path=/api/v1/posts/**
+
+        # Route 5: Media Service
+        - id: media-service-route
+          uri: ${MEDIA_SERVICE_URL:http://localhost:8085}
+          predicates:
+            - Path=/api/v1/media/**
+
+        # Route 6: Notification Service (REST)
+        - id: notification-service-route
+          uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8086}
+          predicates:
+            - Path=/api/v1/notifications/**
+
+        # Route 7: WebSocket Notification
+        - id: notification-websocket-route
+          uri: ${NOTIFICATION_WS_URL:ws://localhost:8086}
+          predicates:
+            - Path=/ws/notifications, /ws/notifications/**
+
+        # Route 8: Search Service
+        - id: search-service-route
+          uri: ${SEARCH_SERVICE_URL:http://localhost:8087}
+          predicates:
+            - Path=/api/v1/search/**
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+application:
+  security:
+    internal-secret: ${INTERNAL_GATEWAY_SECRET}
+    jwt:
+      secret-key: ${JWT_SECRET_KEY}
+      access-token-expiration: ${JWT_ACCESS_TOKEN_EXPIRATION:900000}
+      refresh-token-expiration: ${JWT_REFRESH_TOKEN_EXPIRATION:604800000}
+      expiration: ${JWT_EXPIRATION:86400000}

@@ -1,0 +1,37 @@
+import { apiClient } from '@/lib/axios';
+import { NotificationResponse } from '@/types';
+
+export const notificationApi = {
+  getNotifications: async (page = 0, size = 15): Promise<NotificationResponse[]> => {
+    const response = await apiClient.get('/api/v1/notifications', { params: { page, size } });
+    const data = response.data?.data || response.data;
+    const list = data?.content || (Array.isArray(data) ? data : []);
+    return list.map((item: any) => ({
+      ...item,
+      actor: {
+        id: item.actor?.id || item.actorId || 'actor',
+        username: item.actor?.username || item.actor?.displayName || 'user',
+        fullName: item.actor?.fullName || item.actor?.displayName || 'Ai đó',
+        displayName: item.actor?.displayName || item.actor?.fullName || 'Ai đó',
+        avatarUrl: item.actor?.avatarUrl,
+      },
+    }));
+  },
+
+  getUnreadCount: async (): Promise<number> => {
+    const response = await apiClient.get('/api/v1/notifications/unread-count');
+    const data = response.data?.data;
+    if (typeof data === 'number') return data;
+    if (data && typeof data.unreadCount === 'number') return data.unreadCount;
+    if (data && typeof data.count === 'number') return data.count;
+    return typeof response.data?.count === 'number' ? response.data.count : 0;
+  },
+
+  markAsRead: async (notificationId: string): Promise<void> => {
+    await apiClient.put(`/api/v1/notifications/${notificationId}/read`);
+  },
+
+  markAllAsRead: async (): Promise<void> => {
+    await apiClient.put('/api/v1/notifications/read-all');
+  },
+};

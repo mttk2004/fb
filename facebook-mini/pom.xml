@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Khai báo kế thừa từ Spring Boot Parent -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.0</version>
+        <relativePath/> <!-- lookup parent from repository -->
+    </parent>
+
+    <groupId>com.facebookmini</groupId>
+    <artifactId>facebook-mini-root</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>pom</packaging> <!-- RẤT QUAN TRỌNG: Packaging là pom đối với thư mục cha -->
+
+    <name>facebook-mini-root</name>
+    <description>Facebook Mini Microservices Monorepo</description>
+
+    <!-- Khai báo các module con (Chúng ta sẽ tạo các thư mục này sau) -->
+    <modules>
+        <module>common-lib</module>
+        <module>api-gateway</module>
+        <module>auth-service</module>
+        <module>user-service</module>
+        <module>friendship-service</module>
+        <module>post-service</module>
+        <module>media-service</module>
+        <module>notification-service</module>
+        <module>search-service</module>
+    </modules>
+
+    <properties>
+        <java.version>21</java.version>
+        <spring-cloud.version>2023.0.2</spring-cloud.version> <!-- Phải tương thích với Spring Boot version -->
+    </properties>
+
+    <!-- Dependency Management: Chỉ định nghĩa version, không thực sự tải về ở Root -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+</project>

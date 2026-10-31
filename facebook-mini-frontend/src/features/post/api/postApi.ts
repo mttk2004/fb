@@ -1,0 +1,164 @@
+import { apiClient } from '@/lib/axios';
+import {
+  PostResponse,
+  PostVisibility,
+  CursorPagedResponse,
+  PagedResponse,
+  CommentResponse,
+} from '@/types';
+
+export interface CreatePostPayload {
+  content: string;
+  visibility: PostVisibility;
+  mediaUrls: string[];
+}
+
+export interface UpdatePostPayload {
+  content?: string;
+  visibility: PostVisibility;
+  mediaUrls?: string[];
+}
+
+const normalizePost = (post: any): PostResponse => ({
+  id: post.id,
+  authorId: post.authorId || post.userId || post.author?.id,
+  userId: post.userId || post.authorId,
+  author: {
+    id: post.author?.id || post.authorId || post.userId,
+    username: post.author?.username || post.author?.displayName || 'user',
+    fullName: post.author?.fullName || post.author?.displayName || 'Người dùng',
+    displayName: post.author?.displayName || post.author?.fullName || 'Người dùng',
+    avatarUrl: post.author?.avatarUrl,
+  },
+  content: post.content,
+  mediaUrls: post.mediaUrls || [],
+  visibility: post.visibility || PostVisibility.PUBLIC,
+  likesCount: Number(post.likesCount || 0),
+  commentsCount: Number(post.commentsCount || 0),
+  isLiked: Boolean(post.isLiked ?? post.isLikedByMe ?? false),
+  isLikedByMe: Boolean(post.isLikedByMe ?? post.isLiked ?? false),
+  isEdited: Boolean(post.isEdited),
+  createdAt: post.createdAt,
+  updatedAt: post.updatedAt,
+});
+
+const normalizeComment = (comment: any): CommentResponse => ({
+  id: comment.id,
+  postId: comment.postId,
+  authorId: comment.authorId || comment.userId || comment.author?.id,
+  userId: comment.userId || comment.authorId,
+  author: {
+    id: comment.author?.id || comment.userId || comment.authorId,
+    username: comment.author?.username || comment.author?.displayName || 'user',
+    fullName: comment.author?.fullName || comment.author?.displayName || 'Người dùng',
+    displayName: comment.author?.displayName || comment.author?.fullName || 'Người dùng',
+    avatarUrl: comment.author?.avatarUrl,
+  },
+  content: comment.content,
+  parentId: comment.parentId || null,
+  likesCount: Number(comment.likesCount || 0),
+  isLiked: Boolean(comment.isLiked ?? comment.isLikedByMe ?? false),
+  isLikedByMe: Boolean(comment.isLikedByMe ?? comment.isLiked ?? false),
+  isEdited: Boolean(comment.isEdited),
+  replyCount: Number(comment.replyCount || 0),
+  replies: Array.isArray(comment.replies) ? comment.replies.map(normalizeComment) : [],
+  createdAt: comment.createdAt,
+  updatedAt: comment.updatedAt,
+});
+
+export const postApi = {
+  // Keyset Cursor Pagination for News Feed
+  getFeed: async (params?: { cursor?: string; size?: number }): Promise<CursorPagedResponse<PostResponse>> => {
+    const response = await apiClient.get('/api/v1/posts/feed', { params });
+    const data = response.data?.data || response.data;
+    const content = (data?.content || []).map(normalizePost);
+    return {
+      content,
+      nextCursor: data?.nextCursor,
+      hasMore: Boolean(data?.hasMore),
+      size: data?.size || 10,
+    };
+  },
+
+  // Offset Pagination for User's Wall Posts
+  getUserPosts: async (userId: string, params?: { page?: number; size?: number }): Promise<PagedResponse<PostResponse>> => {
+    const response = await apiClient.get(`/api/v1/users/${userId}/posts`, { params });
+    const data = response.data?.data || response.data;
+    const content = (data?.content || []).map(normalizePost);
+    return {
+      content,
+      page: data?.page || 0,
+      size: data?.size || 10,
+      totalElements: data?.totalElements || content.length,
+      totalPages: data?.totalPages || 1,
+      last: Boolean(data?.last),
+    };
+  },
+
+  createPost: async (payload: CreatePostPayload): Promise<PostResponse> => {
+    const response = await apiClient.post('/api/v1/posts', payload);
+    return normalizePost(response.data?.data || response.data);
+  },
+
+  updatePost: async (postId: string, payload: UpdatePostPayload): Promise<PostResponse> => {
+    const response = await apiClient.put(`/api/v1/posts/${postId}`, payload);
+    return normalizePost(response.data?.data || response.data);
+  },
+
+  deletePost: async (postId: string): Promise<void> => {
+    await apiClient.delete(`/api/v1/posts/${postId}`);
+  },
+
+  // Separate Like & Unlike methods
+  likePost: async (postId: string): Promise<void> => {
+    await apiClient.post(`/api/v1/posts/${postId}/likes`);
+  },
+
+  unlikePost: async (postId: string): Promise<void> => {
+    await apiClient.delete(`/api/v1/posts/${postId}/likes`);
+  },
+
+  // Comments
+  getComments: async (postId: string, params?: { page?: number; size?: number }): Promise<CommentResponse[]> => {
+    const response = await apiClient.get(`/api/v1/posts/${postId}/comments`, { params });
+    const resData = response.data?.data || response.data;
+    const list = Array.isArray(resData) ? resData : (Array.isArray(resData?.content) ? resData.content : []);
+    return list.map(normalizeComment);
+  },
+
+  createComment: async (
+    postId: string,
+    payload: { content: string; parentId?: string | null }
+  ): Promise<CommentResponse> => {
+    const response = await apiClient.post(`/api/v1/posts/${postId}/comments`, payload);
+    return normalizeComment(response.data?.data || response.data);
+  },
+
+  deleteComment: async (postId: string, commentId: string): Promise<void> => {
+    await apiClient.delete(`/api/v1/posts/${postId}/comments/${commentId}`);
+  },
+
+  likeComment: async (postId: string, commentId: string): Promise<void> => {
+    await apiClient.post(`/api/v1/posts/${postId}/comments/${commentId}/likes`);
+  },
+
+  unlikeComment: async (postId: string, commentId: string): Promise<void> => {
+    await apiClient.delete(`/api/v1/posts/${postId}/comments/${commentId}/likes`);
+  },
+
+  // Batch Media Upload (multipart files[]) to MinIO
+  uploadMultipleMedia: async (files: File[]): Promise<string[]> => {
+    const formData = new FormData();
+    files.forEach((file) => {
+      formData.append('files', file);
+    });
+    const response = await apiClient.post('/api/v1/media/upload-multiple', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    const items = response.data?.data || response.data || [];
+    if (Array.isArray(items)) {
+      return items.map((item: any) => (typeof item === 'string' ? item : item.url)).filter(Boolean);
+    }
+    return [];
+  },
+};

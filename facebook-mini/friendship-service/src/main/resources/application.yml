@@ -1,0 +1,46 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: friendship-service
+  config:
+    import: optional:file:.env, optional:file:../.env
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:facebook_mini_db}
+    username: ${POSTGRES_USER:kiet}
+    password: ${POSTGRES_PASSWORD:password123}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    # 1. Đổi tên bảng lịch sử để không đụng hàng với Auth và User Service
+    table: flyway_schema_history_friendship
+    # 2. Định vị vạch xuất phát là 0, để Flyway chịu khó chạy file V1
+    baseline-version: 0
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: friendship-service-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+application:
+  business:
+    max-friends: ${MAX_FRIENDS_LIMIT:5000}
+  outbox:
+    retention: ${OUTBOX_RETENTION:7d}
+

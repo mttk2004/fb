@@ -1,0 +1,51 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: post-service
+  config:
+    import: optional:file:.env, optional:file:../.env
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:facebook_mini_db}
+    username: ${POSTGRES_USER:kiet}
+    password: ${POSTGRES_PASSWORD:password123}
+    driver-class-name: org.postgresql.Driver
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    table: flyway_schema_history_post
+    baseline-version: 0
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+services:
+  friendship-service:
+    url: ${FRIENDSHIP_SERVICE_URL:http://localhost:8083}
+
+application:
+  cache:
+    feed-ttl: ${FEED_CACHE_TTL:60s}
+    count-ttl: ${COUNT_CACHE_TTL:24h}
+  outbox:
+    retention: ${OUTBOX_RETENTION:7d}
+

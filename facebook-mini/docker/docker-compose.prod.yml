@@ -1,0 +1,388 @@
+services:
+  # ================= KÉO CÁC HẠ TẦNG =================
+  postgres:
+    image: postgres:16-alpine
+    container_name: fb_mini_postgres
+    environment:
+      POSTGRES_USER: kiet
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: facebook_mini_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kiet -d facebook_mini_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - fb_mini_network
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: fb_mini_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    networks:
+      - fb_mini_network
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: fb_mini_kafka
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT'
+      KAFKA_ADVERTISED_LISTENERS: 'PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092'
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_PROCESS_ROLES: 'broker,controller'
+      KAFKA_CONTROLLER_QUORUM_VOTERS: '1@kafka:29093'
+      KAFKA_LISTENERS: 'PLAINTEXT://0.0.0.0:29092,CONTROLLER://0.0.0.0:29093,PLAINTEXT_HOST://0.0.0.0:9092'
+      KAFKA_INTER_BROKER_LISTENER_NAME: 'PLAINTEXT'
+      KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
+      KAFKA_LOG_DIRS: '/tmp/kraft-combined-logs'
+      CLUSTER_ID: 'MkU3OEVBNTcwNTJENDM2Qk'
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:9092 || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    networks:
+      - fb_mini_network
+
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: fb_mini_minio
+    user: "0:0"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: kiet_admin
+      MINIO_ROOT_PASSWORD: password123
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/9000' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      - fb_mini_network
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.12.1
+    container_name: fb_mini_elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -f http://localhost:9200/_cat/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - fb_mini_network
+
+  # ================= 8 MICROSERVICES =================
+  api-gateway:
+    build:
+      context: ../api-gateway
+      dockerfile: Dockerfile
+    container_name: fb_mini_gateway
+    ports:
+      - "8080:8080"
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      AUTH_SERVICE_URL: http://auth-service:8081
+      USER_SERVICE_URL: http://user-service:8082
+      FRIENDSHIP_SERVICE_URL: http://friendship-service:8083
+      POST_SERVICE_URL: http://post-service:8084
+      MEDIA_SERVICE_URL: http://media-service:8085
+      NOTIFICATION_SERVICE_URL: http://notification-service:8086
+      NOTIFICATION_WS_URL: ws://notification-service:8086
+      SEARCH_SERVICE_URL: http://search-service:8087
+      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:-fb-mini-internal-secret-token-key-2026-very-secure}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    depends_on:
+      redis:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+      user-service:
+        condition: service_healthy
+      friendship-service:
+        condition: service_healthy
+      post-service:
+        condition: service_healthy
+      media-service:
+        condition: service_healthy
+      notification-service:
+        condition: service_healthy
+      search-service:
+        condition: service_healthy
+    networks:
+      - fb_mini_network
+
+  auth-service:
+    build:
+      context: ../auth-service
+      dockerfile: Dockerfile
+    container_name: fb_mini_auth
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: facebook_mini_db
+      POSTGRES_USER: kiet
+      POSTGRES_PASSWORD: password123
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/facebook_mini_db
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:-fb-mini-internal-secret-token-key-2026-very-secure}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8081/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - fb_mini_network
+
+  user-service:
+    build:
+      context: ../user-service
+      dockerfile: Dockerfile
+    container_name: fb_mini_user
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: facebook_mini_db
+      POSTGRES_USER: kiet
+      POSTGRES_PASSWORD: password123
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/facebook_mini_db
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      FRIENDSHIP_SERVICE_URL: http://friendship-service:8083
+      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:-fb-mini-internal-secret-token-key-2026-very-secure}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8082/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    networks:
+      - fb_mini_network
+
+  friendship-service:
+    build:
+      context: ../friendship-service
+      dockerfile: Dockerfile
+    container_name: fb_mini_friendship
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: facebook_mini_db
+      POSTGRES_USER: kiet
+      POSTGRES_PASSWORD: password123
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/facebook_mini_db
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:-fb-mini-internal-secret-token-key-2026-very-secure}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8083/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    networks:
+      - fb_mini_network
+
+  post-service:
+    build:
+      context: ../post-service
+      dockerfile: Dockerfile
+    container_name: fb_mini_post
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: facebook_mini_db
+      POSTGRES_USER: kiet
+      POSTGRES_PASSWORD: password123
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/facebook_mini_db
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      FRIENDSHIP_SERVICE_URL: http://friendship-service:8083
+      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:-fb-mini-internal-secret-token-key-2026-very-secure}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8084/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - fb_mini_network
+
+  media-service:
+    restart: on-failure
+    build:
+      context: ../media-service
+      dockerfile: Dockerfile
+    container_name: fb_mini_media
+    environment:
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_PUBLIC_URL: http://localhost:9000
+      MINIO_ACCESS_KEY: kiet_admin
+      MINIO_SECRET_KEY: password123
+      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:-fb-mini-internal-secret-token-key-2026-very-secure}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8085/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+    depends_on:
+      minio:
+        condition: service_healthy
+    networks:
+      - fb_mini_network
+
+  notification-service:
+    build:
+      context: ../notification-service
+      dockerfile: Dockerfile
+    container_name: fb_mini_notification
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: facebook_mini_db
+      POSTGRES_USER: kiet
+      POSTGRES_PASSWORD: password123
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/facebook_mini_db
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:-fb-mini-internal-secret-token-key-2026-very-secure}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8086/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - fb_mini_network
+
+  search-service:
+    restart: on-failure
+    build:
+      context: ../search-service
+      dockerfile: Dockerfile
+    container_name: fb_mini_search
+    environment:
+      ELASTICSEARCH_URIS: http://elasticsearch:9200
+      SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      FRIENDSHIP_SERVICE_URL: http://friendship-service:8083
+      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:-fb-mini-internal-secret-token-key-2026-very-secure}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8087/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    networks:
+      - fb_mini_network
+
+networks:
+  fb_mini_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  kafka_data:
+  minio_data:
+  elasticsearch_data:
