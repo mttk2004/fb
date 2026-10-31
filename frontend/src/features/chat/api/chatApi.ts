@@ -31,6 +31,10 @@ export const chatApi = {
     await apiClient.put(`/api/v1/chats/conversations/${otherUserId}/read`);
   },
 
+  deleteConversation: async (otherUserId: string): Promise<void> => {
+    await apiClient.delete(`/api/v1/chats/conversations/${otherUserId}`);
+  },
+
   getUnreadCount: async (): Promise<number> => {
     const response = await apiClient.get('/api/v1/chats/unread-count');
     const data = response.data?.data;

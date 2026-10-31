@@ -20,6 +20,13 @@ export const profileApi = {
     return response.data?.data || response.data;
   },
 
+  getBatchProfiles: async (userIds: string[]): Promise<UserProfile[]> => {
+    if (!userIds || userIds.length === 0) return [];
+    const response = await apiClient.post('/api/v1/users/batch', { userIds });
+    const data = response.data?.data || response.data;
+    return Array.isArray(data) ? data : [];
+  },
+
   getProfileByUsername: async (username: string): Promise<UserProfile> => {
     const response = await apiClient.get(`/api/v1/users/username/${username}`);
     return response.data?.data || response.data;

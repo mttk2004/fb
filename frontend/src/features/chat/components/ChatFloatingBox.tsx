@@ -1,20 +1,46 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { X, Send, Minus, MessageCircle } from 'lucide-react';
+import { X, Send, Minus, MessageCircle, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { chatApi } from '@/features/chat/api/chatApi';
+import { profileApi } from '@/features/profile/api/profileApi';
+import { friendApi } from '@/features/friendship/api/friendApi';
 import { useChatStore } from '@/features/chat/stores/useChatStore';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 import { Avatar } from '@/components/ui/Avatar';
 import { formatRelativeTime } from '@/lib/utils';
-import { ChatMessage } from '@/types';
+import { ChatMessage, FriendshipStatus } from '@/types';
 
 export const ChatFloatingBox: React.FC = () => {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { activeTarget, isOpen, closeChat } = useChatStore();
   const currentUser = useAuthStore((s) => s.currentUser);
   const [content, setContent] = useState('');
   const [isMinimized, setIsMinimized] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Tải thông tin hồ sơ người dùng để lấy họ tên và avatar chính xác
+  const { data: targetProfile } = useQuery({
+    queryKey: ['profile', activeTarget?.userId],
+    queryFn: () => (activeTarget?.userId ? profileApi.getUserProfile(activeTarget.userId) : null),
+    enabled: Boolean(activeTarget?.userId && isOpen),
+    staleTime: 60000,
+  });
+
+  const displayName = targetProfile?.fullName || targetProfile?.username || activeTarget?.fullName || 'Người dùng';
+  const avatarUrl = targetProfile?.avatarUrl || activeTarget?.avatarUrl;
+
+  // Kiểm tra mối quan hệ bạn bè để hiển thị badge "Người lạ"
+  const { data: friendshipStatus } = useQuery({
+    queryKey: ['friend-status', activeTarget?.userId],
+    queryFn: () => (activeTarget?.userId ? friendApi.getStatus(activeTarget.userId) : Promise.resolve(FriendshipStatus.NONE)),
+    enabled: Boolean(activeTarget?.userId && isOpen),
+    staleTime: 30000,
+  });
+
+  const isFriend = friendshipStatus === FriendshipStatus.ACCEPTED || friendshipStatus === FriendshipStatus.FRIENDS;
 
   const { data: messages = [], isLoading } = useQuery({
     queryKey: ['chat', 'messages', activeTarget?.userId],
@@ -36,6 +62,22 @@ export const ChatFloatingBox: React.FC = () => {
       );
       queryClient.invalidateQueries({ queryKey: ['chat', 'conversations'] });
       queryClient.invalidateQueries({ queryKey: ['chat', 'unread-count'] });
+    },
+  });
+
+  const deleteConversationMutation = useMutation({
+    mutationFn: (otherUserId: string) => chatApi.deleteConversation(otherUserId),
+    onSuccess: () => {
+      toast.success('Đã xóa toàn bộ cuộc trò chuyện');
+      queryClient.invalidateQueries({ queryKey: ['chat', 'conversations'] });
+      queryClient.invalidateQueries({ queryKey: ['chat', 'unread-count'] });
+      if (activeTarget?.userId) {
+        queryClient.setQueryData(['chat', 'messages', activeTarget.userId], []);
+      }
+      closeChat();
+    },
+    onError: () => {
+      toast.error('Không thể xóa cuộc trò chuyện');
     },
   });
 
@@ -71,20 +113,51 @@ export const ChatFloatingBox: React.FC = () => {
     sendMutation.mutate(trimmed);
   };
 
+  const handleDeleteConversation = () => {
+    if (window.confirm('Bạn có chắc chắn muốn xóa toàn bộ tin nhắn trong cuộc trò chuyện này không?')) {
+      deleteConversationMutation.mutate(activeTarget.userId);
+    }
+  };
+
+  const handleNavigateToProfile = () => {
+    if (activeTarget?.userId) {
+      navigate(`/profile/${activeTarget.userId}`);
+    }
+  };
+
   return (
-    <div className="fixed bottom-0 right-4 sm:right-10 w-80 sm:w-88 bg-surface-light dark:bg-surface-dark rounded-t-2xl shadow-2xl border border-divider-light/80 dark:border-divider-dark z-50 overflow-hidden flex flex-col transition-all duration-200">
+    <div className="fixed bottom-0 right-4 sm:right-10 w-92 sm:w-96 bg-surface-light dark:bg-surface-dark rounded-t-2xl shadow-2xl border border-divider-light/80 dark:border-divider-dark z-50 overflow-hidden flex flex-col transition-all duration-200">
       {/* Header */}
       <div className="flex items-center justify-between px-3.5 py-2.5 bg-white dark:bg-slate-900 border-b border-divider-light/60 dark:border-divider-dark shadow-xs">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <Avatar src={activeTarget.avatarUrl || undefined} name={activeTarget.fullName} size="sm" />
+        <div
+          onClick={handleNavigateToProfile}
+          className="flex items-center gap-2.5 min-w-0 cursor-pointer group"
+          title={`Xem trang cá nhân của ${displayName}`}
+        >
+          <Avatar src={avatarUrl || undefined} name={displayName} size="sm" />
           <div className="min-w-0">
-            <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
-              {activeTarget.fullName}
-            </h4>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:underline group-hover:text-fb-primary transition-colors">
+                {displayName}
+              </h4>
+              {!isFriend && (
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-300/60 dark:border-amber-800/60 shrink-0">
+                  Người lạ
+                </span>
+              )}
+            </div>
             <span className="text-[10px] text-emerald-500 font-medium">Trực tuyến</span>
           </div>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            onClick={handleDeleteConversation}
+            disabled={deleteConversationMutation.isPending}
+            className="p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-rose-500 transition-colors"
+            title="Xóa cuộc trò chuyện"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
           <button
             onClick={() => setIsMinimized(!isMinimized)}
             className="p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition-colors"
@@ -105,7 +178,7 @@ export const ChatFloatingBox: React.FC = () => {
       {!isMinimized && (
         <>
           {/* Messages list */}
-          <div className="h-80 overflow-y-auto p-3.5 space-y-2.5 bg-slate-50/60 dark:bg-slate-950/40 text-xs">
+          <div className="h-[420px] overflow-y-auto p-3.5 space-y-2.5 bg-slate-50/60 dark:bg-slate-950/40 text-xs">
             {isLoading ? (
               <div className="h-full flex items-center justify-center text-slate-400">
                 <span>Đang tải tin nhắn...</span>
@@ -114,7 +187,7 @@ export const ChatFloatingBox: React.FC = () => {
               <div className="h-full flex flex-col items-center justify-center text-slate-400 space-y-1">
                 <MessageCircle className="w-8 h-8 text-slate-300 dark:text-slate-700" />
                 <p>Chưa có tin nhắn nào</p>
-                <p className="text-[10px]">Hãy gửi lời chào đến {activeTarget.fullName}!</p>
+                <p className="text-[10px]">Hãy gửi lời chào đến {displayName}!</p>
               </div>
             ) : (
               sortedMessages.map((msg) => {

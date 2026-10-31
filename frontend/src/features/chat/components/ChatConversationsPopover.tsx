@@ -1,11 +1,13 @@
-import React from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { MessageSquare, MessageCircle } from 'lucide-react';
+import React, { useMemo } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { MessageSquare, MessageCircle, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { chatApi } from '@/features/chat/api/chatApi';
+import { profileApi } from '@/features/profile/api/profileApi';
 import { useChatStore } from '@/features/chat/stores/useChatStore';
 import { Avatar } from '@/components/ui/Avatar';
 import { formatRelativeTime } from '@/lib/utils';
-import { ConversationSummary } from '@/types';
+import { ConversationSummary, UserProfile } from '@/types';
 
 interface ChatConversationsPopoverProps {
   isOpen: boolean;
@@ -16,7 +18,8 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
   isOpen,
   onClose,
 }) => {
-  const { openChat } = useChatStore();
+  const queryClient = useQueryClient();
+  const { openChat, activeTarget, closeChat } = useChatStore();
 
   const { data: conversations = [], isLoading } = useQuery({
     queryKey: ['chat', 'conversations'],
@@ -24,6 +27,47 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
     enabled: isOpen,
     refetchInterval: 10000,
   });
+
+  // Lấy danh sách ID người chat để tải thông tin hồ sơ (fullName, avatar)
+  const otherUserIds = useMemo(() => {
+    return Array.from(new Set(conversations.map((c) => c.otherUserId)));
+  }, [conversations]);
+
+  const { data: userProfiles = [] } = useQuery({
+    queryKey: ['chat', 'batch-profiles', otherUserIds.slice().sort().join(',')],
+    queryFn: () => profileApi.getBatchProfiles(otherUserIds),
+    enabled: otherUserIds.length > 0 && isOpen,
+    staleTime: 60000,
+  });
+
+  const profileMap = useMemo(() => {
+    const map = new Map<string, UserProfile>();
+    userProfiles.forEach((p) => map.set(p.userId, p));
+    return map;
+  }, [userProfiles]);
+
+  const deleteConversationMutation = useMutation({
+    mutationFn: (otherUserId: string) => chatApi.deleteConversation(otherUserId),
+    onSuccess: (_, otherUserId) => {
+      toast.success('Đã xóa cuộc trò chuyện');
+      queryClient.invalidateQueries({ queryKey: ['chat', 'conversations'] });
+      queryClient.invalidateQueries({ queryKey: ['chat', 'unread-count'] });
+      queryClient.invalidateQueries({ queryKey: ['chat', 'messages', otherUserId] });
+      if (activeTarget?.userId === otherUserId) {
+        closeChat();
+      }
+    },
+    onError: () => {
+      toast.error('Không thể xóa cuộc trò chuyện');
+    },
+  });
+
+  const handleDeleteConversation = (e: React.MouseEvent, otherUserId: string) => {
+    e.stopPropagation();
+    if (window.confirm('Bạn có chắc chắn muốn xóa cuộc trò chuyện này không?')) {
+      deleteConversationMutation.mutate(otherUserId);
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -60,39 +104,55 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
               <p className="text-xs text-slate-400 mt-1">Truy cập trang cá nhân của bạn bè để bắt đầu nhắn tin</p>
             </div>
           ) : (
-            conversations.map((conv: ConversationSummary) => (
-              <div
-                key={conv.conversationId}
-                onClick={() => {
-                  openChat({
-                    userId: conv.otherUserId,
-                    fullName: `Người dùng ${conv.otherUserId.substring(0, 6)}`,
-                  });
-                  onClose();
-                }}
-                className={`flex items-start gap-3 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer ${
-                  conv.unreadCount > 0 ? 'bg-blue-50/50 dark:bg-blue-950/20 font-semibold' : ''
-                }`}
-              >
-                <Avatar name={conv.otherUserId} size="md" />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <h5 className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
-                      User {conv.otherUserId.substring(0, 8)}
-                    </h5>
-                    <span className="text-[10px] text-slate-400">
-                      {formatRelativeTime(conv.lastMessageAt)}
-                    </span>
+            conversations.map((conv: ConversationSummary) => {
+              const profile = profileMap.get(conv.otherUserId);
+              const displayName = profile?.fullName || profile?.username || `User ${conv.otherUserId.substring(0, 8)}`;
+              const avatarUrl = profile?.avatarUrl;
+
+              return (
+                <div
+                  key={conv.conversationId}
+                  onClick={() => {
+                    openChat({
+                      userId: conv.otherUserId,
+                      fullName: displayName,
+                      avatarUrl: avatarUrl || undefined,
+                    });
+                    onClose();
+                  }}
+                  className={`group flex items-start gap-3 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer relative ${
+                    conv.unreadCount > 0 ? 'bg-blue-50/50 dark:bg-blue-950/20 font-semibold' : ''
+                  }`}
+                >
+                  <Avatar src={avatarUrl || undefined} name={displayName} size="md" />
+                  <div className="flex-1 min-w-0 pr-6">
+                    <div className="flex items-center justify-between">
+                      <h5 className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
+                        {displayName}
+                      </h5>
+                      <span className="text-[10px] text-slate-400">
+                        {formatRelativeTime(conv.lastMessageAt)}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 truncate mt-0.5">
+                      {conv.lastMessage}
+                    </p>
                   </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 truncate mt-0.5">
-                    {conv.lastMessage}
-                  </p>
+                  <div className="flex items-center gap-1 shrink-0 self-center">
+                    {conv.unreadCount > 0 && (
+                      <span className="w-2 h-2 rounded-full bg-fb-primary" />
+                    )}
+                    <button
+                      onClick={(e) => handleDeleteConversation(e, conv.otherUserId)}
+                      className="p-1.5 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-rose-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                      title="Xóa cuộc trò chuyện"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
-                {conv.unreadCount > 0 && (
-                  <span className="w-2 h-2 rounded-full bg-fb-primary shrink-0 self-center" />
-                )}
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       </div>
