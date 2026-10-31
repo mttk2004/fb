@@ -136,7 +136,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
               <div className="space-y-1">
                 <p className="font-semibold text-xs">Mã OTP đã được tạo cho email:</p>
                 <p className="text-xs font-mono font-bold text-fb-primary">{email || usernameOrEmail}</p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-caption text-slate-500 dark:text-slate-400">
                   (Trong môi trường Docker local, mã OTP được ghi tại log container <code>fb_mini_auth</code> hoặc lưu tại Redis)
                 </p>
               </div>
@@ -163,7 +163,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 }`}
               />
               {fieldErrors.otp && (
-                <p className="text-[11px] text-rose-500 font-medium mt-1 text-center animate-fade-in">
+                <p className="text-caption text-rose-500 font-medium mt-1 text-center animate-fade-in">
                   {fieldErrors.otp}
                 </p>
               )}
@@ -193,7 +193,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 }`}
               />
               {fieldErrors.fullName && (
-                <p className="text-[11px] text-rose-500 font-medium mt-1 animate-fade-in">
+                <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in">
                   {fieldErrors.fullName}
                 </p>
               )}
@@ -219,7 +219,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 }`}
               />
               {fieldErrors.username && (
-                <p className="text-[11px] text-rose-500 font-medium mt-1 animate-fade-in">
+                <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in">
                   {fieldErrors.username}
                 </p>
               )}
@@ -245,7 +245,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 }`}
               />
               {fieldErrors.email && (
-                <p className="text-[11px] text-rose-500 font-medium mt-1 animate-fade-in">
+                <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in">
                   {fieldErrors.email}
                 </p>
               )}
@@ -275,7 +275,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
               }`}
             />
             {(fieldErrors.username || fieldErrors.usernameOrEmail) && (
-              <p className="text-[11px] text-rose-500 font-medium mt-1 animate-fade-in">
+              <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in">
                 {fieldErrors.username || fieldErrors.usernameOrEmail}
               </p>
             )}
@@ -303,7 +303,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
               }`}
             />
             {fieldErrors.password && (
-              <p className="text-[11px] text-rose-500 font-medium mt-1 animate-fade-in">
+              <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in">
                 {fieldErrors.password}
               </p>
             )}

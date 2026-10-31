@@ -182,7 +182,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
                   </p>
                   <p
                     title={formatFullDateTime(notif.createdAt)}
-                    className="text-[11px] text-slate-400 dark:text-slate-500 mt-1 cursor-pointer hover:underline inline-block"
+                    className="text-caption text-slate-400 dark:text-slate-500 mt-1 cursor-pointer hover:underline inline-block"
                   >
                     {formatRelativeTime(notif.createdAt)}
                   </p>

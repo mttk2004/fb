@@ -77,7 +77,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
           </div>
 
           {/* Action row */}
-          <div className="flex items-center gap-3 mt-1 ml-2 text-[11px] text-slate-500 font-semibold">
+          <div className="flex items-center gap-3 mt-1 ml-2 text-caption text-slate-500 font-semibold">
             <button
               onClick={handleLikeClick}
               className={`hover:underline transition-colors ${
@@ -161,7 +161,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                   </span>
                   <p className="mt-0.5">{reply.content}</p>
                 </div>
-                <div className="flex items-center gap-3 mt-0.5 ml-2 text-[10px] text-slate-500">
+                <div className="flex items-center gap-3 mt-0.5 ml-2 text-micro text-slate-500">
                   <span
                     title={formatFullDateTime(reply.createdAt)}
                     className="text-slate-400 cursor-pointer hover:underline"

@@ -36,6 +36,16 @@ export default {
           'sans-serif',
         ],
       },
+      fontSize: {
+        'micro': ['10px', { lineHeight: '14px', letterSpacing: '0.01em' }],
+        'caption': ['11px', { lineHeight: '16px' }],
+        'body-sm': ['12px', { lineHeight: '16px' }],
+        'body': ['14px', { lineHeight: '20px' }],
+        'subhead': ['15px', { lineHeight: '22px' }],
+        'title': ['18px', { lineHeight: '24px' }],
+        'headline': ['24px', { lineHeight: '32px' }],
+        'display': ['30px', { lineHeight: '36px' }],
+      },
       boxShadow: {
         card: '0 1px 2px rgba(0, 0, 0, 0.1)',
         popover: '0 4px 12px rgba(0, 0, 0, 0.15)',

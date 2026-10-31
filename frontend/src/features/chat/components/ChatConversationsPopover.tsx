@@ -132,7 +132,7 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
                       <h5 className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
                         {displayName}
                       </h5>
-                      <span className="text-[10px] text-slate-400">
+                      <span className="text-micro text-slate-400">
                         {formatRelativeTime(conv.lastMessageAt)}
                       </span>
                     </div>

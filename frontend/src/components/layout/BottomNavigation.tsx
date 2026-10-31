@@ -32,7 +32,7 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
         }`}
       >
         <Home className="w-5 h-5" />
-        <span className="text-[10px] mt-0.5">Bảng tin</span>
+        <span className="text-micro mt-0.5">Bảng tin</span>
       </button>
 
       <button
@@ -44,12 +44,12 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
         <div className="relative">
           <Users className="w-5 h-5" />
           {pendingCount > 0 && (
-            <span className="absolute -top-1 -right-2 bg-red-500 text-white text-[9px] font-bold rounded-full h-3.5 min-w-[14px] px-0.5 flex items-center justify-center">
+            <span className="absolute -top-1 -right-2 bg-red-500 text-white text-micro font-bold rounded-full h-3.5 min-w-[14px] px-0.5 flex items-center justify-center">
               {pendingCount}
             </span>
           )}
         </div>
-        <span className="text-[10px] mt-0.5">Bạn bè</span>
+        <span className="text-micro mt-0.5">Bạn bè</span>
       </button>
 
       <button
@@ -59,7 +59,7 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
         }`}
       >
         <User className="w-5 h-5" />
-        <span className="text-[10px] mt-0.5">Cá nhân</span>
+        <span className="text-micro mt-0.5">Cá nhân</span>
       </button>
     </nav>
   );

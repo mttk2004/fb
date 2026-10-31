@@ -151,14 +151,14 @@ export const ProfileFriendsFullTab: React.FC<ProfileFriendsFullTabProps> = ({
                   <p className="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate group-hover:text-fb-primary transition-colors">
                     {friend.displayName}
                   </p>
-                  <p className="text-[11px] text-slate-400 truncate">
+                  <p className="text-caption text-slate-400 truncate">
                     Xem trang cá nhân
                   </p>
                 </div>
               </div>
 
               <div className="shrink-0 pl-2">
-                <span className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 text-[11px] font-medium text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex items-center gap-1 shadow-2xs">
+                <span className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 text-caption font-medium text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex items-center gap-1 shadow-2xs">
                   <UserCheck className="w-3 h-3 text-fb-primary" />
                   <span>Bạn bè</span>
                 </span>

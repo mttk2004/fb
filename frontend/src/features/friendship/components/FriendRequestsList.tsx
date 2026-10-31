@@ -107,7 +107,7 @@ export const FriendRequestsList: React.FC = () => {
           <span>Lời mời kết bạn</span>
           {pendingRequests.length > 0 && (
             <span
-              className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+              className={`text-micro px-1.5 py-0.2 rounded-full font-bold ${
                 subTab === 'pending' ? 'bg-white text-fb-primary' : 'bg-red-500 text-white'
               }`}
             >
@@ -150,7 +150,7 @@ export const FriendRequestsList: React.FC = () => {
           <span>Đã chặn</span>
           {blockedUsers.length > 0 && (
             <span
-              className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+              className={`text-micro px-1.5 py-0.2 rounded-full font-bold ${
                 subTab === 'blocked' ? 'bg-white text-fb-primary' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
               }`}
             >
@@ -192,7 +192,7 @@ export const FriendRequestsList: React.FC = () => {
                       {req.friend.username && !isUuid(req.friend.username) && (
                         <p className="text-xs text-slate-500 truncate">@{req.friend.username}</p>
                       )}
-                      <div className="text-[11px] mt-0.5">
+                      <div className="text-caption mt-0.5">
                         <MutualFriendsHover
                           targetUserId={req.friend.id}
                           targetUsername={!isUuid(req.friend.username) ? req.friend.username : undefined}

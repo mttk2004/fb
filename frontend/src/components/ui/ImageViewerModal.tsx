@@ -145,7 +145,7 @@ export const ImageViewerModal: React.FC<ImageViewerModalProps> = ({
         <div className="text-white text-xs font-medium flex items-center gap-2 truncate max-w-md">
           {title && <span className="text-slate-300 truncate">{title}</span>}
           {images.length > 1 && (
-            <span className="px-2 py-0.5 rounded-full bg-white/10 text-white/90 text-[11px]">
+            <span className="px-2 py-0.5 rounded-full bg-white/10 text-white/90 text-caption">
               {currentIndex + 1} / {images.length}
             </span>
           )}
@@ -257,7 +257,7 @@ export const ImageViewerModal: React.FC<ImageViewerModalProps> = ({
       </div>
 
       {/* Bottom Hint */}
-      <div className="py-2 text-center text-white/50 text-[11px] bg-gradient-to-t from-black/80 to-transparent z-20">
+      <div className="py-2 text-center text-white/50 text-caption bg-gradient-to-t from-black/80 to-transparent z-20">
         Cuộn chuột hoặc bấm +/- để thu phóng · Nhấp đúp để phóng to 2x · Kéo để di chuyển
       </div>
     </div>

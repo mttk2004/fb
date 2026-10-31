@@ -144,7 +144,7 @@ export const RightSidebar: React.FC = () => {
                     <p className="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate group-hover:underline">
                       {sug.friend.fullName}
                     </p>
-                    <div onClick={(e) => e.stopPropagation()} className="text-[11px]">
+                    <div onClick={(e) => e.stopPropagation()} className="text-caption">
                       <MutualFriendsHover
                         targetUserId={sug.friend.id}
                         targetUsername={sug.friend.username}

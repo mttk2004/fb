@@ -90,7 +90,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
       <div className="h-px bg-divider-light/60 dark:bg-divider-dark" />
 
       {/* Microservices Architecture Footer */}
-      <div className="px-2 text-[11px] text-slate-400 space-y-1">
+      <div className="px-2 text-caption text-slate-400 space-y-1">
         <div className="flex items-center gap-1 text-slate-500 font-semibold">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
           Spring Boot Microservices v2

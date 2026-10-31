@@ -209,11 +209,11 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
                     </>
                   ) : (
                     <div className="space-y-1">
-                      <div className="px-3 py-1 text-[11px] font-semibold text-slate-400 flex items-center justify-between border-b border-divider-light/60 dark:border-divider-dark pb-1 mb-1">
+                      <div className="px-3 py-1 text-caption font-semibold text-slate-400 flex items-center justify-between border-b border-divider-light/60 dark:border-divider-dark pb-1 mb-1">
                         <span>Ai có thể xem bài viết?</span>
                         <button
                           onClick={() => setIsPrivacySubmenu(false)}
-                          className="text-fb-primary hover:underline text-[10px]"
+                          className="text-fb-primary hover:underline text-micro"
                         >
                           Quay lại
                         </button>
@@ -230,7 +230,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
                           <Globe className="w-4 h-4 text-slate-500" />
                           <div>
                             <p>Công khai</p>
-                            <p className="text-[10px] text-slate-400 font-normal">Bất kỳ ai trên Facebook Mini</p>
+                            <p className="text-micro text-slate-400 font-normal">Bất kỳ ai trên Facebook Mini</p>
                           </div>
                         </div>
                         {post.visibility === PostVisibility.PUBLIC && <Check className="w-4 h-4 text-fb-primary" />}
@@ -247,7 +247,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
                           <Users className="w-4 h-4 text-slate-500" />
                           <div>
                             <p>Bạn bè</p>
-                            <p className="text-[10px] text-slate-400 font-normal">Chỉ bạn bè của bạn</p>
+                            <p className="text-micro text-slate-400 font-normal">Chỉ bạn bè của bạn</p>
                           </div>
                         </div>
                         {post.visibility === PostVisibility.FRIENDS_ONLY && <Check className="w-4 h-4 text-fb-primary" />}
@@ -264,7 +264,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
                           <Lock className="w-4 h-4 text-slate-500" />
                           <div>
                             <p>Chỉ mình tôi</p>
-                            <p className="text-[10px] text-slate-400 font-normal">Chỉ riêng bạn có thể xem</p>
+                            <p className="text-micro text-slate-400 font-normal">Chỉ riêng bạn có thể xem</p>
                           </div>
                         </div>
                         {post.visibility === PostVisibility.PRIVATE && <Check className="w-4 h-4 text-fb-primary" />}

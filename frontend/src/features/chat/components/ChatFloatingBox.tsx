@@ -139,7 +139,7 @@ export const ChatFloatingBox: React.FC = () => {
             <Avatar src={avatarUrl || undefined} name={displayName} size="sm" />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <h4 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:underline group-hover:text-fb-primary transition-colors">
+                <h4 className="text-subhead font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:underline group-hover:text-fb-primary transition-colors">
                   {displayName}
                 </h4>
                 {!isFriend && (
@@ -205,7 +205,7 @@ export const ChatFloatingBox: React.FC = () => {
                       >
                         {msg.content}
                       </div>
-                      <span className="text-[11px] text-slate-400 mt-1 px-1">
+                      <span className="text-caption text-slate-400 mt-1 px-1">
                         {formatRelativeTime(msg.createdAt)}
                       </span>
                     </div>

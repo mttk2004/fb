@@ -148,7 +148,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                   onClick={() => setIsSearchFocused(false)}
                 />
                 <div className="absolute left-0 top-full mt-1.5 w-80 bg-surface-light dark:bg-surface-dark rounded-xl shadow-popover border border-divider-light/60 dark:border-divider-dark p-2 z-50 max-h-80 overflow-y-auto">
-                  <p className="text-[11px] font-bold text-slate-400 uppercase px-2 py-1">
+                  <p className="text-caption font-bold text-slate-400 uppercase px-2 py-1">
                     Kết quả tìm kiếm
                   </p>
                   {uniqueSearchResults.length === 0 ? (
@@ -167,7 +167,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                           <p className="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate">
                             {user.fullName || user.username}
                           </p>
-                          <p className="text-[10px] text-slate-500 truncate">@{user.username}</p>
+                          <p className="text-micro text-slate-500 truncate">@{user.username}</p>
                         </div>
                       </div>
                     ))
@@ -204,7 +204,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             <div className="relative">
               <Users className="w-6 h-6" />
               {pendingFriendsCount > 0 && (
-                <span className="absolute -top-1.5 -right-2 bg-red-500 text-white text-[10px] font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center">
+                <span className="absolute -top-1.5 -right-2 bg-red-500 text-white text-micro font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center">
                   {pendingFriendsCount}
                 </span>
               )}
@@ -242,7 +242,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             >
               <MessageCircle className="w-5 h-5" />
               {unreadChatCount > 0 && !isChatOpen && (
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-micro font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center">
                   {unreadChatCount}
                 </span>
               )}
@@ -270,7 +270,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             >
               <Bell className="w-5 h-5" />
               {unreadNotifCount > 0 && !isNotifOpen && (
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-micro font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center">
                   {unreadNotifCount}
                 </span>
               )}

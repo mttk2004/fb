@@ -83,7 +83,7 @@ export const GatewayStatusBanner: React.FC = () => {
             <span className="font-semibold text-slate-900 dark:text-slate-200">STOMP WebSocket:</span>{' '}
             <code className="bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">{WS_BASE_URL}</code>
           </div>
-          <div className="col-span-full text-slate-500 text-[11px]">
+          <div className="col-span-full text-slate-500 text-caption">
             *Khi triển khai Backend (Docker / Cloud), frontend sẽ tự động giao tiếp trực tiếp với các microservices qua Port 8080.
           </div>
         </div>
