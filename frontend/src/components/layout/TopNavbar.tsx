@@ -5,6 +5,7 @@ import {
   Home,
   Users,
   Bell,
+  MessageCircle,
   Sun,
   Moon,
   LogOut,
@@ -17,6 +18,8 @@ import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 import { useThemeStore } from '@/features/theme/useThemeStore';
 import { NotificationPopover } from '@/features/notification/components/NotificationPopover';
 import { notificationApi } from '@/features/notification/api/notificationApi';
+import { ChatConversationsPopover } from '@/features/chat/components/ChatConversationsPopover';
+import { chatApi } from '@/features/chat/api/chatApi';
 import { friendApi } from '@/features/friendship/api/friendApi';
 import { searchApi, UserSearchResult } from '@/features/search/api/searchApi';
 
@@ -36,6 +39,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   const { currentUser, isAuthenticated, logout } = useAuthStore();
   const { theme, toggleTheme } = useThemeStore();
   const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
   // Search state
@@ -62,6 +66,14 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     queryFn: () => notificationApi.getUnreadCount(),
     enabled: isAuthenticated,
     refetchInterval: 15000,
+  });
+
+  // Badge 1b: Unread chat messages count
+  const { data: unreadChatCount = 0 } = useQuery({
+    queryKey: ['chat', 'unread-count'],
+    queryFn: () => chatApi.getUnreadCount(),
+    enabled: isAuthenticated,
+    refetchInterval: 10000,
   });
 
   // Badge 2: Pending friend requests count
@@ -199,6 +211,34 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           >
             {theme === 'dark' ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
           </button>
+
+          {/* Chat Messages Button */}
+          <div className="relative">
+            <button
+              onClick={() => {
+                if (!isAuthenticated) {
+                  onOpenAuthModal();
+                  return;
+                }
+                setIsChatOpen(!isChatOpen);
+              }}
+              aria-label="Tin nhắn"
+              className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors relative ${
+                isChatOpen
+                  ? 'bg-fb-primary text-white'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+              }`}
+            >
+              <MessageCircle className="w-5 h-5" />
+              {unreadChatCount > 0 && !isChatOpen && (
+                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center">
+                  {unreadChatCount}
+                </span>
+              )}
+            </button>
+
+            <ChatConversationsPopover isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
+          </div>
 
           {/* Notifications Button with Dropdown Popover */}
           <div className="relative">

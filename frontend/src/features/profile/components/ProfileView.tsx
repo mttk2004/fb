@@ -10,8 +10,10 @@ import {
   Loader2, 
   Users, 
   FileText, 
-  Sparkles
+  Sparkles,
+  MessageCircle
 } from 'lucide-react';
+import { useChatStore } from '@/features/chat/stores/useChatStore';
 import { Avatar } from '@/components/ui/Avatar';
 import { PostCard } from '@/features/post/components/PostCard';
 import { Modal } from '@/components/ui/Modal';
@@ -57,6 +59,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { currentUser, setCurrentUser } = useAuthStore();
+  const openChat = useChatStore((s) => s.openChat);
 
   const identifier = userId || usernameOrId || currentUser?.username || currentUser?.userId;
   const isUUID = identifier
@@ -330,10 +333,26 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
                 <span>Chỉnh sửa trang cá nhân</span>
               </button>
             ) : (
-              <FriendshipActionButton
-                targetUserId={targetId}
-                targetUserName={profile?.fullName}
-              />
+              <div className="flex items-center gap-2">
+                <FriendshipActionButton
+                  targetUserId={targetId}
+                  targetUserName={profile?.fullName}
+                />
+                <button
+                  onClick={() => {
+                    openChat({
+                      userId: targetId,
+                      fullName: profile?.fullName || 'Người dùng',
+                      avatarUrl: profile?.avatarUrl,
+                    });
+                  }}
+                  className="px-3.5 py-2 rounded-lg bg-fb-primary hover:bg-fb-primary/90 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm"
+                  title="Gửi tin nhắn"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>Nhắn tin</span>
+                </button>
+              </div>
             )}
           </div>
 

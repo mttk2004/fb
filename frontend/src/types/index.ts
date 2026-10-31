@@ -138,3 +138,23 @@ export interface NotificationResponse {
   isRead: boolean;
   createdAt: string;
 }
+
+export interface ChatMessage {
+  id: string;
+  conversationId: string;
+  senderId: string;
+  recipientId: string;
+  content: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface ConversationSummary {
+  conversationId: string;
+  otherUserId: string;
+  lastMessage: string;
+  lastSenderId: string;
+  lastMessageAt: string;
+  unreadCount: number;
+}
+

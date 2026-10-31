@@ -12,12 +12,13 @@ import { PostCard } from '@/features/post/components/PostCard';
 import { FriendRequestsList } from '@/features/friendship/components/FriendRequestsList';
 import { ProfileView } from '@/features/profile/components/ProfileView';
 import { AuthModal } from '@/features/auth/components/AuthModal';
+import { ChatFloatingBox } from '@/features/chat/components/ChatFloatingBox';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { postApi } from '@/features/post/api/postApi';
 import { authApi } from '@/features/auth/api/authApi';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 import { createNotificationSocket } from '@/lib/stompClient';
-import { NotificationResponse, PostResponse, UserProfile } from '@/types';
+import { NotificationResponse, ChatMessage, PostResponse, UserProfile } from '@/types';
 
 export const App: React.FC = () => {
   const queryClient = useQueryClient();
@@ -62,15 +63,22 @@ export const App: React.FC = () => {
     }
   }, [isAuthenticated, logout]);
 
-  // STOMP WebSocket Connection for Realtime Notifications
+  // STOMP WebSocket Connection for Realtime Notifications & Chat
   useEffect(() => {
     if (!isAuthenticated || !currentUser) return;
 
-    const stompClient = createNotificationSocket((notif: NotificationResponse) => {
-      toast.info(`${notif.actor?.fullName || notif.actor?.displayName || 'Ai đó'} ${notif.content}`);
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-      queryClient.invalidateQueries({ queryKey: ['notifications', 'unread-count'] });
-    });
+    const stompClient = createNotificationSocket(
+      (notif: NotificationResponse) => {
+        toast.info(`${notif.actor?.fullName || notif.actor?.displayName || 'Ai đó'} ${notif.content}`);
+        queryClient.invalidateQueries({ queryKey: ['notifications'] });
+        queryClient.invalidateQueries({ queryKey: ['notifications', 'unread-count'] });
+      },
+      (chatMsg: ChatMessage) => {
+        queryClient.invalidateQueries({ queryKey: ['chat', 'messages'] });
+        queryClient.invalidateQueries({ queryKey: ['chat', 'conversations'] });
+        queryClient.invalidateQueries({ queryKey: ['chat', 'unread-count'] });
+      }
+    );
 
     return () => {
       stompClient?.deactivate();
@@ -266,6 +274,9 @@ export const App: React.FC = () => {
 
       {/* Auth Modal */}
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
+
+      {/* Realtime 1-1 Chat Floating Box */}
+      <ChatFloatingBox />
     </div>
   );
 };
