@@ -24,6 +24,29 @@ export interface AuthTokens {
   expiresIn?: number;
 }
 
+const fetchProfileWithRetry = async (
+  accessToken?: string,
+  maxRetries = 4,
+  baseDelay = 350
+): Promise<UserProfile> => {
+  const headers = accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined;
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
+    try {
+      const response = await apiClient.get('/api/v1/users/me', { headers });
+      const profile = response.data?.data || response.data;
+      if (profile) return profile;
+    } catch (err: any) {
+      const isNotFound = err.response?.status === 404 || err.response?.data?.code === 1201;
+      if (isNotFound && attempt < maxRetries - 1) {
+        await new Promise((resolve) => setTimeout(resolve, baseDelay * (attempt + 1)));
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw new Error('Không thể tải thông tin hồ sơ người dùng');
+};
+
 export const authApi = {
   login: async (payload: LoginPayload): Promise<{ tokens: AuthTokens; profile: UserProfile }> => {
     const response = await apiClient.post('/api/v1/auth/login', {
@@ -32,11 +55,8 @@ export const authApi = {
     });
     const tokens: AuthTokens = response.data?.data || response.data;
 
-    // Lấy thông tin hồ sơ của tài khoản hiện tại qua GET /api/v1/users/me
-    const profileResponse = await apiClient.get('/api/v1/users/me', {
-      headers: { Authorization: `Bearer ${tokens.accessToken}` },
-    });
-    const profile: UserProfile = profileResponse.data?.data || profileResponse.data;
+    // Lấy thông tin hồ sơ của tài khoản hiện tại qua GET /api/v1/users/me (hỗ trợ retry đợi Kafka tạo profile)
+    const profile = await fetchProfileWithRetry(tokens.accessToken);
 
     return { tokens, profile };
   },
@@ -73,8 +93,7 @@ export const authApi = {
   },
 
   getMe: async (): Promise<UserProfile> => {
-    const response = await apiClient.get('/api/v1/users/me');
-    return response.data?.data || response.data;
+    return fetchProfileWithRetry();
   },
 
   logout: async (): Promise<void> => {
