@@ -147,4 +147,15 @@ class ChatServiceTest {
 
         verify(directMessageRepository).markConversationAsRead(eq("user-1_user-2"), eq("user-1"), any(Instant.class));
     }
+
+    @Test
+    @DisplayName("deleteConversation should call repository softDeleteConversation")
+    void testDeleteConversation() {
+        when(directMessageRepository.softDeleteConversation(eq("user-1_user-2"), eq("user-1"), any(Instant.class)))
+                .thenReturn(5);
+
+        assertDoesNotThrow(() -> chatService.deleteConversation("user-1", "user-2"));
+
+        verify(directMessageRepository).softDeleteConversation(eq("user-1_user-2"), eq("user-1"), any(Instant.class));
+    }
 }

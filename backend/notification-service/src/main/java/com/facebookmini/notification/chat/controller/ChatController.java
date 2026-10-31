@@ -60,6 +60,15 @@ public class ChatController {
         return ResponseEntity.ok(ApiResponse.success());
     }
 
+    @DeleteMapping("/conversations/{otherUserId}")
+    public ResponseEntity<ApiResponse<Void>> deleteConversation(
+            @CurrentUserId String currentUserId,
+            @PathVariable String otherUserId
+    ) {
+        chatService.deleteConversation(currentUserId, otherUserId);
+        return ResponseEntity.ok(ApiResponse.success());
+    }
+
     @GetMapping("/unread-count")
     public ResponseEntity<ApiResponse<Map<String, Long>>> getUnreadCount(
             @CurrentUserId String currentUserId

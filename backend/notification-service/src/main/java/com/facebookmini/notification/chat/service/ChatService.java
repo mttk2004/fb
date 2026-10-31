@@ -117,6 +117,13 @@ public class ChatService {
         log.info("Đã đánh dấu đã đọc {} tin nhắn trong convId={} cho user={}", updatedCount, conversationId, currentUserId);
     }
 
+    @Transactional
+    public void deleteConversation(String currentUserId, String otherUserId) {
+        String conversationId = DirectMessage.buildConversationId(currentUserId, otherUserId);
+        int deletedCount = directMessageRepository.softDeleteConversation(conversationId, currentUserId, Instant.now());
+        log.info("Đã xóa cuộc trò chuyện convId={} ({} tin nhắn) bởi user={}", conversationId, deletedCount, currentUserId);
+    }
+
     @Transactional(readOnly = true)
     public long getUnreadCount(String currentUserId) {
         return directMessageRepository.countByRecipientIdAndIsReadFalse(currentUserId);

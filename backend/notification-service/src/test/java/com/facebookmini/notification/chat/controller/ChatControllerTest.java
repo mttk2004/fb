@@ -114,6 +114,17 @@ class ChatControllerTest {
     }
 
     @Test
+    @DisplayName("DELETE /api/v1/chats/conversations/{otherUserId} should delete conversation")
+    void testDeleteConversation() throws Exception {
+        mockMvc.perform(delete("/api/v1/chats/conversations/{otherUserId}", "user-2")
+                        .header(SecurityConstants.USER_ID_HEADER, "user-1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200));
+
+        verify(chatService).deleteConversation("user-1", "user-2");
+    }
+
+    @Test
     @DisplayName("GET /api/v1/chats/unread-count should return unread count")
     void testGetUnreadCount() throws Exception {
         when(chatService.getUnreadCount("user-1")).thenReturn(3L);

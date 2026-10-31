@@ -34,4 +34,12 @@ public interface DirectMessageRepository extends JpaRepository<DirectMessage, St
             @Param("currentUserId") String currentUserId,
             @Param("now") Instant now
     );
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE DirectMessage m SET m.deleted = true, m.deletedAt = :now, m.deletedBy = :currentUserId, m.updatedAt = :now WHERE m.conversationId = :conversationId AND m.deleted = false")
+    int softDeleteConversation(
+            @Param("conversationId") String conversationId,
+            @Param("currentUserId") String currentUserId,
+            @Param("now") Instant now
+    );
 }
