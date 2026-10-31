@@ -1,5 +1,6 @@
 package com.facebookmini.auth.controller;
 
+import com.facebookmini.auth.dto.ChangePasswordRequest;
 import com.facebookmini.auth.dto.LogoutRequest;
 import com.facebookmini.auth.service.AuthService;
 import com.facebookmini.common.constant.SecurityConstants;
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -18,6 +20,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -68,5 +71,21 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.data").value("Đăng xuất thành công"));
 
         verify(authService).logout(eq("usr-123"), eq("Bearer valid-token"), eq(request));
+    }
+
+    @Test
+    @DisplayName("PUT /api/v1/auth/password with Authorization header should pass authHeader to service")
+    void testChangePassword_withAuthHeader_success() throws Exception {
+        ChangePasswordRequest request = new ChangePasswordRequest("OldPass123", "NewPass123");
+
+        mockMvc.perform(put("/api/v1/auth/password")
+                        .header(SecurityConstants.USER_ID_HEADER, "usr-123")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer valid-access-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200));
+
+        verify(authService).changePassword(eq("usr-123"), eq("Bearer valid-access-token"), eq(request));
     }
 }

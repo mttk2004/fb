@@ -299,6 +299,11 @@ public class AuthService {
 
     @Transactional
     public void changePassword(String userId, ChangePasswordRequest request) {
+        changePassword(userId, null, request);
+    }
+
+    @Transactional
+    public void changePassword(String userId, String authHeader, ChangePasswordRequest request) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
 
@@ -314,8 +319,11 @@ public class AuthService {
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
         userRepository.save(user);
 
-        // Thu hồi toàn bộ Refresh Token của user để vô hiệu hóa mọi phiên đăng nhập cũ
+        // 1. Thu hồi toàn bộ Refresh Token của user để vô hiệu hóa mọi phiên đăng nhập cũ
         refreshTokenRepository.revokeAllByUserId(userId, Instant.now());
+
+        // 2. Đưa Access Token hiện tại vào Blacklist Redis (chống replay/sử dụng tiếp tục)
+        blacklistAccessToken(authHeader);
 
         log.info("Người dùng id={} đã đổi mật khẩu thành công và thu hồi tất cả phiên đăng nhập", userId);
     }

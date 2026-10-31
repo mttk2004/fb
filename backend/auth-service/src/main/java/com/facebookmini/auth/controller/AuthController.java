@@ -67,9 +67,10 @@ public class AuthController {
     @PutMapping("/password")
     public ResponseEntity<ApiResponse<Void>> updatePassword(
             @CurrentUserId String userId,
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
             @Valid @RequestBody ChangePasswordRequest request
     ) {
-        authService.changePassword(userId, request);
+        authService.changePassword(userId, authHeader, request);
         return ResponseEntity.ok(ApiResponse.success());
     }
 

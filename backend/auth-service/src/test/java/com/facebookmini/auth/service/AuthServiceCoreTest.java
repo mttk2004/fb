@@ -306,4 +306,56 @@ class AuthServiceCoreTest {
         assertTrue(rt.isRevoked());
         verify(refreshTokenRepository).save(rt);
     }
+
+    @Test
+    @DisplayName("changePassword() should update password, revoke all refresh tokens, and blacklist access token")
+    void testChangePassword_withAuthHeader_success() {
+        User user = User.builder()
+                .id("usr-123")
+                .passwordHash("old-hashed-password")
+                .build();
+
+        when(userRepository.findById("usr-123")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("OldPass123", "old-hashed-password")).thenReturn(true);
+        when(passwordEncoder.matches("NewPass123", "old-hashed-password")).thenReturn(false);
+        when(passwordEncoder.encode("NewPass123")).thenReturn("new-hashed-password");
+
+        io.jsonwebtoken.Claims claims = mock(io.jsonwebtoken.Claims.class);
+        when(claims.getExpiration()).thenReturn(new java.util.Date(System.currentTimeMillis() + 600000));
+        when(jwtService.extractAllClaims("valid-access-token")).thenReturn(claims);
+        when(stringRedisTemplate.opsForValue()).thenReturn(valueOperations);
+
+        ChangePasswordRequest request = new ChangePasswordRequest("OldPass123", "NewPass123");
+        authService.changePassword("usr-123", "Bearer valid-access-token", request);
+
+        assertEquals("new-hashed-password", user.getPasswordHash());
+        verify(userRepository).save(user);
+        verify(refreshTokenRepository).revokeAllByUserId(eq("usr-123"), any(Instant.class));
+        verify(valueOperations).set(
+                eq(RedisCacheConstants.BLACKLIST_TOKEN_PREFIX + "valid-access-token"),
+                eq("revoked"),
+                any(java.time.Duration.class)
+        );
+    }
+
+    @Test
+    @DisplayName("changePassword() should throw NEW_PASSWORD_SAME_AS_OLD when new password is same as old")
+    void testChangePassword_samePassword() {
+        User user = User.builder()
+                .id("usr-123")
+                .passwordHash("old-hashed-password")
+                .build();
+
+        when(userRepository.findById("usr-123")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("SamePassword123", "old-hashed-password")).thenReturn(true);
+
+        ChangePasswordRequest request = new ChangePasswordRequest("SamePassword123", "SamePassword123");
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> authService.changePassword("usr-123", "Bearer some-token", request));
+
+        assertEquals(ErrorCode.NEW_PASSWORD_SAME_AS_OLD, ex.getErrorCode());
+        verify(userRepository, never()).save(any());
+        verify(refreshTokenRepository, never()).revokeAllByUserId(anyString(), any());
+    }
 }
