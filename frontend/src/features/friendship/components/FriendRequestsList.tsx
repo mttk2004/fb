@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Users, UserPlus, Check, X, UserMinus } from 'lucide-react';
+import { Users, UserPlus, Check, X, UserMinus, ShieldAlert, Unlock } from 'lucide-react';
 import { friendApi } from '@/features/friendship/api/friendApi';
 import { Avatar } from '@/components/ui/Avatar';
 import { MutualFriendsHover } from '@/features/friendship/components/MutualFriendsHover';
@@ -14,7 +14,7 @@ const isUuid = (val?: string) =>
 export const FriendRequestsList: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [subTab, setSubTab] = useState<'friends' | 'pending' | 'suggestions'>('pending');
+  const [subTab, setSubTab] = useState<'friends' | 'pending' | 'suggestions' | 'blocked'>('pending');
 
   // Friends List
   const { data: friendsData } = useQuery({
@@ -34,12 +34,19 @@ export const FriendRequestsList: React.FC = () => {
     queryFn: () => friendApi.getSuggestions(),
   });
 
+  // Blocked users
+  const { data: blockedData } = useQuery({
+    queryKey: ['friends', 'blocked'],
+    queryFn: () => friendApi.getBlockedUsers(0, 20),
+  });
+
   const acceptMutation = useMutation({
     mutationFn: (requesterId: string) => friendApi.acceptRequest(requesterId),
     onSuccess: () => {
       toast.success('Đã chấp nhận lời mời kết bạn');
       queryClient.invalidateQueries({ queryKey: ['friends'] });
       queryClient.invalidateQueries({ queryKey: ['friends', 'pending-count'] });
+      queryClient.invalidateQueries({ queryKey: ['friendship-status'] });
     },
   });
 
@@ -49,6 +56,7 @@ export const FriendRequestsList: React.FC = () => {
       toast.info('Đã từ chối lời mời');
       queryClient.invalidateQueries({ queryKey: ['friends'] });
       queryClient.invalidateQueries({ queryKey: ['friends', 'pending-count'] });
+      queryClient.invalidateQueries({ queryKey: ['friendship-status'] });
     },
   });
 
@@ -57,6 +65,7 @@ export const FriendRequestsList: React.FC = () => {
     onSuccess: () => {
       toast.success('Đã gửi lời mời kết bạn');
       queryClient.invalidateQueries({ queryKey: ['friends'] });
+      queryClient.invalidateQueries({ queryKey: ['friendship-status'] });
     },
   });
 
@@ -65,11 +74,23 @@ export const FriendRequestsList: React.FC = () => {
     onSuccess: () => {
       toast.info('Đã hủy kết bạn');
       queryClient.invalidateQueries({ queryKey: ['friends'] });
+      queryClient.invalidateQueries({ queryKey: ['friendship-status'] });
     },
+  });
+
+  const unblockMutation = useMutation({
+    mutationFn: (blockedId: string) => friendApi.unblockUser(blockedId),
+    onSuccess: () => {
+      toast.success('Đã bỏ chặn người dùng');
+      queryClient.invalidateQueries({ queryKey: ['friends'] });
+      queryClient.invalidateQueries({ queryKey: ['friendship-status'] });
+    },
+    onError: () => toast.error('Không thể bỏ chặn người dùng'),
   });
 
   const friends = friendsData?.content || [];
   const pendingRequests = pendingData?.content || [];
+  const blockedUsers = blockedData?.content || [];
 
   return (
     <div className="space-y-4">
@@ -115,6 +136,27 @@ export const FriendRequestsList: React.FC = () => {
           }`}
         >
           <span>Gợi ý ({suggestions.length})</span>
+        </button>
+
+        <button
+          onClick={() => setSubTab('blocked')}
+          className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-1.5 ${
+            subTab === 'blocked'
+              ? 'bg-fb-primary text-white'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }`}
+        >
+          <ShieldAlert className="w-3.5 h-3.5" />
+          <span>Đã chặn</span>
+          {blockedUsers.length > 0 && (
+            <span
+              className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                subTab === 'blocked' ? 'bg-white text-fb-primary' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
+              }`}
+            >
+              {blockedUsers.length}
+            </span>
+          )}
         </button>
       </div>
 
@@ -268,6 +310,55 @@ export const FriendRequestsList: React.FC = () => {
               </button>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Blocked Users View */}
+      {subTab === 'blocked' && (
+        <div className="bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark p-4 shadow-card">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-4 flex items-center gap-2">
+            <ShieldAlert className="w-4 h-4 text-amber-500" />
+            Danh sách người dùng đã chặn ({blockedUsers.length})
+          </h3>
+
+          {blockedUsers.length === 0 ? (
+            <div className="py-12 text-center text-slate-500">
+              <ShieldAlert className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600 mb-2" />
+              <p className="text-sm font-medium">Bạn chưa chặn người dùng nào</p>
+            </div>
+          ) : (
+            <div className="divide-y divide-divider-light/40 dark:divide-divider-dark/40">
+              {blockedUsers.map((item) => (
+                <div
+                  key={item.friend.id}
+                  className="py-3 flex items-center justify-between gap-3"
+                >
+                  <div
+                    onClick={() => navigate(`/profile/${item.friend.username || item.friend.id}`)}
+                    className="flex items-center gap-3 cursor-pointer group min-w-0 flex-1"
+                  >
+                    <Avatar src={item.friend.avatarUrl} name={item.friend.displayName || item.friend.fullName} size="md" />
+                    <div className="min-w-0">
+                      <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:text-fb-primary transition-colors">
+                        {item.friend.displayName || item.friend.fullName}
+                      </h4>
+                      {item.friend.username && (
+                        <p className="text-xs text-slate-400 truncate">@{item.friend.username}</p>
+                      )}
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => unblockMutation.mutate(item.friend.id)}
+                    disabled={unblockMutation.isPending}
+                    className="px-3.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0"
+                  >
+                    <Unlock className="w-3.5 h-3.5 text-amber-500" />
+                    <span>Bỏ chặn</span>
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -34,12 +34,11 @@ export const ChatFloatingBox: React.FC = () => {
   const displayName = targetProfile?.fullName || targetProfile?.username || activeTarget?.fullName || 'Người dùng';
   const avatarUrl = targetProfile?.avatarUrl || activeTarget?.avatarUrl;
 
-  // Kiểm tra mối quan hệ bạn bè để hiển thị badge "Người lạ"
+  // Kiểm tra mối quan hệ bạn bè để hiển thị badge "Người lạ" (dùng chung queryKey 'friendship-status' để cập nhật realtime khi hủy kết bạn)
   const { data: friendshipStatus } = useQuery({
-    queryKey: ['friend-status', activeTarget?.userId],
+    queryKey: ['friendship-status', activeTarget?.userId],
     queryFn: () => (activeTarget?.userId ? friendApi.getStatus(activeTarget.userId) : Promise.resolve(FriendshipStatus.NONE)),
     enabled: Boolean(activeTarget?.userId && isOpen),
-    staleTime: 30000,
   });
 
   const isFriend = friendshipStatus === FriendshipStatus.ACCEPTED || friendshipStatus === FriendshipStatus.FRIENDS;

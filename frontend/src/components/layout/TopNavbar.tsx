@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   Search,
@@ -59,6 +59,17 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     queryFn: () => searchApi.searchUsers(debouncedQuery),
     enabled: debouncedQuery.length > 0,
   });
+
+  // Khử trùng lặp kết quả tìm kiếm theo username hoặc userId
+  const uniqueSearchResults = useMemo(() => {
+    const seen = new Set<string>();
+    return searchResults.filter((user) => {
+      const key = (user.username || user.userId || user.id || '').toLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, [searchResults]);
 
   // Badge 1: Unread notifications count
   const { data: unreadNotifCount = 0 } = useQuery({
@@ -140,12 +151,12 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                   <p className="text-[11px] font-bold text-slate-400 uppercase px-2 py-1">
                     Kết quả tìm kiếm
                   </p>
-                  {searchResults.length === 0 ? (
+                  {uniqueSearchResults.length === 0 ? (
                     <div className="p-3 text-center text-xs text-slate-400">
                       Không tìm thấy người dùng nào phù hợp.
                     </div>
                   ) : (
-                    searchResults.map((user: UserSearchResult) => (
+                    uniqueSearchResults.map((user: UserSearchResult) => (
                       <div
                         key={user.id || user.userId}
                         onClick={() => handleUserClick(user.username || user.userId || user.id)}

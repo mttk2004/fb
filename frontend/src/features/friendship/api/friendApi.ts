@@ -161,4 +161,25 @@ export const friendApi = {
   unblockUser: async (blockedId: string): Promise<void> => {
     await apiClient.delete(`/api/v1/friends/blocks/${blockedId}`);
   },
+
+  // Get blocked users list
+  getBlockedUsers: async (page = 0, size = 20): Promise<PagedResponse<FriendResponse>> => {
+    const response = await apiClient.get('/api/v1/friends/blocks', {
+      params: { page, size },
+    });
+    const data = response.data?.data || response.data;
+    const list = data?.content || (Array.isArray(data) ? data : []);
+    const content = list.map((item: any) => ({
+      ...normalizeFriend(item),
+      status: FriendshipStatus.BLOCKED_BY_ME,
+    }));
+    return {
+      content,
+      page: data?.page || 0,
+      size: data?.size || size,
+      totalElements: data?.totalElements || content.length,
+      totalPages: data?.totalPages || 1,
+      last: Boolean(data?.last),
+    };
+  },
 };

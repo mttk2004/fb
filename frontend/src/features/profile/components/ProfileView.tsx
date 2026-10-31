@@ -11,7 +11,8 @@ import {
   Users, 
   FileText, 
   Sparkles,
-  MessageCircle
+  MessageCircle,
+  ShieldAlert
 } from 'lucide-react';
 import { useChatStore } from '@/features/chat/stores/useChatStore';
 import { Avatar } from '@/components/ui/Avatar';
@@ -24,7 +25,7 @@ import { friendApi } from '@/features/friendship/api/friendApi';
 import { FriendshipActionButton } from '@/features/friendship/components/FriendshipActionButton';
 import { ProfileFriendsFullTab } from '@/features/profile/components/ProfileFriendsFullTab';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
-import { Gender, PostResponse } from '@/types';
+import { Gender, PostResponse, FriendshipStatus } from '@/types';
 import { toast } from 'sonner';
 
 interface ProfileViewProps {
@@ -67,7 +68,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
     : false;
 
   // Profile data
-  const { data: profile, isLoading: isProfileLoading } = useQuery({
+  const { data: profile, isLoading: isProfileLoading, error: profileError } = useQuery({
     queryKey: ['profile', identifier],
     queryFn: async () => {
       if (!identifier) throw new Error('No identifier');
@@ -88,6 +89,21 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
 
   const targetId = profile?.userId || (isUUID ? identifier : undefined);
   const isMyProfile = Boolean(currentUser?.userId && targetId === currentUser.userId);
+
+  // Quan hệ bạn bè
+  const { data: friendshipStatus } = useQuery({
+    queryKey: ['friendship-status', targetId],
+    queryFn: () => (targetId ? friendApi.getStatus(targetId) : Promise.resolve(FriendshipStatus.NONE)),
+    enabled: Boolean(targetId && !isMyProfile),
+  });
+
+  const isBlocked =
+    friendshipStatus === FriendshipStatus.BLOCKED_BY_ME ||
+    friendshipStatus === FriendshipStatus.BLOCKED;
+
+  const isTargetBlockedError =
+    (profileError as any)?.response?.status === 403 ||
+    (profileError as any)?.response?.data?.code === 1204;
 
   // Smoothly rewrite URL to /profile/:username for beautiful URLs
   useEffect(() => {
@@ -206,6 +222,20 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
       <div className="p-16 text-center bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark flex flex-col items-center justify-center gap-3 text-slate-500 text-sm">
         <Loader2 className="w-6 h-6 animate-spin text-fb-primary" />
         <span>Đang tải thông tin trang cá nhân...</span>
+      </div>
+    );
+  }
+
+  if (isTargetBlockedError) {
+    return (
+      <div className="p-12 text-center bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark text-slate-500 text-sm space-y-2">
+        <ShieldAlert className="w-12 h-12 text-amber-500 mx-auto mb-2" />
+        <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+          Trang cá nhân không khả dụng
+        </h3>
+        <p className="text-xs text-slate-400 max-w-sm mx-auto">
+          Nội dung này hiện không khả dụng hoặc bạn không có quyền xem trang cá nhân này.
+        </p>
       </div>
     );
   }
@@ -338,20 +368,22 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
                   targetUserId={targetId}
                   targetUserName={profile?.fullName}
                 />
-                <button
-                  onClick={() => {
-                    openChat({
-                      userId: targetId,
-                      fullName: profile?.fullName || 'Người dùng',
-                      avatarUrl: profile?.avatarUrl,
-                    });
-                  }}
-                  className="px-3.5 py-2 rounded-lg bg-fb-primary hover:bg-fb-primary/90 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm"
-                  title="Gửi tin nhắn"
-                >
-                  <MessageCircle className="w-3.5 h-3.5" />
-                  <span>Nhắn tin</span>
-                </button>
+                {!isBlocked && (
+                  <button
+                    onClick={() => {
+                      openChat({
+                        userId: targetId,
+                        fullName: profile?.fullName || 'Người dùng',
+                        avatarUrl: profile?.avatarUrl,
+                      });
+                    }}
+                    className="px-3.5 py-2 rounded-lg bg-fb-primary hover:bg-fb-primary/90 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm"
+                    title="Gửi tin nhắn"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>Nhắn tin</span>
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -446,6 +478,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
           </button>
         </div>
       </div>
+
+      {/* Thông báo trạng thái nếu đang chặn người dùng này */}
+      {isBlocked && (
+        <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 flex items-center gap-2.5 text-xs text-amber-800 dark:text-amber-200 shadow-xs">
+          <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
+          <span>Bạn đã chặn người dùng này. Bạn có thể nhấn vào nút "Bỏ chặn" ở trên để kết nối lại và xem các bài viết của họ.</span>
+        </div>
+      )}
 
       {/* Main Tab Content */}
       {activeTab === 'friends' ? (
