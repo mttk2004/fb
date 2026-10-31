@@ -57,11 +57,11 @@ spring:
           predicates:
             - Path=/api/v1/media/**
 
-        # Route 6: Notification Service (REST)
+        # Route 6: Notification & Chat Service (REST)
         - id: notification-service-route
           uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8086}
           predicates:
-            - Path=/api/v1/notifications/**
+            - Path=/api/v1/notifications/**, /api/v1/chats/**
 
         # Route 7: WebSocket Notification
         - id: notification-websocket-route
