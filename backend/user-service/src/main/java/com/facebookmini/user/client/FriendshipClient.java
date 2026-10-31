@@ -54,7 +54,10 @@ public class FriendshipClient {
 
             if (response != null && response.getData() != null) {
                 String status = response.getData().status();
-                return FriendshipRelationConstants.isBlocked(status);
+                // Chỉ chặn truy cập nếu đối phương đã chủ động chặn người xem (BLOCKED_BY_TARGET).
+                // Nếu chính người xem đã chặn đối phương (BLOCKED_BY_ME), vẫn cho phép trả về hồ sơ
+                // để người xem có thể truy cập trang cá nhân và bấm "Bỏ chặn".
+                return FriendshipRelationConstants.BLOCKED_BY_TARGET.equals(status);
             }
         } catch (Exception e) {
             log.warn("Không thể kiểm tra quan hệ chặn từ friendship-service cho (currentUserId={}, targetUserId={}): {}",
