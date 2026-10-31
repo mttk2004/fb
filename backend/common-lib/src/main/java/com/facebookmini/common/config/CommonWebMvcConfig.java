@@ -17,7 +17,7 @@ import java.util.List;
 @ConditionalOnClass(WebMvcConfigurer.class)
 public class CommonWebMvcConfig implements WebMvcConfigurer {
 
-    @Value("${application.security.internal-secret:${INTERNAL_GATEWAY_SECRET}}")
+    @Value("${application.security.internal-secret:${INTERNAL_GATEWAY_SECRET:fb-mini-internal-secret-token-key-2026-very-secure}}")
     private String internalSecret;
 
     @Value("${application.security.internal-secret-enabled:true}")

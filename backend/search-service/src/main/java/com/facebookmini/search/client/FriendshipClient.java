@@ -23,7 +23,7 @@ public class FriendshipClient {
 
     public FriendshipClient(
             @Value("${services.friendship-service.url:http://localhost:8083}") String friendshipServiceUrl,
-            @Value("${application.security.internal-secret:${INTERNAL_GATEWAY_SECRET}}") String internalSecret
+            @Value("${application.security.internal-secret:${INTERNAL_GATEWAY_SECRET:fb-mini-internal-secret-token-key-2026-very-secure}}") String internalSecret
     ) {
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(CLIENT_TIMEOUT);

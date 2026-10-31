@@ -40,7 +40,7 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
     private final ObjectMapper objectMapper;
     private final ReactiveStringRedisTemplate redisTemplate;
 
-    @Value("${application.security.internal-secret:${INTERNAL_GATEWAY_SECRET}}")
+    @Value("${application.security.internal-secret:${INTERNAL_GATEWAY_SECRET:fb-mini-internal-secret-token-key-2026-very-secure}}")
     private String internalSecret;
 
     @Override
