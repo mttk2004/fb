@@ -135,7 +135,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                 <button
                   type="submit"
                   disabled={!editText.trim()}
-                  className="px-2 py-0.5 rounded bg-fb-primary text-white font-semibold hover:bg-fb-primary-hover flex items-center gap-1"
+                  className="px-2 py-0.5 rounded bg-fb-primary text-white font-semibold hover:bg-fb-primary-hover disabled:opacity-50 transition-colors flex items-center gap-1"
                 >
                   <Check className="w-3 h-3" /> Lưu
                 </button>

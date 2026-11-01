@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Image, Globe, Users, Lock, X, Plus } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 import { postApi } from '@/features/post/api/postApi';
@@ -181,14 +182,18 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
         </div>
 
         {/* Submit Button */}
-        <button
+        <Button
           type="button"
+          variant="primary"
+          size="lg"
           onClick={() => createPostMutation.mutate()}
           disabled={!canSubmit || createPostMutation.isPending || isUploading}
-          className="w-full py-2.5 rounded-lg bg-fb-primary hover:bg-fb-primary-hover disabled:bg-slate-300 dark:disabled:bg-slate-800 disabled:text-slate-400 text-white font-semibold text-sm shadow-sm transition-colors"
+          isLoading={createPostMutation.isPending || isUploading}
+          loadingText={isUploading ? 'Đang tải tệp lên...' : 'Đang đăng bài...'}
+          className="w-full"
         >
-          {createPostMutation.isPending ? 'Đang đăng bài...' : 'Đăng'}
-        </button>
+          Đăng
+        </Button>
       </div>
     </Modal>
   );

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { KeyRound, Lock, Eye, EyeOff } from 'lucide-react';
+import { KeyRound, Eye, EyeOff } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
 import { authApi } from '@/features/auth/api/authApi';
 import { toast } from 'sonner';
 
@@ -16,6 +17,20 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ isOpen
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const clearFieldError = (...fields: string[]) => {
+    setFieldErrors((prev) => {
+      let hasChange = false;
+      const next = { ...prev };
+      fields.forEach((f) => {
+        if (next[f]) {
+          delete next[f];
+          hasChange = true;
+        }
+      });
+      return hasChange ? next : prev;
+    });
+  };
 
   const changePasswordMutation = useMutation({
     mutationFn: (payload: { oldPassword: string; newPassword: string }) =>
@@ -36,9 +51,10 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ isOpen
         errorsList.forEach((e) => {
           if (e.field && e.reason) newErrors[e.field] = e.reason;
         });
-        setFieldErrors(newErrors);
-        toast.error(errorsList.map((e) => e.reason).filter(Boolean).join('\n') || 'Đổi mật khẩu thất bại');
-        return;
+        if (Object.keys(newErrors).length > 0) {
+          setFieldErrors(newErrors);
+          return;
+        }
       }
       toast.error(data?.message || 'Đổi mật khẩu thất bại. Vui lòng kiểm tra lại mật khẩu cũ.');
     },
@@ -48,17 +64,21 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ isOpen
     e.preventDefault();
     const errors: Record<string, string> = {};
 
-    if (!oldPassword) {
+    if (!oldPassword.trim()) {
       errors.oldPassword = 'Vui lòng nhập mật khẩu cũ';
     }
 
-    if (!newPassword || newPassword.length < 8) {
-      errors.newPassword = 'Mật khẩu mới phải có tối thiểu 8 ký tự';
+    if (!newPassword) {
+      errors.newPassword = 'Mật khẩu mới không được để trống';
+    } else if (newPassword.length < 8) {
+      errors.newPassword = 'Mật khẩu mới phải từ 8 đến 72 ký tự';
     } else if (!/^(?=.*[A-Za-z])(?=.*\d).{8,72}$/.test(newPassword)) {
-      errors.newPassword = 'Mật khẩu phải chứa ít nhất 1 chữ cái và 1 chữ số';
+      errors.newPassword = 'Mật khẩu mới phải chứa ít nhất 1 chữ cái và 1 chữ số';
     }
 
-    if (newPassword !== confirmPassword) {
+    if (!confirmPassword) {
+      errors.confirmPassword = 'Vui lòng xác nhận mật khẩu mới';
+    } else if (newPassword !== confirmPassword) {
       errors.confirmPassword = 'Mật khẩu xác nhận không khớp';
     }
 
@@ -71,9 +91,12 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ isOpen
     changePasswordMutation.mutate({ oldPassword, newPassword });
   };
 
+  const isFormComplete = Boolean(oldPassword.trim() && newPassword && confirmPassword);
+  const isSubmitDisabled = !isFormComplete || changePasswordMutation.isPending;
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Đổi mật khẩu" maxWidth="sm">
-      <form onSubmit={handleSubmit} className="p-4 space-y-3.5 text-xs">
+      <form onSubmit={handleSubmit} noValidate className="p-4 space-y-3.5 text-xs">
         <div>
           <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
             Mật khẩu hiện tại
@@ -85,18 +108,18 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ isOpen
               value={oldPassword}
               onChange={(e) => {
                 setOldPassword(e.target.value);
-                setFieldErrors((prev) => ({ ...prev, oldPassword: '' }));
+                clearFieldError('oldPassword');
               }}
               placeholder="••••••••"
-              className={`w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 transition-colors ${
+              className={`w-full px-3 py-2 pr-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 transition-colors ${
                 fieldErrors.oldPassword
-                  ? 'border border-rose-500 focus:ring-1 focus:ring-rose-500'
-                  : 'border-none focus:ring-1 focus:ring-fb-primary'
+                  ? 'border border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
+                  : 'border border-transparent focus:ring-1 focus:ring-fb-primary'
               }`}
             />
           </div>
           {fieldErrors.oldPassword && (
-            <p className="text-caption text-rose-500 font-medium mt-1">
+            <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in">
               {fieldErrors.oldPassword}
             </p>
           )}
@@ -113,18 +136,18 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ isOpen
               value={newPassword}
               onChange={(e) => {
                 setNewPassword(e.target.value);
-                setFieldErrors((prev) => ({ ...prev, newPassword: '' }));
+                clearFieldError('newPassword');
               }}
               placeholder="••••••••"
-              className={`w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 transition-colors ${
+              className={`w-full px-3 py-2 pr-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 transition-colors ${
                 fieldErrors.newPassword
-                  ? 'border border-rose-500 focus:ring-1 focus:ring-rose-500'
-                  : 'border-none focus:ring-1 focus:ring-fb-primary'
+                  ? 'border border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
+                  : 'border border-transparent focus:ring-1 focus:ring-fb-primary'
               }`}
             />
           </div>
           {fieldErrors.newPassword && (
-            <p className="text-caption text-rose-500 font-medium mt-1">
+            <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in">
               {fieldErrors.newPassword}
             </p>
           )}
@@ -141,18 +164,18 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ isOpen
               value={confirmPassword}
               onChange={(e) => {
                 setConfirmPassword(e.target.value);
-                setFieldErrors((prev) => ({ ...prev, confirmPassword: '' }));
+                clearFieldError('confirmPassword');
               }}
               placeholder="••••••••"
-              className={`w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 transition-colors ${
+              className={`w-full px-3 py-2 pr-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 transition-colors ${
                 fieldErrors.confirmPassword
-                  ? 'border border-rose-500 focus:ring-1 focus:ring-rose-500'
-                  : 'border-none focus:ring-1 focus:ring-fb-primary'
+                  ? 'border border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
+                  : 'border border-transparent focus:ring-1 focus:ring-fb-primary'
               }`}
             />
           </div>
           {fieldErrors.confirmPassword && (
-            <p className="text-caption text-rose-500 font-medium mt-1">
+            <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in">
               {fieldErrors.confirmPassword}
             </p>
           )}
@@ -162,7 +185,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ isOpen
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="text-caption text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 flex items-center gap-1"
+            className="text-caption text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 flex items-center gap-1 cursor-pointer"
           >
             {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
             <span>{showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}</span>
@@ -170,21 +193,25 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ isOpen
         </div>
 
         <div className="flex items-center justify-end gap-2 pt-2 border-t border-divider-light/60 dark:border-divider-dark">
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="md"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
           >
             Hủy
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
-            disabled={changePasswordMutation.isPending}
-            className="px-4 py-2 rounded-lg bg-fb-primary text-white font-semibold text-xs hover:bg-fb-primary-hover disabled:opacity-50 transition-colors flex items-center gap-1.5"
+            variant="primary"
+            size="md"
+            disabled={isSubmitDisabled}
+            isLoading={changePasswordMutation.isPending}
+            loadingText="Đang cập nhật..."
+            leftIcon={<KeyRound className="w-3.5 h-3.5" />}
           >
-            <KeyRound className="w-3.5 h-3.5" />
-            <span>{changePasswordMutation.isPending ? 'Đang cập nhật...' : 'Đổi mật khẩu'}</span>
-          </button>
+            Đổi mật khẩu
+          </Button>
         </div>
       </form>
     </Modal>
