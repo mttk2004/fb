@@ -3,6 +3,7 @@ package com.facebookmini.auth.config;
 import com.facebookmini.auth.service.EmailService;
 import com.facebookmini.auth.service.LoggingEmailService;
 import com.facebookmini.auth.service.SmtpEmailService;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -16,10 +17,16 @@ public class EmailConfig {
     @Bean
     @ConditionalOnProperty(name = "spring.mail.host")
     public EmailService smtpEmailService(
-            JavaMailSender mailSender,
-            @Value("${spring.mail.username:noreply@facebookmini.com}") String fromEmail
+            @Value("${spring.mail.host:}") String host,
+            @Value("${spring.mail.username:}") String username,
+            @Value("${spring.mail.password:}") String password,
+            ObjectProvider<JavaMailSender> mailSenderProvider
     ) {
-        return new SmtpEmailService(mailSender, fromEmail);
+        JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
+        if (host == null || host.isBlank() || username == null || username.isBlank() || password == null || password.isBlank() || mailSender == null) {
+            return new LoggingEmailService();
+        }
+        return new SmtpEmailService(mailSender, username);
     }
 
     @Bean

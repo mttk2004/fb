@@ -79,4 +79,35 @@ class EmailServiceTest {
                 loggingService.sendAccountVerificationOtp("user@example.com", "654321", 30)
         );
     }
+
+    @Test
+    @DisplayName("EmailConfig returns LoggingEmailService when host or credentials are blank")
+    void testEmailConfigFallbackWhenHostOrCredentialsBlank() {
+        com.facebookmini.auth.config.EmailConfig config = new com.facebookmini.auth.config.EmailConfig();
+        org.springframework.beans.factory.ObjectProvider<JavaMailSender> provider = mock(org.springframework.beans.factory.ObjectProvider.class);
+        when(provider.getIfAvailable()).thenReturn(mailSender);
+
+        // Host blank
+        EmailService service = config.smtpEmailService("", "user@gmail.com", "pass", provider);
+        assertInstanceOf(LoggingEmailService.class, service);
+
+        // Username blank
+        EmailService serviceNoUser = config.smtpEmailService("smtp.gmail.com", "", "pass", provider);
+        assertInstanceOf(LoggingEmailService.class, serviceNoUser);
+
+        // Password blank
+        EmailService serviceNoPass = config.smtpEmailService("smtp.gmail.com", "user@gmail.com", "", provider);
+        assertInstanceOf(LoggingEmailService.class, serviceNoPass);
+    }
+
+    @Test
+    @DisplayName("EmailConfig returns SmtpEmailService when host and mailSender are available")
+    void testEmailConfigSmtpWhenConfigured() {
+        com.facebookmini.auth.config.EmailConfig config = new com.facebookmini.auth.config.EmailConfig();
+        org.springframework.beans.factory.ObjectProvider<JavaMailSender> provider = mock(org.springframework.beans.factory.ObjectProvider.class);
+        when(provider.getIfAvailable()).thenReturn(mailSender);
+
+        EmailService service = config.smtpEmailService("smtp.gmail.com", "test@gmail.com", "secretpass", provider);
+        assertInstanceOf(SmtpEmailService.class, service);
+    }
 }
