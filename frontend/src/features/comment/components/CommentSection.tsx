@@ -29,6 +29,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ postId }) => {
       postApi.createComment(postId, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['comments', postId] });
+      queryClient.invalidateQueries({ queryKey: ['comment-replies', postId] });
       queryClient.invalidateQueries({ queryKey: ['posts'] });
       setInputText('');
     },
@@ -39,6 +40,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ postId }) => {
     onSuccess: () => {
       toast.success('Đã xóa bình luận');
       queryClient.invalidateQueries({ queryKey: ['comments', postId] });
+      queryClient.invalidateQueries({ queryKey: ['comment-replies', postId] });
       queryClient.invalidateQueries({ queryKey: ['posts'] });
       setCommentToDeleteId(null);
     },
@@ -54,6 +56,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ postId }) => {
     onSuccess: () => {
       toast.success('Đã cập nhật bình luận');
       queryClient.invalidateQueries({ queryKey: ['comments', postId] });
+      queryClient.invalidateQueries({ queryKey: ['comment-replies', postId] });
     },
     onError: () => {
       toast.error('Không thể cập nhật bình luận');
@@ -65,9 +68,11 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ postId }) => {
       isLiked ? postApi.unlikeComment(postId, commentId) : postApi.likeComment(postId, commentId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['comments', postId] });
+      queryClient.invalidateQueries({ queryKey: ['comment-replies', postId] });
     },
     onError: () => {
       queryClient.invalidateQueries({ queryKey: ['comments', postId] });
+      queryClient.invalidateQueries({ queryKey: ['comment-replies', postId] });
     },
   });
 

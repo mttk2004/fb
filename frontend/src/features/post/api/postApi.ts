@@ -207,6 +207,17 @@ export const postApi = {
     };
   },
 
+  getCommentReplies: async (
+    postId: string,
+    commentId: string,
+    params?: { page?: number; size?: number }
+  ): Promise<CommentResponse[]> => {
+    const response = await apiClient.get(`/api/v1/posts/${postId}/comments/${commentId}/replies`, { params });
+    const data = response.data?.data || response.data;
+    const list = Array.isArray(data) ? data : (Array.isArray(data?.content) ? data.content : []);
+    return list.map(normalizeComment);
+  },
+
   // Batch Media Upload (multipart files[]) to MinIO
   uploadMultipleMedia: async (files: File[]): Promise<string[]> => {
     const formData = new FormData();
