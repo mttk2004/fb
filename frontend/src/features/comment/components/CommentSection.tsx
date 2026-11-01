@@ -48,6 +48,18 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ postId }) => {
     },
   });
 
+  const updateCommentMutation = useMutation({
+    mutationFn: ({ commentId, content }: { commentId: string; content: string }) =>
+      postApi.updateComment(postId, commentId, { content }),
+    onSuccess: () => {
+      toast.success('Đã cập nhật bình luận');
+      queryClient.invalidateQueries({ queryKey: ['comments', postId] });
+    },
+    onError: () => {
+      toast.error('Không thể cập nhật bình luận');
+    },
+  });
+
   const likeCommentMutation = useMutation({
     mutationFn: ({ commentId, isLiked }: { commentId: string; isLiked: boolean }) =>
       isLiked ? postApi.unlikeComment(postId, commentId) : postApi.likeComment(postId, commentId),
@@ -113,6 +125,9 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ postId }) => {
               onLikeToggle={handleLikeToggle}
               onDelete={(id) => setCommentToDeleteId(id)}
               onReplySubmit={handleSendReply}
+              onUpdate={(commentId, content) =>
+                updateCommentMutation.mutate({ commentId, content })
+              }
             />
           ))}
         </div>

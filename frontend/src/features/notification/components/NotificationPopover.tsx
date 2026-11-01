@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Check, Heart, MessageCircle, UserPlus, Bell, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -17,6 +18,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
   isOpen,
   onClose,
 }) => {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [deleteTarget, setDeleteTarget] = useState<{
     type: 'all' | 'single';
@@ -160,6 +162,17 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
                 key={notif.id}
                 onClick={() => {
                   if (!notif.isRead) markReadMutation.mutate(notif.id);
+                  onClose();
+                  if (
+                    notif.type === NotificationType.FRIEND_REQUEST ||
+                    notif.type === NotificationType.FRIEND_ACCEPT
+                  ) {
+                    navigate('/friends');
+                  } else if (notif.targetId) {
+                    navigate(`/posts/${notif.targetId}`);
+                  } else if (notif.actor?.username || notif.actor?.id) {
+                    navigate(`/profile/${notif.actor.username || notif.actor.id}`);
+                  }
                 }}
                 className={`group relative flex items-start gap-3 p-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer ${
                   !notif.isRead ? 'bg-blue-50/50 dark:bg-blue-950/20' : ''

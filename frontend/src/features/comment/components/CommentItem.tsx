@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ThumbsUp, Trash2, CornerDownRight } from 'lucide-react';
+import { ThumbsUp, Trash2, CornerDownRight, Edit2, Check, X } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { CommentResponse } from '@/types';
 import { formatRelativeTime, formatFullDateTime } from '@/lib/utils';
@@ -12,6 +12,7 @@ interface CommentItemProps {
   onLikeToggle: (commentId: string, isLiked: boolean) => void;
   onDelete: (commentId: string) => void;
   onReplySubmit: (parentId: string, content: string) => void;
+  onUpdate?: (commentId: string, content: string) => void;
 }
 
 export const CommentItem: React.FC<CommentItemProps> = ({
@@ -20,11 +21,14 @@ export const CommentItem: React.FC<CommentItemProps> = ({
   onLikeToggle,
   onDelete,
   onReplySubmit,
+  onUpdate,
 }) => {
   const navigate = useNavigate();
   const { currentUser } = useAuthStore();
   const [isReplying, setIsReplying] = useState(false);
   const [replyText, setReplyText] = useState('');
+  const [isEditing, setIsEditing] = useState(false);
+  const [editText, setEditText] = useState(comment.content || '');
 
   const commentAuthorId = comment.authorId || comment.userId || comment.author?.id;
   const isAuthor = Boolean(currentUser?.userId && currentUser.userId === commentAuthorId);
@@ -38,6 +42,10 @@ export const CommentItem: React.FC<CommentItemProps> = ({
     setLocalIsLiked(isLikedProp);
     setLocalLikesCount(comment.likesCount || 0);
   }, [isLikedProp, comment.likesCount]);
+
+  React.useEffect(() => {
+    setEditText(comment.content || '');
+  }, [comment.content]);
 
   const handleLikeClick = () => {
     const nextState = !localIsLiked;
@@ -54,6 +62,16 @@ export const CommentItem: React.FC<CommentItemProps> = ({
     setIsReplying(false);
   };
 
+  const handleSaveEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editText.trim() || editText === comment.content) {
+      setIsEditing(false);
+      return;
+    }
+    onUpdate?.(comment.id, editText.trim());
+    setIsEditing(false);
+  };
+
   return (
     <div className="space-y-2 text-xs">
       <div className="flex items-start gap-2 group">
@@ -65,16 +83,47 @@ export const CommentItem: React.FC<CommentItemProps> = ({
         </div>
 
         <div className="flex-1">
-          {/* Comment Bubble */}
-          <div className="inline-block px-3 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800/90 text-slate-800 dark:text-slate-200">
-            <span
-              onClick={() => navigate(`/profile/${comment.author?.username || commentAuthorId}`)}
-              className="font-semibold text-slate-900 dark:text-slate-100 block cursor-pointer hover:underline"
-            >
-              {authorName}
-            </span>
-            <p className="mt-0.5 whitespace-pre-wrap">{comment.content}</p>
-          </div>
+          {/* Comment Bubble or Edit Form */}
+          {isEditing ? (
+            <form onSubmit={handleSaveEdit} className="space-y-1.5 max-w-md">
+              <input
+                type="text"
+                value={editText}
+                onChange={(e) => setEditText(e.target.value)}
+                className="w-full px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs border border-fb-primary focus:ring-1 focus:ring-fb-primary text-slate-900 dark:text-slate-100"
+                autoFocus
+              />
+              <div className="flex items-center gap-1.5 text-micro">
+                <button
+                  type="submit"
+                  disabled={!editText.trim()}
+                  className="px-2 py-0.5 rounded bg-fb-primary text-white font-semibold hover:bg-fb-primary-hover flex items-center gap-1"
+                >
+                  <Check className="w-3 h-3" /> Lưu
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditText(comment.content);
+                    setIsEditing(false);
+                  }}
+                  className="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold flex items-center gap-1"
+                >
+                  <X className="w-3 h-3" /> Hủy
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="inline-block px-3 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800/90 text-slate-800 dark:text-slate-200">
+              <span
+                onClick={() => navigate(`/profile/${comment.author?.username || commentAuthorId}`)}
+                className="font-semibold text-slate-900 dark:text-slate-100 block cursor-pointer hover:underline"
+              >
+                {authorName}
+              </span>
+              <p className="mt-0.5 whitespace-pre-wrap">{comment.content}</p>
+            </div>
+          )}
 
           {/* Action row */}
           <div className="flex items-center gap-3 mt-1 ml-2 text-caption text-slate-500 font-semibold">
@@ -98,20 +147,34 @@ export const CommentItem: React.FC<CommentItemProps> = ({
             >
               {formatRelativeTime(comment.createdAt)}
             </span>
+            {comment.isEdited && (
+              <span className="font-normal text-slate-400 text-micro">
+                (Đã chỉnh sửa)
+              </span>
+            )}
             {localLikesCount > 0 && (
               <span className="flex items-center gap-0.5 text-fb-primary font-normal">
                 <ThumbsUp className="w-2.5 h-2.5 fill-fb-primary" />
                 {localLikesCount}
               </span>
             )}
-            {isAuthor && (
-              <button
-                onClick={() => onDelete(comment.id)}
-                aria-label="Xóa bình luận"
-                className="opacity-0 group-hover:opacity-100 text-rose-500 hover:text-rose-600 transition-opacity ml-1"
-              >
-                <Trash2 className="w-3 h-3" />
-              </button>
+            {isAuthor && !isEditing && (
+              <div className="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity ml-1">
+                <button
+                  onClick={() => setIsEditing(true)}
+                  aria-label="Chỉnh sửa bình luận"
+                  className="text-slate-400 hover:text-fb-primary transition-colors"
+                >
+                  <Edit2 className="w-3 h-3" />
+                </button>
+                <button
+                  onClick={() => onDelete(comment.id)}
+                  aria-label="Xóa bình luận"
+                  className="text-rose-500 hover:text-rose-600 transition-colors"
+                >
+                  <Trash2 className="w-3 h-3" />
+                </button>
+              </div>
             )}
           </div>
         </div>

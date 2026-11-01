@@ -18,6 +18,7 @@ import { CommentSection } from '@/features/comment/components/CommentSection';
 import { PostResponse, PostVisibility } from '@/types';
 import { formatRelativeTime, formatFullDateTime } from '@/lib/utils';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
+import { PostLikesModal } from '@/features/post/components/PostLikesModal';
 import { postApi } from '@/features/post/api/postApi';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 import { toast } from 'sonner';
@@ -36,6 +37,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isPrivacySubmenu, setIsPrivacySubmenu] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isLikesModalOpen, setIsLikesModalOpen] = useState(false);
 
   const postAuthorId = post.authorId || post.userId || post.author?.id;
   const isAuthor = Boolean(currentUser?.userId && currentUser.userId === postAuthorId);
@@ -294,12 +296,15 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
       <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
         <div className="flex items-center gap-1.5">
           {likesCountLocally > 0 && (
-            <>
+            <button
+              onClick={() => setIsLikesModalOpen(true)}
+              className="flex items-center gap-1.5 hover:underline focus:outline-hidden cursor-pointer"
+            >
               <div className="w-4 h-4 rounded-full bg-fb-primary text-white flex items-center justify-center">
                 <ThumbsUp className="w-2.5 h-2.5 fill-white" />
               </div>
               <span>{likesCountLocally}</span>
-            </>
+            </button>
           )}
         </div>
 
@@ -364,6 +369,13 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
         confirmText="Xóa bài viết"
         cancelText="Hủy"
         isLoading={deletePostMutation.isPending}
+      />
+
+      {/* Likers List Modal */}
+      <PostLikesModal
+        postId={post.id}
+        isOpen={isLikesModalOpen}
+        onClose={() => setIsLikesModalOpen(false)}
       />
     </article>
   );

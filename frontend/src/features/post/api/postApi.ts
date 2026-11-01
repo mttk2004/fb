@@ -5,6 +5,7 @@ import {
   CursorPagedResponse,
   PagedResponse,
   CommentResponse,
+  UserSummary,
 } from '@/types';
 
 export interface CreatePostPayload {
@@ -95,6 +96,11 @@ export const postApi = {
     };
   },
 
+  getPostById: async (postId: string): Promise<PostResponse> => {
+    const response = await apiClient.get(`/api/v1/posts/${postId}`);
+    return normalizePost(response.data?.data || response.data);
+  },
+
   createPost: async (payload: CreatePostPayload): Promise<PostResponse> => {
     const response = await apiClient.post('/api/v1/posts', payload);
     return normalizePost(response.data?.data || response.data);
@@ -118,6 +124,26 @@ export const postApi = {
     await apiClient.delete(`/api/v1/posts/${postId}/likes`);
   },
 
+  getPostLikes: async (postId: string, page = 0, size = 20): Promise<PagedResponse<UserSummary>> => {
+    const response = await apiClient.get(`/api/v1/posts/${postId}/likes`, { params: { page, size } });
+    const data = response.data?.data || response.data;
+    const list = data?.content || (Array.isArray(data) ? data : []);
+    return {
+      content: list.map((item: any) => ({
+        id: item.id || item.userId,
+        fullName: item.displayName || item.fullName || 'Người dùng',
+        displayName: item.displayName || item.fullName || 'Người dùng',
+        avatarUrl: item.avatarUrl,
+        username: item.username,
+      })),
+      page: data?.page || 0,
+      size: data?.size || size,
+      totalElements: data?.totalElements || list.length,
+      totalPages: data?.totalPages || 1,
+      last: Boolean(data?.last),
+    };
+  },
+
   // Comments
   getComments: async (postId: string, params?: { page?: number; size?: number }): Promise<CommentResponse[]> => {
     const response = await apiClient.get(`/api/v1/posts/${postId}/comments`, { params });
@@ -134,6 +160,15 @@ export const postApi = {
     return normalizeComment(response.data?.data || response.data);
   },
 
+  updateComment: async (
+    postId: string,
+    commentId: string,
+    payload: { content: string }
+  ): Promise<CommentResponse> => {
+    const response = await apiClient.put(`/api/v1/posts/${postId}/comments/${commentId}`, payload);
+    return normalizeComment(response.data?.data || response.data);
+  },
+
   deleteComment: async (postId: string, commentId: string): Promise<void> => {
     await apiClient.delete(`/api/v1/posts/${postId}/comments/${commentId}`);
   },
@@ -144,6 +179,32 @@ export const postApi = {
 
   unlikeComment: async (postId: string, commentId: string): Promise<void> => {
     await apiClient.delete(`/api/v1/posts/${postId}/comments/${commentId}/likes`);
+  },
+
+  getCommentLikes: async (
+    postId: string,
+    commentId: string,
+    page = 0,
+    size = 20
+  ): Promise<PagedResponse<UserSummary>> => {
+    const response = await apiClient.get(`/api/v1/posts/${postId}/comments/${commentId}/likes`, {
+      params: { page, size },
+    });
+    const data = response.data?.data || response.data;
+    const list = data?.content || (Array.isArray(data) ? data : []);
+    return {
+      content: list.map((item: any) => ({
+        id: item.id || item.userId,
+        fullName: item.displayName || item.fullName || 'Người dùng',
+        displayName: item.displayName || item.fullName || 'Người dùng',
+        avatarUrl: item.avatarUrl,
+      })),
+      page: data?.page || 0,
+      size: data?.size || size,
+      totalElements: data?.totalElements || list.length,
+      totalPages: data?.totalPages || 1,
+      last: Boolean(data?.last),
+    };
   },
 
   // Batch Media Upload (multipart files[]) to MinIO

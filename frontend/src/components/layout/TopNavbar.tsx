@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   Search,
@@ -12,6 +13,8 @@ import {
   User as UserIcon,
   ChevronDown,
   X,
+  KeyRound,
+  FileText,
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
@@ -22,6 +25,8 @@ import { ChatConversationsPopover } from '@/features/chat/components/ChatConvers
 import { chatApi } from '@/features/chat/api/chatApi';
 import { friendApi } from '@/features/friendship/api/friendApi';
 import { searchApi, UserSearchResult } from '@/features/search/api/searchApi';
+import { ChangePasswordModal } from '@/features/auth/components/ChangePasswordModal';
+import { formatRelativeTime } from '@/lib/utils';
 
 interface TopNavbarProps {
   activeTab: 'feed' | 'friends' | 'profile';
@@ -36,16 +41,19 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   onOpenAuthModal,
   onSelectUser,
 }) => {
+  const navigate = useNavigate();
   const { currentUser, isAuthenticated, logout } = useAuthStore();
   const { theme, toggleTheme } = useThemeStore();
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
 
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [searchTab, setSearchTab] = useState<'users' | 'posts'>('users');
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -58,6 +66,12 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     queryKey: ['search', 'users', debouncedQuery],
     queryFn: () => searchApi.searchUsers(debouncedQuery),
     enabled: debouncedQuery.length > 0,
+  });
+
+  const { data: postSearchResults = [] } = useQuery({
+    queryKey: ['search', 'posts', debouncedQuery],
+    queryFn: () => searchApi.searchPosts(debouncedQuery, 0, 10),
+    enabled: debouncedQuery.length > 0 && searchTab === 'posts',
   });
 
   // Khử trùng lặp kết quả tìm kiếm theo username hoặc userId
@@ -104,6 +118,12 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     setSearchQuery('');
   };
 
+  const handlePostClick = (postId: string) => {
+    setIsSearchFocused(false);
+    setSearchQuery('');
+    navigate(`/posts/${postId}`);
+  };
+
   return (
     <header className="sticky top-0 z-40 h-14 bg-surface-light dark:bg-surface-dark border-b border-divider-light/60 dark:border-divider-dark px-4 shadow-xs">
       <div className="max-w-7xl mx-auto h-full flex items-center justify-between gap-4">
@@ -147,30 +167,83 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                   className="fixed inset-0 z-40"
                   onClick={() => setIsSearchFocused(false)}
                 />
-                <div className="absolute left-0 top-full mt-1.5 w-80 bg-surface-light dark:bg-surface-dark rounded-xl shadow-popover border border-divider-light/60 dark:border-divider-dark p-2 z-50 max-h-80 overflow-y-auto">
-                  <p className="text-caption font-bold text-slate-400 uppercase px-2 py-1">
-                    Kết quả tìm kiếm
-                  </p>
-                  {uniqueSearchResults.length === 0 ? (
-                    <div className="p-3 text-center text-xs text-slate-400">
-                      Không tìm thấy người dùng nào phù hợp.
-                    </div>
-                  ) : (
-                    uniqueSearchResults.map((user: UserSearchResult) => (
-                      <div
-                        key={user.id || user.userId}
-                        onClick={() => handleUserClick(user.username || user.userId || user.id)}
-                        className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
-                      >
-                        <Avatar src={user.avatarUrl} name={user.fullName || user.username} size="sm" />
-                        <div className="min-w-0 flex-1">
-                          <p className="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate">
-                            {user.fullName || user.username}
-                          </p>
-                          <p className="text-micro text-slate-500 truncate">@{user.username}</p>
-                        </div>
+                <div className="absolute left-0 top-full mt-1.5 w-88 bg-surface-light dark:bg-surface-dark rounded-xl shadow-popover border border-divider-light/60 dark:border-divider-dark p-2 z-50 max-h-96 overflow-y-auto">
+                  {/* Search tab switcher */}
+                  <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg mb-2">
+                    <button
+                      type="button"
+                      onClick={() => setSearchTab('users')}
+                      className={`flex-1 py-1 text-xs font-semibold rounded-md transition-colors ${
+                        searchTab === 'users'
+                          ? 'bg-white dark:bg-slate-700 text-fb-primary shadow-xs'
+                          : 'text-slate-600 dark:text-slate-400'
+                      }`}
+                    >
+                      Mọi người ({uniqueSearchResults.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSearchTab('posts')}
+                      className={`flex-1 py-1 text-xs font-semibold rounded-md transition-colors ${
+                        searchTab === 'posts'
+                          ? 'bg-white dark:bg-slate-700 text-fb-primary shadow-xs'
+                          : 'text-slate-600 dark:text-slate-400'
+                      }`}
+                    >
+                      Bài viết ({postSearchResults.length})
+                    </button>
+                  </div>
+
+                  {searchTab === 'users' ? (
+                    uniqueSearchResults.length === 0 ? (
+                      <div className="p-4 text-center text-xs text-slate-400">
+                        Không tìm thấy người dùng nào phù hợp.
                       </div>
-                    ))
+                    ) : (
+                      uniqueSearchResults.map((user: UserSearchResult) => (
+                        <div
+                          key={user.id || user.userId}
+                          onClick={() => handleUserClick(user.username || user.userId || user.id)}
+                          className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+                        >
+                          <Avatar src={user.avatarUrl} name={user.fullName || user.username} size="sm" />
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate">
+                              {user.fullName || user.username}
+                            </p>
+                            <p className="text-micro text-slate-500 truncate">@{user.username}</p>
+                          </div>
+                        </div>
+                      ))
+                    )
+                  ) : (
+                    postSearchResults.length === 0 ? (
+                      <div className="p-4 text-center text-xs text-slate-400">
+                        Không tìm thấy bài viết nào phù hợp.
+                      </div>
+                    ) : (
+                      postSearchResults.map((post) => (
+                        <div
+                          key={post.id}
+                          onClick={() => handlePostClick(post.id)}
+                          className="flex items-start gap-2.5 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+                        >
+                          <div className="p-2 rounded-lg bg-fb-primary/10 text-fb-primary shrink-0 mt-0.5">
+                            <FileText className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs text-slate-900 dark:text-slate-100 line-clamp-2 leading-relaxed">
+                              {post.content}
+                            </p>
+                            {post.createdAt && (
+                              <p className="text-micro text-slate-400 mt-0.5">
+                                {formatRelativeTime(post.createdAt)}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      ))
+                    )
                   )}
                 </div>
               </>
@@ -326,6 +399,17 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
 
                     <button
                       onClick={() => {
+                        setIsChangePasswordOpen(true);
+                        setIsUserMenuOpen(false);
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                    >
+                      <KeyRound className="w-4 h-4" />
+                      Đổi mật khẩu
+                    </button>
+
+                    <button
+                      onClick={() => {
                         logout();
                         setIsUserMenuOpen(false);
                       }}
@@ -348,6 +432,12 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           )}
         </div>
       </div>
+
+      {/* Change Password Modal */}
+      <ChangePasswordModal
+        isOpen={isChangePasswordOpen}
+        onClose={() => setIsChangePasswordOpen(false)}
+      />
     </header>
   );
 };

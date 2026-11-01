@@ -14,7 +14,7 @@ const isUuid = (val?: string) =>
 export const FriendRequestsList: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [subTab, setSubTab] = useState<'friends' | 'pending' | 'suggestions' | 'blocked'>('pending');
+  const [subTab, setSubTab] = useState<'friends' | 'pending' | 'sent' | 'suggestions' | 'blocked'>('pending');
 
   // Friends List
   const { data: friendsData } = useQuery({
@@ -22,10 +22,16 @@ export const FriendRequestsList: React.FC = () => {
     queryFn: () => friendApi.getFriends(0, 20),
   });
 
-  // Pending requests
+  // Pending requests (received)
   const { data: pendingData } = useQuery({
     queryKey: ['friends', 'pending'],
     queryFn: () => friendApi.getPendingRequests(0, 20),
+  });
+
+  // Sent requests
+  const { data: sentData } = useQuery({
+    queryKey: ['friends', 'sent'],
+    queryFn: () => friendApi.getSentRequests(0, 20),
   });
 
   // Suggestions
@@ -60,6 +66,16 @@ export const FriendRequestsList: React.FC = () => {
     },
   });
 
+  const cancelSentMutation = useMutation({
+    mutationFn: (receiverId: string) => friendApi.cancelRequest(receiverId),
+    onSuccess: () => {
+      toast.info('Đã thu hồi lời mời kết bạn');
+      queryClient.invalidateQueries({ queryKey: ['friends'] });
+      queryClient.invalidateQueries({ queryKey: ['friendship-status'] });
+    },
+    onError: () => toast.error('Không thể thu hồi lời mời kết bạn'),
+  });
+
   const sendRequestMutation = useMutation({
     mutationFn: (receiverId: string) => friendApi.sendRequest(receiverId),
     onSuccess: () => {
@@ -90,15 +106,16 @@ export const FriendRequestsList: React.FC = () => {
 
   const friends = friendsData?.content || [];
   const pendingRequests = pendingData?.content || [];
+  const sentRequests = sentData?.content || [];
   const blockedUsers = blockedData?.content || [];
 
   return (
     <div className="space-y-4">
       {/* Sub tabs */}
-      <div className="flex items-center gap-2 p-1 bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark shadow-xs">
+      <div className="flex items-center gap-1.5 p-1 bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark shadow-xs flex-wrap">
         <button
           onClick={() => setSubTab('pending')}
-          className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-1.5 ${
+          className={`flex-1 min-w-[120px] py-2 text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-1.5 ${
             subTab === 'pending'
               ? 'bg-fb-primary text-white'
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -117,8 +134,19 @@ export const FriendRequestsList: React.FC = () => {
         </button>
 
         <button
+          onClick={() => setSubTab('sent')}
+          className={`flex-1 min-w-[110px] py-2 text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-1.5 ${
+            subTab === 'sent'
+              ? 'bg-fb-primary text-white'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }`}
+        >
+          <span>Đã gửi ({sentRequests.length})</span>
+        </button>
+
+        <button
           onClick={() => setSubTab('friends')}
-          className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-1.5 ${
+          className={`flex-1 min-w-[110px] py-2 text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-1.5 ${
             subTab === 'friends'
               ? 'bg-fb-primary text-white'
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -129,7 +157,7 @@ export const FriendRequestsList: React.FC = () => {
 
         <button
           onClick={() => setSubTab('suggestions')}
-          className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-1.5 ${
+          className={`flex-1 min-w-[90px] py-2 text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-1.5 ${
             subTab === 'suggestions'
               ? 'bg-fb-primary text-white'
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -140,7 +168,7 @@ export const FriendRequestsList: React.FC = () => {
 
         <button
           onClick={() => setSubTab('blocked')}
-          className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-1.5 ${
+          className={`flex-1 min-w-[90px] py-2 text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-1.5 ${
             subTab === 'blocked'
               ? 'bg-fb-primary text-white'
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -218,6 +246,62 @@ export const FriendRequestsList: React.FC = () => {
                       Xóa
                     </button>
                   </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Sent Friend Requests View */}
+      {subTab === 'sent' && (
+        <div className="bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark p-4 shadow-card">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-4 flex items-center gap-2">
+            <Users className="w-4 h-4 text-fb-primary" />
+            Lời mời kết bạn đã gửi ({sentRequests.length})
+          </h3>
+
+          {sentRequests.length === 0 ? (
+            <div className="py-12 text-center text-slate-500">
+              <Users className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600 mb-2" />
+              <p className="text-sm font-medium">Bạn chưa gửi lời mời kết bạn nào</p>
+            </div>
+          ) : (
+            <div className="divide-y divide-divider-light/40 dark:divide-divider-dark/40">
+              {sentRequests.map((req) => (
+                <div
+                  key={req.friend.id}
+                  className="py-3 flex items-center justify-between gap-3"
+                >
+                  <div
+                    onClick={() => navigate(`/profile/${req.friend.username || req.friend.id}`)}
+                    className="flex items-center gap-3 cursor-pointer group min-w-0 flex-1"
+                  >
+                    <Avatar src={req.friend.avatarUrl} name={req.friend.fullName} size="md" />
+                    <div className="min-w-0">
+                      <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:text-fb-primary transition-colors">
+                        {req.friend.fullName}
+                      </h4>
+                      {req.friend.username && (
+                        <p className="text-xs text-slate-400 truncate">@{req.friend.username}</p>
+                      )}
+                      <div className="text-caption text-slate-500 mt-0.5">
+                        <MutualFriendsHover
+                          targetUserId={req.friend.id}
+                          targetUsername={!isUuid(req.friend.username) ? req.friend.username : undefined}
+                          initialCount={req.mutualFriendsCount}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => cancelSentMutation.mutate(req.friend.id)}
+                    disabled={cancelSentMutation.isPending}
+                    className="px-3.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                    <span>Thu hồi</span>
+                  </button>
                 </div>
               ))}
             </div>

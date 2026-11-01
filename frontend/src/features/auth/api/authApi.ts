@@ -103,4 +103,31 @@ export const authApi = {
       // Bỏ qua lỗi nếu token đã hết hạn khi đăng xuất
     }
   },
+
+  forgotPassword: async (email: string): Promise<{ message: string }> => {
+    const response = await apiClient.post('/api/v1/auth/forgot-password', {
+      email: email.trim(),
+    });
+    return {
+      message: response.data?.message || 'Mã OTP khôi phục mật khẩu đã được gửi đến email của bạn.',
+    };
+  },
+
+  resetPassword: async (payload: { email: string; otp: string; newPassword: string }): Promise<{ message: string }> => {
+    const response = await apiClient.post('/api/v1/auth/reset-password', {
+      email: payload.email.trim(),
+      otp: payload.otp.trim(),
+      newPassword: payload.newPassword,
+    });
+    return {
+      message: response.data?.message || 'Đặt lại mật khẩu thành công. Vui lòng đăng nhập.',
+    };
+  },
+
+  changePassword: async (payload: { oldPassword: string; newPassword: string }): Promise<void> => {
+    await apiClient.put('/api/v1/auth/password', {
+      oldPassword: payload.oldPassword,
+      newPassword: payload.newPassword,
+    });
+  },
 };

@@ -57,6 +57,25 @@ export const friendApi = {
     };
   },
 
+  // Sent friend requests (requests current user sent out)
+  getSentRequests: async (page = 0, size = 20): Promise<PagedResponse<FriendResponse>> => {
+    const response = await apiClient.get('/api/v1/friends/requests/sent', { params: { page, size } });
+    const data = response.data?.data || response.data;
+    const list = data?.content || (Array.isArray(data) ? data : []);
+    const content = list.map((item: any) => ({
+      ...normalizeFriend(item),
+      status: FriendshipStatus.PENDING_SENT,
+    }));
+    return {
+      content,
+      page: data?.page || 0,
+      size: data?.size || size,
+      totalElements: data?.totalElements || content.length,
+      totalPages: data?.totalPages || 1,
+      last: Boolean(data?.last),
+    };
+  },
+
   // Pending friend requests count (for Top Navbar badge)
   getPendingCount: async (): Promise<number> => {
     const response = await apiClient.get('/api/v1/friends/requests/pending/count');
@@ -181,5 +200,12 @@ export const friendApi = {
       totalPages: data?.totalPages || 1,
       last: Boolean(data?.last),
     };
+  },
+
+  // Get blocked user IDs set
+  getBlockedUserIds: async (): Promise<string[]> => {
+    const response = await apiClient.get('/api/v1/friends/blocks/ids');
+    const data = response.data?.data;
+    return Array.isArray(data) ? data : (data ? Array.from(data) : []);
   },
 };

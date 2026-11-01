@@ -9,6 +9,7 @@ import { BottomNavigation } from '@/components/layout/BottomNavigation';
 import { GatewayStatusBanner } from '@/components/feedback/GatewayStatusBanner';
 import { PostComposer } from '@/features/post/components/PostComposer';
 import { PostCard } from '@/features/post/components/PostCard';
+import { PostDetailView } from '@/features/post/components/PostDetailView';
 import { FriendRequestsList } from '@/features/friendship/components/FriendRequestsList';
 import { ProfileView } from '@/features/profile/components/ProfileView';
 import { AuthModal } from '@/features/auth/components/AuthModal';
@@ -255,6 +256,12 @@ export const App: React.FC = () => {
             <Route
               path="/profile/:usernameOrId"
               element={<ProfileView />}
+            />
+
+            {/* Post Detail Route */}
+            <Route
+              path="/posts/:postId"
+              element={<PostDetailView />}
             />
 
             {/* Fallback to Feed */}
