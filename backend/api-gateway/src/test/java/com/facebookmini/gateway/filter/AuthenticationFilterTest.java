@@ -83,6 +83,60 @@ class AuthenticationFilterTest {
     }
 
     @Test
+    void shouldAllowPublicFriendsListWithoutAuthorizationHeader() {
+        MockServerHttpRequest request = MockServerHttpRequest.get("/api/v1/friends/user-123")
+                .build();
+        MockServerWebExchange exchange = MockServerWebExchange.from(request);
+
+        GatewayFilterChain chain = ex -> {
+            assertThat(ex.getRequest().getHeaders().getFirst(SecurityConstants.INTERNAL_SECRET_HEADER))
+                    .isEqualTo("test-internal-secret");
+            assertThat(ex.getRequest().getHeaders().getFirst(SecurityConstants.USER_ID_HEADER))
+                    .isNull();
+            return Mono.empty();
+        };
+
+        StepVerifier.create(authenticationFilter.filter(exchange, chain))
+                .verifyComplete();
+
+        verifyNoInteractions(jwtService);
+    }
+
+    @Test
+    void shouldAllowPublicFriendsCountWithoutAuthorizationHeader() {
+        MockServerHttpRequest request = MockServerHttpRequest.get("/api/v1/friends/user-123/count")
+                .build();
+        MockServerWebExchange exchange = MockServerWebExchange.from(request);
+
+        GatewayFilterChain chain = ex -> {
+            assertThat(ex.getRequest().getHeaders().getFirst(SecurityConstants.INTERNAL_SECRET_HEADER))
+                    .isEqualTo("test-internal-secret");
+            assertThat(ex.getRequest().getHeaders().getFirst(SecurityConstants.USER_ID_HEADER))
+                    .isNull();
+            return Mono.empty();
+        };
+
+        StepVerifier.create(authenticationFilter.filter(exchange, chain))
+                .verifyComplete();
+
+        verifyNoInteractions(jwtService);
+    }
+
+    @Test
+    void shouldRejectMyFriendsCountWithoutAuthorizationHeader() {
+        MockServerHttpRequest request = MockServerHttpRequest.get("/api/v1/friends/count")
+                .build();
+        MockServerWebExchange exchange = MockServerWebExchange.from(request);
+
+        GatewayFilterChain chain = ex -> Mono.empty();
+
+        StepVerifier.create(authenticationFilter.filter(exchange, chain))
+                .verifyComplete();
+
+        assertThat(exchange.getResponse().getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
     void shouldRejectProtectedEndpointWithoutAuthorizationHeader() {
         MockServerHttpRequest request = MockServerHttpRequest.get("/api/v1/posts/feed")
                 .build();

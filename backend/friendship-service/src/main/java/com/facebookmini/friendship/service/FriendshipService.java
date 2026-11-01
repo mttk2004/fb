@@ -245,16 +245,18 @@ public class FriendshipService {
 
     @Transactional(readOnly = true)
     public PagedResponse<FriendProfileResponse> getFriendsOfUser(String currentUserId, String targetUserId, int page, int size) {
-        if (Objects.equals(currentUserId, targetUserId)) {
-            return getFriends(currentUserId, page, size);
-        }
+        if (currentUserId != null && !currentUserId.isBlank()) {
+            if (Objects.equals(currentUserId, targetUserId)) {
+                return getFriends(currentUserId, page, size);
+            }
 
-        friendshipRepository.findFriendshipBetween(currentUserId, targetUserId)
-                .ifPresent(fs -> {
-                    if (fs.getStatus().isBlocked()) {
-                        throw new BusinessException(ErrorCode.USER_IS_BLOCKED);
-                    }
-                });
+            friendshipRepository.findFriendshipBetween(currentUserId, targetUserId)
+                    .ifPresent(fs -> {
+                        if (fs.getStatus().isBlocked()) {
+                            throw new BusinessException(ErrorCode.USER_IS_BLOCKED);
+                        }
+                    });
+        }
 
         return PagedResponse.from(friendshipRepository.getFriendProfiles(targetUserId, Pageables.of(page, size)));
     }
@@ -266,16 +268,18 @@ public class FriendshipService {
 
     @Transactional(readOnly = true)
     public long countFriendsOfUser(String currentUserId, String targetUserId) {
-        if (Objects.equals(currentUserId, targetUserId)) {
-            return countFriends(currentUserId);
-        }
+        if (currentUserId != null && !currentUserId.isBlank()) {
+            if (Objects.equals(currentUserId, targetUserId)) {
+                return countFriends(currentUserId);
+            }
 
-        friendshipRepository.findFriendshipBetween(currentUserId, targetUserId)
-                .ifPresent(fs -> {
-                    if (fs.getStatus().isBlocked()) {
-                        throw new BusinessException(ErrorCode.USER_IS_BLOCKED);
-                    }
-                });
+            friendshipRepository.findFriendshipBetween(currentUserId, targetUserId)
+                    .ifPresent(fs -> {
+                        if (fs.getStatus().isBlocked()) {
+                            throw new BusinessException(ErrorCode.USER_IS_BLOCKED);
+                        }
+                    });
+        }
 
         return friendshipRepository.countFriends(targetUserId);
     }

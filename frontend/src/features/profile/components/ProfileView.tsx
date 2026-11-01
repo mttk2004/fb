@@ -12,7 +12,8 @@ import {
   FileText, 
   Sparkles,
   MessageCircle,
-  ShieldAlert
+  ShieldAlert,
+  LogIn
 } from 'lucide-react';
 import { useChatStore } from '@/features/chat/stores/useChatStore';
 import { Avatar } from '@/components/ui/Avatar';
@@ -128,11 +129,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
 
-  // Friends count (chỉ query khi đã đăng nhập)
+  // Friends count (khách vãng lai cũng có thể xem tổng số bạn bè công khai)
   const { data: friendsCount = 0 } = useQuery({
     queryKey: ['friends-count', targetId],
     queryFn: () => friendApi.countFriendsOfUser(targetId!),
-    enabled: Boolean(targetId && currentUser),
+    enabled: Boolean(targetId),
   });
 
   // Mutual friends count (chỉ cho user đã đăng nhập xem người khác)
@@ -362,6 +363,15 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
                 <Edit3 className="w-3.5 h-3.5" />
                 <span>Chỉnh sửa trang cá nhân</span>
               </button>
+            ) : !currentUser ? (
+              <button
+                type="button"
+                onClick={() => navigate(`/login?redirect=${encodeURIComponent(window.location.pathname)}`)}
+                className="px-4 py-2 rounded-xl bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs flex items-center gap-2 transition-all shadow-sm hover:shadow-md active:scale-95 cursor-pointer"
+              >
+                <LogIn className="w-4 h-4" />
+                <span>Đăng nhập để kết nối với {profile?.fullName || 'người dùng này'}</span>
+              </button>
             ) : (
               <div className="flex items-center gap-2">
                 <FriendshipActionButton
@@ -371,10 +381,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
                 {!isBlocked && (
                   <button
                     onClick={() => {
-                      if (!currentUser) {
-                        navigate(`/login?redirect=${encodeURIComponent(window.location.pathname)}`);
-                        return;
-                      }
                       openChat({
                         userId: targetId,
                         fullName: profile?.fullName || 'Người dùng',

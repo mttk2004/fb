@@ -166,7 +166,12 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
         if (PATH_MATCHER.match("/api/v1/posts/feed", path)
                 || PATH_MATCHER.match("/api/v1/posts/feed/**", path)
                 || PATH_MATCHER.match("/api/v1/users/me", path)
-                || PATH_MATCHER.match("/api/v1/users/me/**", path)) {
+                || PATH_MATCHER.match("/api/v1/users/me/**", path)
+                || PATH_MATCHER.match("/api/v1/friends/count", path)
+                || PATH_MATCHER.match("/api/v1/friends/requests/**", path)
+                || PATH_MATCHER.match("/api/v1/friends/blocks/**", path)
+                || PATH_MATCHER.match("/api/v1/friends/suggestions", path)
+                || PATH_MATCHER.match("/api/v1/friends/status/**", path)) {
             return false;
         }
 
@@ -181,7 +186,9 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
                 || PATH_MATCHER.match("/api/v1/users/*/posts", path)
                 || PATH_MATCHER.match("/api/v1/search/**", path)
                 || PATH_MATCHER.match("/api/v1/users/*", path)
-                || PATH_MATCHER.match("/api/v1/users/username/*", path);
+                || PATH_MATCHER.match("/api/v1/users/username/*", path)
+                || PATH_MATCHER.match("/api/v1/friends/*", path)
+                || PATH_MATCHER.match("/api/v1/friends/*/count", path);
     }
 
     /**

@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Users, Sparkles, Loader2, UserCheck, Search } from 'lucide-react';
+import { Users, Sparkles, Loader2, UserCheck, Search, LogIn } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { friendApi } from '@/features/friendship/api/friendApi';
+import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 import { FriendProfileItem } from '@/types';
 
 interface ProfileFriendsFullTabProps {
@@ -18,35 +19,36 @@ export const ProfileFriendsFullTab: React.FC<ProfileFriendsFullTabProps> = ({
   targetUserName = 'Người dùng',
 }) => {
   const navigate = useNavigate();
+  const { currentUser } = useAuthStore();
   const [activeSubTab, setActiveSubTab] = useState<'all' | 'mutual'>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // 1. Tổng số bạn bè
+  // 1. Tổng số bạn bè (công khai cho cả khách vãng lai)
   const { data: friendsCount = 0 } = useQuery({
     queryKey: ['friends-count', targetUserId],
     queryFn: () => friendApi.countFriendsOfUser(targetUserId),
     enabled: Boolean(targetUserId),
   });
 
-  // 2. Danh sách tất cả bạn bè
+  // 2. Danh sách tất cả bạn bè (công khai cho cả khách vãng lai)
   const { data: allFriendsData, isLoading: isAllFriendsLoading } = useQuery({
     queryKey: ['friends', targetUserId, 0, 50],
     queryFn: () => friendApi.getFriendsOfUser(targetUserId, 0, 50),
     enabled: Boolean(targetUserId),
   });
 
-  // 3. Số lượng bạn chung
+  // 3. Số lượng bạn chung (chỉ áp dụng khi đã đăng nhập)
   const { data: mutualCount = 0 } = useQuery({
     queryKey: ['mutual-count', targetUserId],
     queryFn: () => friendApi.countMutualFriends(targetUserId),
-    enabled: Boolean(targetUserId) && !isMyProfile,
+    enabled: Boolean(currentUser && targetUserId && !isMyProfile),
   });
 
-  // 4. Danh sách bạn chung
+  // 4. Danh sách bạn chung (chỉ áp dụng khi đã đăng nhập)
   const { data: mutualFriendsData, isLoading: isMutualLoading } = useQuery({
     queryKey: ['mutual-friends', targetUserId, 0, 50],
     queryFn: () => friendApi.getMutualFriends(targetUserId, 0, 50),
-    enabled: Boolean(targetUserId) && !isMyProfile && mutualCount > 0,
+    enabled: Boolean(currentUser && targetUserId && !isMyProfile && mutualCount > 0),
   });
 
   const allFriends: FriendProfileItem[] = allFriendsData?.content || [];
@@ -106,6 +108,26 @@ export const ProfileFriendsFullTab: React.FC<ProfileFriendsFullTabProps> = ({
           />
         </div>
       </div>
+
+      {/* Banner dành cho khách vãng lai */}
+      {!currentUser && (
+        <div className="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2.5 text-blue-800 dark:text-blue-200">
+            <Users className="w-4 h-4 text-fb-primary shrink-0" />
+            <span>
+              Đăng nhập để xem bạn chung và kết nối với bạn bè của <strong>{targetUserName}</strong>.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate(`/login?redirect=${encodeURIComponent(window.location.pathname)}`)}
+            className="px-3 py-1.5 rounded-lg bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shrink-0 self-start sm:self-auto cursor-pointer"
+          >
+            <LogIn className="w-3.5 h-3.5" />
+            <span>Đăng nhập ngay</span>
+          </button>
+        </div>
+      )}
 
       {/* Hiển thị banner highlight nếu đang ở tab Bạn chung */}
       {activeSubTab === 'mutual' && (

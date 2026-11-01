@@ -107,7 +107,7 @@ public class FriendshipController {
 
     @GetMapping("/{targetUserId}")
     public ResponseEntity<ApiResponse<PagedResponse<FriendProfileResponse>>> getFriendsOfUser(
-            @CurrentUserId String currentUserId,
+            @CurrentUserId(required = false) String currentUserId,
             @PathVariable String targetUserId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size
@@ -118,7 +118,7 @@ public class FriendshipController {
 
     @GetMapping("/{targetUserId}/count")
     public ResponseEntity<ApiResponse<Long>> countFriendsOfUser(
-            @CurrentUserId String currentUserId,
+            @CurrentUserId(required = false) String currentUserId,
             @PathVariable String targetUserId
     ) {
         long count = friendshipService.countFriendsOfUser(currentUserId, targetUserId);
