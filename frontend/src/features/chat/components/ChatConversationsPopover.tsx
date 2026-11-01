@@ -76,7 +76,7 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
   return (
     <>
       <div className="fixed inset-0 z-40" onClick={onClose} />
-      <div className="absolute right-0 top-full mt-2 w-80 sm:w-88 rounded-xl bg-surface-light dark:bg-surface-dark shadow-popover border border-divider-light/60 dark:border-divider-dark z-50 overflow-hidden animate-scale-in">
+      <div className="absolute right-0 top-full mt-2 w-90 sm:w-96 rounded-xl bg-surface-light dark:bg-surface-dark shadow-popover border border-divider-light/60 dark:border-divider-dark z-50 overflow-hidden animate-scale-in">
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-divider-light/60 dark:border-divider-dark">
           <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
@@ -86,7 +86,7 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
         </div>
 
         {/* List */}
-        <div className="max-h-[380px] overflow-y-auto divide-y divide-divider-light/30 dark:divide-divider-dark/40">
+        <div className="max-h-[420px] overflow-y-auto divide-y divide-divider-light/30 dark:divide-divider-dark/40">
           {isLoading ? (
             <div className="p-4 space-y-3">
               {[1, 2, 3].map((i) => (

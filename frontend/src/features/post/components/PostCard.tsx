@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   ThumbsUp,
@@ -29,6 +30,7 @@ interface PostCardProps {
 }
 
 export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { currentUser } = useAuthStore();
   const [showComments, setShowComments] = useState(false);
@@ -42,6 +44,17 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
   const postAuthorId = post.authorId || post.userId || post.author?.id;
   const isAuthor = Boolean(currentUser?.userId && currentUser.userId === postAuthorId);
   const authorName = post.author?.fullName || post.author?.displayName || 'Người dùng';
+
+  const handleAuthorNavigation = () => {
+    if (onAuthorClick && postAuthorId) {
+      onAuthorClick(postAuthorId);
+      return;
+    }
+    const target = post.author?.username || postAuthorId;
+    if (target) {
+      navigate(`/profile/${target}`);
+    }
+  };
 
   React.useEffect(() => {
     setIsLikedLocally(Boolean(post.isLiked ?? post.isLikedByMe ?? false));
@@ -137,7 +150,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div
-          onClick={() => onAuthorClick && postAuthorId && onAuthorClick(postAuthorId)}
+          onClick={handleAuthorNavigation}
           className="flex items-center gap-3 cursor-pointer group"
         >
           <Avatar

@@ -128,7 +128,7 @@ export const ChatFloatingBox: React.FC = () => {
 
   return (
     <>
-      <div className="fixed bottom-0 right-4 sm:right-10 w-92 sm:w-96 bg-surface-light dark:bg-surface-dark rounded-t-2xl shadow-2xl border border-divider-light/80 dark:border-divider-dark z-50 overflow-hidden flex flex-col transition-all duration-200">
+      <div className="fixed bottom-0 right-4 sm:right-10 w-80 sm:w-84 bg-surface-light dark:bg-surface-dark rounded-t-2xl shadow-2xl border border-divider-light/80 dark:border-divider-dark z-50 overflow-hidden flex flex-col transition-all duration-200">
         {/* Header */}
         <div className="flex items-center justify-between px-3.5 py-2.5 bg-white dark:bg-slate-900 border-b border-divider-light/60 dark:border-divider-dark shadow-xs">
           <div
@@ -180,7 +180,7 @@ export const ChatFloatingBox: React.FC = () => {
         {!isMinimized && (
           <>
             {/* Messages list */}
-            <div className="h-[420px] overflow-y-auto p-3.5 space-y-2.5 bg-slate-50/60 dark:bg-slate-950/40 text-sm">
+            <div className="h-[360px] overflow-y-auto p-3.5 space-y-2.5 bg-slate-50/60 dark:bg-slate-950/40 text-sm">
               {isLoading ? (
                 <div className="h-full flex items-center justify-center text-slate-400">
                   <span className="text-sm">Đang tải tin nhắn...</span>

@@ -56,7 +56,13 @@ export const PostDetailView: React.FC = () => {
           </button>
         </div>
       ) : (
-        <PostCard post={post} />
+        <PostCard
+          post={post}
+          onAuthorClick={(authorId) => {
+            const target = post.author?.username || authorId;
+            navigate(`/profile/${target}`);
+          }}
+        />
       )}
     </div>
   );
