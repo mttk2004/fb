@@ -1,0 +1,214 @@
+import React, { useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useMutation } from '@tanstack/react-query';
+import { Sparkles, Eye, EyeOff } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
+import { authApi } from '@/features/auth/api/authApi';
+import { useAuthStore } from '@/features/auth/stores/useAuthStore';
+import { toast } from 'sonner';
+
+export const LoginPage: React.FC = () => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirectUrl = searchParams.get('redirect') || '/';
+
+  const { loginSuccess } = useAuthStore();
+  const [usernameOrEmail, setUsernameOrEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const clearFieldError = (...fields: string[]) => {
+    setFieldErrors((prev) => {
+      let hasChange = false;
+      const next = { ...prev };
+      fields.forEach((f) => {
+        if (next[f]) {
+          delete next[f];
+          hasChange = true;
+        }
+      });
+      return hasChange ? next : prev;
+    });
+  };
+
+  const loginMutation = useMutation({
+    mutationFn: (credentials: { username: string; password: string }) => authApi.login(credentials),
+    onSuccess: (data) => {
+      loginSuccess(data.tokens, data.profile);
+      toast.success(`Chào mừng trở lại, ${data.profile.fullName || data.profile.username}!`);
+      navigate(redirectUrl, { replace: true });
+    },
+    onError: (err: any) => {
+      const data = err.response?.data;
+      const errorsList: Array<{ field?: string; reason?: string }> = data?.errors || [];
+
+      if (Array.isArray(errorsList) && errorsList.length > 0) {
+        const newErrors: Record<string, string> = {};
+        errorsList.forEach((e) => {
+          if (e.field && e.reason) {
+            newErrors[e.field] = e.reason;
+          }
+        });
+        if (Object.keys(newErrors).length > 0) {
+          setFieldErrors(newErrors);
+          return;
+        }
+      }
+
+      toast.error(data?.message || 'Đăng nhập thất bại. Vui lòng kiểm tra lại tài khoản hoặc mật khẩu.');
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const errors: Record<string, string> = {};
+
+    if (!usernameOrEmail.trim()) {
+      errors.usernameOrEmail = 'Vui lòng nhập email hoặc tên đăng nhập';
+    }
+    if (!password) {
+      errors.password = 'Vui lòng nhập mật khẩu';
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      return;
+    }
+
+    setFieldErrors({});
+    loginMutation.mutate({ username: usernameOrEmail.trim(), password });
+  };
+
+  const isFormComplete = Boolean(usernameOrEmail.trim() && password);
+  const isSubmitDisabled = !isFormComplete || loginMutation.isPending;
+
+  const fillQuickTestAccount = () => {
+    setUsernameOrEmail('kiettest');
+    setPassword('Password123!');
+    setFieldErrors({});
+    toast.info('Đã điền tài khoản kiểm thử: kiettest / Password123!');
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="text-center space-y-1">
+        <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
+          Đăng nhập
+        </h2>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Nhập thông tin tài khoản để truy cập vào hệ thống
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
+        <div>
+          <label className="font-semibold text-xs text-slate-700 dark:text-slate-300 block mb-1">
+            Email hoặc Tên đăng nhập
+          </label>
+          <input
+            type="text"
+            required
+            value={usernameOrEmail}
+            onChange={(e) => {
+              setUsernameOrEmail(e.target.value);
+              clearFieldError('username', 'usernameOrEmail');
+            }}
+            placeholder="kiettest hoặc name@example.com"
+            className={`w-full px-3.5 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs transition-colors ${
+              fieldErrors.username || fieldErrors.usernameOrEmail
+                ? 'border border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
+                : 'border border-transparent focus:ring-1 focus:ring-fb-primary'
+            }`}
+          />
+          {(fieldErrors.username || fieldErrors.usernameOrEmail) && (
+            <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in">
+              {fieldErrors.username || fieldErrors.usernameOrEmail}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <div className="flex items-center justify-between mb-1">
+            <label className="font-semibold text-xs text-slate-700 dark:text-slate-300">
+              Mật khẩu
+            </label>
+            <Link
+              to="/forgot-password"
+              className="text-caption text-fb-primary hover:underline font-semibold"
+            >
+              Quên mật khẩu?
+            </Link>
+          </div>
+          <div className="relative">
+            <input
+              type={showPassword ? 'text' : 'password'}
+              required
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                clearFieldError('password');
+              }}
+              placeholder="••••••••"
+              className={`w-full px-3.5 py-2.5 pr-10 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs transition-colors ${
+                fieldErrors.password
+                  ? 'border border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
+                  : 'border border-transparent focus:ring-1 focus:ring-fb-primary'
+              }`}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+              tabIndex={-1}
+            >
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
+          {fieldErrors.password && (
+            <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in">
+              {fieldErrors.password}
+            </p>
+          )}
+        </div>
+
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          disabled={isSubmitDisabled}
+          isLoading={loginMutation.isPending}
+          loadingText="Đang đăng nhập..."
+          className="w-full mt-2"
+        >
+          Đăng nhập
+        </Button>
+
+        <button
+          type="button"
+          onClick={fillQuickTestAccount}
+          className="w-full py-2 rounded-lg bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+        >
+          <Sparkles className="w-4 h-4 text-amber-500" />
+          Dùng thử nhanh tài khoản có sẵn (kiettest)
+        </button>
+      </form>
+
+      <div className="pt-4 border-t border-divider-light/80 dark:border-divider-dark text-center space-y-3">
+        <p className="text-xs text-slate-600 dark:text-slate-400">
+          Chưa có tài khoản?
+        </p>
+        <Link to="/register">
+          <Button
+            type="button"
+            variant="secondary"
+            size="lg"
+            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+          >
+            Tạo tài khoản mới
+          </Button>
+        </Link>
+      </div>
+    </div>
+  );
+};

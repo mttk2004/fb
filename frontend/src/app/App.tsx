@@ -13,6 +13,12 @@ import { PostDetailView } from '@/features/post/components/PostDetailView';
 import { FriendRequestsList } from '@/features/friendship/components/FriendRequestsList';
 import { ProfileView } from '@/features/profile/components/ProfileView';
 import { AuthModal } from '@/features/auth/components/AuthModal';
+import { AuthLayout } from '@/features/auth/pages/AuthLayout';
+import { LoginPage } from '@/features/auth/pages/LoginPage';
+import { RegisterPage } from '@/features/auth/pages/RegisterPage';
+import { VerifyPage } from '@/features/auth/pages/VerifyPage';
+import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage';
+import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { ChatFloatingBox } from '@/features/chat/components/ChatFloatingBox';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { postApi } from '@/features/post/api/postApi';
@@ -27,6 +33,15 @@ export const App: React.FC = () => {
   const navigate = useNavigate();
   const { isAuthenticated, currentUser, logout } = useAuthStore();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+
+  // Kiểm tra nếu route hiện tại là một trong các trang Auth chuyên biệt
+  const isAuthRoute = [
+    '/login',
+    '/register',
+    '/verify',
+    '/forgot-password',
+    '/reset-password',
+  ].some((path) => location.pathname === path || location.pathname.startsWith(path + '/'));
 
   // Sync activeTab with current browser URL path
   let activeTab: 'feed' | 'friends' | 'profile' = 'feed';
@@ -103,6 +118,24 @@ export const App: React.FC = () => {
 
   const posts = feedData?.pages.flatMap((page) => page.content) || [];
 
+  // Nếu đang ở các trang Auth chuyên biệt (login, register, forgot, reset, verify)
+  if (isAuthRoute) {
+    return (
+      <div className="min-h-screen bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+        <Toaster position="bottom-left" richColors />
+        <Routes>
+          <Route element={<AuthLayout />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/verify" element={<VerifyPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
+          </Route>
+        </Routes>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-main-light dark:bg-main-dark flex flex-col text-slate-900 dark:text-slate-100">
       <Toaster position="bottom-left" richColors />
@@ -114,7 +147,7 @@ export const App: React.FC = () => {
       <TopNavbar
         activeTab={activeTab}
         setActiveTab={handleTabChange}
-        onOpenAuthModal={() => setIsAuthModalOpen(true)}
+        onOpenAuthModal={() => navigate('/login')}
         onSelectUser={(userId) => {
           navigate(`/profile/${userId}`);
         }}
@@ -148,8 +181,8 @@ export const App: React.FC = () => {
                     </p>
                     <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2.5">
                       <button
-                        onClick={() => setIsAuthModalOpen(true)}
-                        className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-fb-primary hover:bg-fb-primary-hover text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors"
+                        onClick={() => navigate('/login')}
+                        className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-fb-primary hover:bg-fb-primary-hover text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors cursor-pointer"
                       >
                         Đăng nhập / Đăng ký ngay
                       </button>
@@ -200,7 +233,7 @@ export const App: React.FC = () => {
                           <button
                             onClick={() => fetchNextPage()}
                             disabled={isFetchingNextPage}
-                            className="px-4 py-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-divider-light dark:border-divider-dark text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                            className="px-4 py-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-divider-light dark:border-divider-dark text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                           >
                             {isFetchingNextPage ? 'Đang tải thêm bài viết...' : 'Xem thêm bài viết cũ hơn'}
                           </button>
@@ -222,8 +255,8 @@ export const App: React.FC = () => {
                   <div className="p-8 text-center bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark space-y-3">
                     <p className="text-sm font-semibold">Vui lòng đăng nhập để xem danh sách bạn bè</p>
                     <button
-                      onClick={() => setIsAuthModalOpen(true)}
-                      className="px-4 py-2 rounded-lg bg-fb-primary text-white text-xs font-semibold"
+                      onClick={() => navigate(`/login?redirect=${encodeURIComponent('/friends')}`)}
+                      className="px-4 py-2 rounded-lg bg-fb-primary text-white text-xs font-semibold cursor-pointer"
                     >
                       Đăng nhập
                     </button>
@@ -242,8 +275,8 @@ export const App: React.FC = () => {
                   <div className="p-8 text-center bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark space-y-3">
                     <p className="text-sm font-semibold">Vui lòng đăng nhập để xem trang cá nhân</p>
                     <button
-                      onClick={() => setIsAuthModalOpen(true)}
-                      className="px-4 py-2 rounded-lg bg-fb-primary text-white text-xs font-semibold"
+                      onClick={() => navigate(`/login?redirect=${encodeURIComponent('/profile')}`)}
+                      className="px-4 py-2 rounded-lg bg-fb-primary text-white text-xs font-semibold cursor-pointer"
                     >
                       Đăng nhập
                     </button>
@@ -279,7 +312,7 @@ export const App: React.FC = () => {
         setActiveTab={handleTabChange}
       />
 
-      {/* Auth Modal */}
+      {/* Auth Modal (vẫn giữ để dùng khi cần mở modal popup khẩn cấp) */}
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
 
       {/* Realtime 1-1 Chat Floating Box */}
