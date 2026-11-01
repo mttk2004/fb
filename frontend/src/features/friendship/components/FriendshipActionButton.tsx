@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { 
   UserPlus, 
@@ -16,6 +17,7 @@ import {
 import { friendApi } from '@/features/friendship/api/friendApi';
 import { FriendshipStatus } from '@/types';
 import { Modal } from '@/components/ui/Modal';
+import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 import { toast } from 'sonner';
 
 interface FriendshipActionButtonProps {
@@ -29,7 +31,9 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
   targetUserName = 'người dùng này',
   className = '',
 }) => {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { isAuthenticated } = useAuthStore();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [confirmModal, setConfirmModal] = useState<{
     type: 'unfriend' | 'block' | 'cancelRequest' | null;
@@ -41,11 +45,11 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
     description: '',
   });
 
-  // Query quan hệ hiện tại
+  // Query quan hệ hiện tại (chỉ chạy khi user đã đăng nhập)
   const { data: status, isLoading } = useQuery({
     queryKey: ['friendship-status', targetUserId],
     queryFn: () => friendApi.getStatus(targetUserId),
-    enabled: Boolean(targetUserId),
+    enabled: Boolean(targetUserId && isAuthenticated),
   });
 
   const invalidateFriendData = () => {
@@ -132,6 +136,21 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
     unfriendMutation.isPending ||
     blockMutation.isPending ||
     unblockMutation.isPending;
+
+  // Khách vãng lai chưa đăng nhập: Hiển thị nút "Thêm bạn bè" dẫn sang trang Login
+  if (!isAuthenticated) {
+    return (
+      <button
+        type="button"
+        onClick={() => navigate(`/login?redirect=${encodeURIComponent(window.location.pathname)}`)}
+        className={`px-4 py-2 rounded-lg bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer ${className}`}
+        title="Đăng nhập để kết bạn"
+      >
+        <UserPlus className="w-3.5 h-3.5" />
+        <span>Thêm bạn bè</span>
+      </button>
+    );
+  }
 
   if (isLoading) {
     return (

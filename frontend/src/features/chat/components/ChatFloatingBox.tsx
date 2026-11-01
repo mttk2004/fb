@@ -102,7 +102,7 @@ export const ChatFloatingBox: React.FC = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  if (!isOpen || !activeTarget) return null;
+  if (!isOpen || !activeTarget || !currentUser) return null;
 
   // Sắp xếp tin nhắn theo thứ tự từ cũ đến mới để hiển thị luồng chat
   const sortedMessages = [...messages].sort(
@@ -128,7 +128,7 @@ export const ChatFloatingBox: React.FC = () => {
 
   return (
     <>
-      <div className="fixed bottom-0 right-4 sm:right-10 w-80 sm:w-84 bg-surface-light dark:bg-surface-dark rounded-t-2xl shadow-2xl border border-divider-light/80 dark:border-divider-dark z-50 overflow-hidden flex flex-col transition-all duration-200">
+      <div className="fixed bottom-0 right-4 sm:right-10 w-90 sm:w-96 bg-surface-light dark:bg-surface-dark rounded-t-2xl shadow-2xl border border-divider-light/80 dark:border-divider-dark z-50 overflow-hidden flex flex-col transition-all duration-200">
         {/* Header */}
         <div className="flex items-center justify-between px-3.5 py-2.5 bg-white dark:bg-slate-900 border-b border-divider-light/60 dark:border-divider-dark shadow-xs">
           <div

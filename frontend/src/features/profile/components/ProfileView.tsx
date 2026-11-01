@@ -90,11 +90,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
   const targetId = profile?.userId || (isUUID ? identifier : undefined);
   const isMyProfile = Boolean(currentUser?.userId && targetId === currentUser.userId);
 
-  // Quan hệ bạn bè
+  // Quan hệ bạn bè (chỉ query khi đã đăng nhập)
   const { data: friendshipStatus } = useQuery({
     queryKey: ['friendship-status', targetId],
     queryFn: () => (targetId ? friendApi.getStatus(targetId) : Promise.resolve(FriendshipStatus.NONE)),
-    enabled: Boolean(targetId && !isMyProfile),
+    enabled: Boolean(targetId && !isMyProfile && currentUser),
   });
 
   const isBlocked =
@@ -128,18 +128,18 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
 
-  // Friends count
+  // Friends count (chỉ query khi đã đăng nhập)
   const { data: friendsCount = 0 } = useQuery({
     queryKey: ['friends-count', targetId],
     queryFn: () => friendApi.countFriendsOfUser(targetId!),
-    enabled: Boolean(targetId),
+    enabled: Boolean(targetId && currentUser),
   });
 
-  // Mutual friends count (only for other users)
+  // Mutual friends count (chỉ cho user đã đăng nhập xem người khác)
   const { data: mutualCount = 0 } = useQuery({
     queryKey: ['mutual-count', targetId],
     queryFn: () => friendApi.countMutualFriends(targetId!),
-    enabled: Boolean(targetId) && !isMyProfile,
+    enabled: Boolean(targetId && !isMyProfile && currentUser),
   });
 
   // Wall Posts (Offset pagination: GET /api/v1/users/{userId}/posts?page=0&size=10)
@@ -371,13 +371,17 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
                 {!isBlocked && (
                   <button
                     onClick={() => {
+                      if (!currentUser) {
+                        navigate(`/login?redirect=${encodeURIComponent(window.location.pathname)}`);
+                        return;
+                      }
                       openChat({
                         userId: targetId,
                         fullName: profile?.fullName || 'Người dùng',
                         avatarUrl: profile?.avatarUrl,
                       });
                     }}
-                    className="px-3.5 py-2 rounded-lg bg-fb-primary hover:bg-fb-primary/90 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm"
+                    className="px-3.5 py-2 rounded-lg bg-fb-primary hover:bg-fb-primary/90 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
                     title="Gửi tin nhắn"
                   >
                     <MessageCircle className="w-3.5 h-3.5" />

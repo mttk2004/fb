@@ -153,41 +153,29 @@ export const App: React.FC = () => {
         }}
       />
 
-      {/* Main Container - 3 Column Layout */}
-      <div className="flex-1 flex max-w-7xl mx-auto w-full justify-between pb-16 md:pb-6">
-        {/* Left Sidebar */}
-        <LeftSidebar
-          activeTab={activeTab}
-          setActiveTab={handleTabChange}
-        />
+      {/* Main Container - 3 Column Layout for authenticated, centered for guest public pages */}
+      <div className={`flex-1 flex max-w-7xl mx-auto w-full pb-16 md:pb-6 ${
+        isAuthenticated ? 'justify-between' : 'justify-center'
+      }`}>
+        {/* Left Sidebar (chỉ hiển thị khi đã đăng nhập) */}
+        {isAuthenticated && (
+          <LeftSidebar
+            activeTab={activeTab}
+            setActiveTab={handleTabChange}
+          />
+        )}
 
         {/* Center Content Area */}
-        <main className="flex-1 max-w-[680px] w-full px-2 sm:px-4 py-4 space-y-4 min-w-0">
+        <main className={`flex-1 w-full px-2 sm:px-4 py-4 space-y-4 min-w-0 ${
+          isAuthenticated ? 'max-w-[680px]' : 'max-w-4xl'
+        }`}>
           <Routes>
             {/* Feed Route */}
             <Route
               path="/"
               element={
                 !isAuthenticated ? (
-                  <div className="bg-gradient-to-r from-fb-primary/10 via-blue-500/10 to-indigo-500/10 rounded-2xl p-6 sm:p-8 border border-fb-primary/20 text-center space-y-3.5 shadow-card">
-                    <div className="w-14 h-14 bg-fb-primary text-white rounded-full flex items-center justify-center font-bold text-3xl mx-auto shadow-md">
-                      f
-                    </div>
-                    <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-                      Chào mừng bạn đến với Facebook Mini!
-                    </h2>
-                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-                      Nền tảng mạng xã hội thu nhỏ xây dựng trên kiến trúc Microservices hiện đại (Spring Boot 3, Kafka, Redis, PostgreSQL, MinIO, Elasticsearch).
-                    </p>
-                    <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2.5">
-                      <button
-                        onClick={() => navigate('/login')}
-                        className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-fb-primary hover:bg-fb-primary-hover text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors cursor-pointer"
-                      >
-                        Đăng nhập / Đăng ký ngay
-                      </button>
-                    </div>
-                  </div>
+                  <Navigate to="/login" replace />
                 ) : (
                   <>
                     {/* Quick Post Box */}
@@ -252,15 +240,7 @@ export const App: React.FC = () => {
                 isAuthenticated ? (
                   <FriendRequestsList />
                 ) : (
-                  <div className="p-8 text-center bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark space-y-3">
-                    <p className="text-sm font-semibold">Vui lòng đăng nhập để xem danh sách bạn bè</p>
-                    <button
-                      onClick={() => navigate(`/login?redirect=${encodeURIComponent('/friends')}`)}
-                      className="px-4 py-2 rounded-lg bg-fb-primary text-white text-xs font-semibold cursor-pointer"
-                    >
-                      Đăng nhập
-                    </button>
-                  </div>
+                  <Navigate to={`/login?redirect=${encodeURIComponent('/friends')}`} replace />
                 )
               }
             />
@@ -272,15 +252,7 @@ export const App: React.FC = () => {
                 isAuthenticated ? (
                   <ProfileView />
                 ) : (
-                  <div className="p-8 text-center bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark space-y-3">
-                    <p className="text-sm font-semibold">Vui lòng đăng nhập để xem trang cá nhân</p>
-                    <button
-                      onClick={() => navigate(`/login?redirect=${encodeURIComponent('/profile')}`)}
-                      className="px-4 py-2 rounded-lg bg-fb-primary text-white text-xs font-semibold cursor-pointer"
-                    >
-                      Đăng nhập
-                    </button>
-                  </div>
+                  <Navigate to={`/login?redirect=${encodeURIComponent('/profile')}`} replace />
                 )
               }
             />
@@ -302,8 +274,8 @@ export const App: React.FC = () => {
           </Routes>
         </main>
 
-        {/* Right Sidebar */}
-        <RightSidebar />
+        {/* Right Sidebar (chỉ hiển thị khi đã đăng nhập) */}
+        {isAuthenticated && <RightSidebar />}
       </div>
 
       {/* Mobile Bottom Navigation */}

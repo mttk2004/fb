@@ -112,8 +112,9 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   const handleUserClick = (userId: string) => {
     if (onSelectUser) {
       onSelectUser(userId);
+    } else {
+      navigate(`/profile/${userId}`);
     }
-    setActiveTab('profile');
     setIsSearchFocused(false);
     setSearchQuery('');
   };
@@ -141,7 +142,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             </span>
           </div>
 
-          <div className="relative hidden md:block w-56 lg:w-72">
+          <div className="relative hidden md:block w-72 lg:w-96">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
@@ -167,7 +168,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                   className="fixed inset-0 z-40"
                   onClick={() => setIsSearchFocused(false)}
                 />
-                <div className="absolute left-0 top-full mt-1.5 w-88 bg-surface-light dark:bg-surface-dark rounded-xl shadow-popover border border-divider-light/60 dark:border-divider-dark p-2 z-50 max-h-96 overflow-y-auto">
+                <div className="absolute left-0 top-full mt-1.5 w-90 sm:w-96 bg-surface-light dark:bg-surface-dark rounded-xl shadow-popover border border-divider-light/60 dark:border-divider-dark p-2 z-50 max-h-96 overflow-y-auto">
                   {/* Search tab switcher */}
                   <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg mb-2">
                     <button
