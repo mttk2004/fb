@@ -5,7 +5,7 @@ import { friendApi } from '@/features/friendship/api/friendApi';
 import { notificationApi } from '@/features/notification/api/notificationApi';
 
 interface BottomNavigationProps {
-  activeTab: 'feed' | 'friends' | 'profile';
+  activeTab: 'feed' | 'friends' | 'profile' | 'none';
   setActiveTab: (tab: 'feed' | 'friends' | 'profile') => void;
 }
 

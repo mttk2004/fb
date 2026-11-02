@@ -45,11 +45,13 @@ export const App: React.FC = () => {
   ].some((path) => location.pathname === path || location.pathname.startsWith(path + '/'));
 
   // Sync activeTab with current browser URL path
-  let activeTab: 'feed' | 'friends' | 'profile' = 'feed';
+  let activeTab: 'feed' | 'friends' | 'profile' | 'none' = 'feed';
   if (location.pathname.startsWith('/friends')) {
     activeTab = 'friends';
   } else if (location.pathname.startsWith('/profile')) {
     activeTab = 'profile';
+  } else if (location.pathname === '/change-password') {
+    activeTab = 'none';
   }
 
   const handleTabChange = (tab: 'feed' | 'friends' | 'profile') => {
@@ -118,14 +120,6 @@ export const App: React.FC = () => {
   });
 
   const posts = feedData?.pages.flatMap((page) => page.content) || [];
-
-  // Trang đổi mật khẩu riêng biệt (yêu cầu đăng nhập, nếu chưa đăng nhập sẽ chuyển sang trang login)
-  if (location.pathname === '/change-password') {
-    if (!isAuthenticated) {
-      return <Navigate to={`/login?redirect=${encodeURIComponent('/change-password')}`} replace />;
-    }
-    return <ChangePasswordPage />;
-  }
 
   // Nếu chưa đăng nhập và truy cập trang chủ (/), hoặc đang ở các trang Auth chuyên biệt (login, register, forgot, reset, verify)
   const isGuestRoot = !isAuthenticated && location.pathname === '/';
@@ -274,6 +268,18 @@ export const App: React.FC = () => {
             <Route
               path="/posts/:postId"
               element={<PostDetailView />}
+            />
+
+            {/* Change Password Route */}
+            <Route
+              path="/change-password"
+              element={
+                isAuthenticated ? (
+                  <ChangePasswordPage />
+                ) : (
+                  <Navigate to={`/login?redirect=${encodeURIComponent('/change-password')}`} replace />
+                )
+              }
             />
 
             {/* Fallback to Feed */}

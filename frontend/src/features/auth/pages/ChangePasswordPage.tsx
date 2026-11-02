@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import {
   KeyRound,
@@ -10,15 +10,12 @@ import {
   AlertCircle,
   ExternalLink,
   ShieldCheck,
-  Sun,
-  Moon,
-  Home,
+  Lock,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { authApi } from '@/features/auth/api/authApi';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
-import { useThemeStore } from '@/features/theme/useThemeStore';
 
 const GoogleIcon: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
   <svg className={className} viewBox="0 0 24 24">
@@ -44,7 +41,6 @@ const GoogleIcon: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' })
 export const ChangePasswordPage: React.FC = () => {
   const navigate = useNavigate();
   const { currentUser, logout } = useAuthStore();
-  const { theme, toggleTheme } = useThemeStore();
 
   const [oldPassword, setOldPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -195,315 +191,269 @@ export const ChangePasswordPage: React.FC = () => {
   const isSubmitDisabled = !isFormComplete || changePasswordMutation.isPending;
 
   return (
-    <div className="min-h-screen bg-slate-100 dark:bg-slate-950 flex flex-col justify-between text-slate-900 dark:text-slate-100 transition-colors">
-      {/* Top Navbar */}
-      <header className="w-full max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-light dark:bg-surface-dark hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold shadow-xs border border-divider-light dark:border-divider-dark transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Quay lại</span>
-          </button>
-
-          <Link to="/" className="inline-flex items-center gap-2">
-            <div className="w-9 h-9 rounded-full bg-fb-primary text-white flex items-center justify-center font-bold text-xl shadow-xs">
-              f
-            </div>
-            <span className="font-bold text-lg text-fb-primary hidden sm:inline">
-              facebook<span className="text-slate-700 dark:text-slate-200 text-sm font-semibold ml-1">mini</span>
-            </span>
-          </Link>
+    <div className="space-y-4 max-w-xl mx-auto pb-8">
+      {/* Page Title & Navigation Header */}
+      <div className="flex items-center gap-2.5 px-1 pt-1">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+          title="Quay lại"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </button>
+        <div>
+          <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <Lock className="w-5 h-5 text-fb-primary" />
+            Đổi mật khẩu
+          </h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Quản lý và nâng cao tính bảo mật cho tài khoản của bạn
+          </p>
         </div>
+      </div>
 
-        <div className="flex items-center gap-2">
-          <Link
-            to="/"
-            className="p-2 rounded-full bg-surface-light dark:bg-surface-dark text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 shadow-xs border border-divider-light dark:border-divider-dark transition-colors cursor-pointer"
-            title="Về trang chủ"
-          >
-            <Home className="w-4 h-4" />
-          </Link>
-
-          <button
-            onClick={toggleTheme}
-            aria-label="Chuyển chế độ sáng tối"
-            className="w-9 h-9 rounded-full bg-surface-light dark:bg-surface-dark text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 flex items-center justify-center shadow-xs border border-divider-light dark:border-divider-dark transition-colors cursor-pointer"
-          >
-            {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
-          </button>
-        </div>
-      </header>
-
-      {/* Main Content Area */}
-      <main className="w-full max-w-md mx-auto px-4 py-8 flex-1 flex flex-col justify-center">
-        <div className="bg-surface-light dark:bg-surface-dark rounded-2xl shadow-card border border-divider-light/80 dark:border-divider-dark p-6 sm:p-8 animate-scale-in">
-          {/* Header Title */}
-          <div className="text-center space-y-1.5 mb-6">
-            <div className="w-12 h-12 rounded-full bg-blue-50 dark:bg-blue-950/40 text-fb-primary flex items-center justify-center mx-auto mb-2 border border-blue-200 dark:border-blue-900/50">
-              <KeyRound className="w-6 h-6 text-fb-primary" />
-            </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
-              Đổi mật khẩu
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Quản lý và nâng cao tính bảo mật cho tài khoản của bạn
-            </p>
+      {/* Main Card */}
+      <div className="bg-surface-light dark:bg-surface-dark rounded-2xl shadow-card border border-divider-light/80 dark:border-divider-dark p-6 sm:p-8 animate-scale-in">
+        {/* Loading Skeleton */}
+        {isSecurityLoading ? (
+          <div className="space-y-4 py-2">
+            <Skeleton className="h-4 w-1/3 mx-auto" />
+            <Skeleton className="h-10 w-full rounded-lg" />
+            <Skeleton className="h-10 w-full rounded-lg" />
+            <Skeleton className="h-10 w-full rounded-lg" />
+            <Skeleton className="h-10 w-full rounded-lg" />
           </div>
-
-          {/* Loading Skeleton */}
-          {isSecurityLoading ? (
-            <div className="space-y-4 py-2">
-              <Skeleton className="h-4 w-1/3 mx-auto" />
-              <Skeleton className="h-10 w-full rounded-lg" />
-              <Skeleton className="h-10 w-full rounded-lg" />
-              <Skeleton className="h-10 w-full rounded-lg" />
-              <Skeleton className="h-10 w-full rounded-lg" />
+        ) : isSuccess ? (
+          /* Success State with 3-second live countdown */
+          <div className="space-y-5 text-center py-2 animate-fade-in">
+            <div className="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto border-2 border-emerald-200 dark:border-emerald-800">
+              <CheckCircle2 className="w-9 h-9" />
             </div>
-          ) : isSuccess ? (
-            /* Success State with 3-second live countdown */
-            <div className="space-y-5 text-center py-2 animate-fade-in">
-              <div className="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto border-2 border-emerald-200 dark:border-emerald-800">
-                <CheckCircle2 className="w-9 h-9" />
+
+            <div className="space-y-2">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+                Đổi mật khẩu thành công!
+              </h2>
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Mật khẩu tài khoản của bạn đã được cập nhật an toàn. Mọi phiên đăng nhập cũ trên các thiết bị khác đã được vô hiệu hóa.
+              </p>
+            </div>
+
+            {/* Live countdown notice */}
+            <div className="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-200 space-y-2">
+              <div className="text-xs font-semibold flex items-center justify-center gap-1.5">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                </span>
+                <span>
+                  Bạn sẽ được chuyển hướng đến trang đăng nhập trong{' '}
+                  <span className="font-bold text-sm text-emerald-600 dark:text-emerald-400 px-1 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/60">
+                    {countdown}
+                  </span>{' '}
+                  giây...
+                </span>
               </div>
 
-              <div className="space-y-2">
-                <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-                  Đổi mật khẩu thành công!
-                </h2>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Mật khẩu tài khoản của bạn đã được cập nhật an toàn. Mọi phiên đăng nhập cũ trên các thiết bị khác đã được vô hiệu hóa.
-                </p>
+              <div className="w-full bg-emerald-200 dark:bg-emerald-900/60 h-1.5 rounded-full overflow-hidden">
+                <div
+                  className="bg-emerald-600 dark:bg-emerald-400 h-full transition-all duration-1000 ease-linear rounded-full"
+                  style={{ width: `${(countdown / 3) * 100}%` }}
+                />
               </div>
+            </div>
 
-              {/* Live countdown notice */}
-              <div className="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-200 space-y-2">
-                <div className="text-xs font-semibold flex items-center justify-center gap-1.5">
-                  <span className="relative flex h-2.5 w-2.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-                  </span>
-                  <span>
-                    Bạn sẽ được chuyển hướng đến trang đăng nhập trong{' '}
-                    <span className="font-bold text-sm text-emerald-600 dark:text-emerald-400 px-1 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/60">
-                      {countdown}
-                    </span>{' '}
-                    giây...
-                  </span>
-                </div>
-
-                <div className="w-full bg-emerald-200 dark:bg-emerald-900/60 h-1.5 rounded-full overflow-hidden">
-                  <div
-                    className="bg-emerald-600 dark:bg-emerald-400 h-full transition-all duration-1000 ease-linear rounded-full"
-                    style={{ width: `${(countdown / 3) * 100}%` }}
-                  />
-                </div>
+            <Button
+              type="button"
+              variant="primary"
+              size="lg"
+              onClick={handleLoginImmediately}
+              className="w-full font-semibold"
+            >
+              Đăng nhập ngay
+            </Button>
+          </div>
+        ) : isGoogleAccount ? (
+          /* Google OAuth Account View: traditional password disabled */
+          <div className="space-y-5 py-2 animate-fade-in">
+            <div className="p-4 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 space-y-3">
+              <div className="flex items-center gap-2.5 text-amber-800 dark:text-amber-200 font-semibold text-xs">
+                <GoogleIcon className="w-5 h-5 flex-shrink-0" />
+                <span>Tài khoản đăng nhập bằng Google</span>
               </div>
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Tài khoản của bạn (<span className="font-semibold text-slate-800 dark:text-slate-200">{securityInfo?.email || currentUser?.username}</span>) được liên kết và bảo vệ an toàn thông qua Google OAuth 2.0.
+              </p>
+              <div className="text-caption text-slate-500 dark:text-slate-400 bg-white/70 dark:bg-slate-900/50 p-3 rounded-lg border border-amber-100 dark:border-amber-900/30">
+                Hệ thống không lưu trữ mật khẩu cục bộ cho tài khoản này. Để thay đổi mật khẩu hoặc quản lý xác thực 2 bước (2FA), vui lòng truy cập trang Quản lý Tài khoản Google.
+              </div>
+            </div>
+
+            <div className="space-y-2 pt-1">
+              <a
+                href="https://myaccount.google.com/security"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-fb-primary hover:bg-fb-primary-hover text-white text-xs font-semibold shadow-xs transition-colors"
+              >
+                <ShieldCheck className="w-4 h-4" />
+                <span>Quản lý bảo mật trên Google</span>
+                <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+              </a>
 
               <Button
                 type="button"
-                variant="primary"
-                size="lg"
-                onClick={handleLoginImmediately}
-                className="w-full font-semibold"
+                variant="secondary"
+                size="md"
+                onClick={() => navigate('/')}
+                className="w-full text-xs font-semibold"
               >
-                Đăng nhập ngay
+                Về trang chủ
               </Button>
             </div>
-          ) : isGoogleAccount ? (
-            /* Google OAuth Account View: traditional password disabled */
-            <div className="space-y-5 py-2 animate-fade-in">
-              <div className="p-4 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 space-y-3">
-                <div className="flex items-center gap-2.5 text-amber-800 dark:text-amber-200 font-semibold text-xs">
-                  <GoogleIcon className="w-5 h-5 flex-shrink-0" />
-                  <span>Tài khoản đăng nhập bằng Google</span>
-                </div>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Tài khoản của bạn (<span className="font-semibold text-slate-800 dark:text-slate-200">{securityInfo?.email || currentUser?.username}</span>) được liên kết và bảo vệ an toàn thông qua Google OAuth 2.0.
+          </div>
+        ) : (
+          /* Standard Local Password Form */
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            {/* General Inline Error Alert (NO TOASTS) */}
+            {generalError && (
+              <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 text-xs animate-shake">
+                <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+                <div className="flex-1 font-medium">{generalError}</div>
+              </div>
+            )}
+
+            {/* Old Password Input */}
+            <div>
+              <label className="font-semibold text-xs text-slate-700 dark:text-slate-300 block mb-1">
+                Mật khẩu hiện tại
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  value={oldPassword}
+                  onChange={(e) => {
+                    setOldPassword(e.target.value);
+                    clearFieldError('oldPassword');
+                  }}
+                  placeholder="••••••••"
+                  className={`w-full px-3.5 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs transition-colors ${
+                    fieldErrors.oldPassword
+                      ? 'border-2 border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
+                      : 'border border-transparent focus:ring-1 focus:ring-fb-primary'
+                  }`}
+                />
+              </div>
+              {fieldErrors.oldPassword && (
+                <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in flex items-center gap-1">
+                  <AlertCircle className="w-3 h-3 flex-shrink-0" />
+                  <span>{fieldErrors.oldPassword}</span>
                 </p>
-                <div className="text-caption text-slate-500 dark:text-slate-400 bg-white/70 dark:bg-slate-900/50 p-3 rounded-lg border border-amber-100 dark:border-amber-900/30">
-                  Hệ thống không lưu trữ mật khẩu cục bộ cho tài khoản này. Để thay đổi mật khẩu hoặc quản lý xác thực 2 bước (2FA), vui lòng truy cập trang Quản lý Tài khoản Google.
-                </div>
-              </div>
-
-              <div className="space-y-2 pt-1">
-                <a
-                  href="https://myaccount.google.com/security"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-fb-primary hover:bg-fb-primary-hover text-white text-xs font-semibold shadow-xs transition-colors"
-                >
-                  <ShieldCheck className="w-4 h-4" />
-                  <span>Quản lý bảo mật trên Google</span>
-                  <ExternalLink className="w-3.5 h-3.5 opacity-80" />
-                </a>
-
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="md"
-                  onClick={() => navigate('/')}
-                  className="w-full text-xs font-semibold"
-                >
-                  Về trang chủ
-                </Button>
-              </div>
-            </div>
-          ) : (
-            /* Standard Local Password Form */
-            <form onSubmit={handleSubmit} noValidate className="space-y-4">
-              {/* General Inline Error Alert (NO TOASTS) */}
-              {generalError && (
-                <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 text-xs animate-shake">
-                  <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
-                  <div className="flex-1 font-medium">{generalError}</div>
-                </div>
               )}
+            </div>
 
-              {/* Old Password Input */}
-              <div>
-                <label className="font-semibold text-xs text-slate-700 dark:text-slate-300 block mb-1">
-                  Mật khẩu hiện tại
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={oldPassword}
-                    onChange={(e) => {
-                      setOldPassword(e.target.value);
-                      clearFieldError('oldPassword');
-                    }}
-                    placeholder="••••••••"
-                    className={`w-full px-3.5 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs transition-colors ${
-                      fieldErrors.oldPassword
-                        ? 'border-2 border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
-                        : 'border border-transparent focus:ring-1 focus:ring-fb-primary'
-                    }`}
-                  />
-                </div>
-                {fieldErrors.oldPassword && (
-                  <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3 flex-shrink-0" />
-                    <span>{fieldErrors.oldPassword}</span>
-                  </p>
-                )}
+            {/* New Password Input */}
+            <div>
+              <label className="font-semibold text-xs text-slate-700 dark:text-slate-300 block mb-1">
+                Mật khẩu mới <span className="font-normal text-slate-500">(Tối thiểu 8 ký tự, gồm chữ và số)</span>
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  value={newPassword}
+                  onChange={(e) => {
+                    setNewPassword(e.target.value);
+                    clearFieldError('newPassword');
+                  }}
+                  placeholder="••••••••"
+                  className={`w-full px-3.5 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs transition-colors ${
+                    fieldErrors.newPassword
+                      ? 'border-2 border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
+                      : 'border border-transparent focus:ring-1 focus:ring-fb-primary'
+                  }`}
+                />
               </div>
+              {fieldErrors.newPassword && (
+                <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in flex items-center gap-1">
+                  <AlertCircle className="w-3 h-3 flex-shrink-0" />
+                  <span>{fieldErrors.newPassword}</span>
+                </p>
+              )}
+            </div>
 
-              {/* New Password Input */}
-              <div>
-                <label className="font-semibold text-xs text-slate-700 dark:text-slate-300 block mb-1">
-                  Mật khẩu mới <span className="font-normal text-slate-500">(Tối thiểu 8 ký tự, gồm chữ và số)</span>
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={newPassword}
-                    onChange={(e) => {
-                      setNewPassword(e.target.value);
-                      clearFieldError('newPassword');
-                    }}
-                    placeholder="••••••••"
-                    className={`w-full px-3.5 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs transition-colors ${
-                      fieldErrors.newPassword
-                        ? 'border-2 border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
-                        : 'border border-transparent focus:ring-1 focus:ring-fb-primary'
-                    }`}
-                  />
-                </div>
-                {fieldErrors.newPassword && (
-                  <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3 flex-shrink-0" />
-                    <span>{fieldErrors.newPassword}</span>
-                  </p>
-                )}
+            {/* Confirm Password Input */}
+            <div>
+              <label className="font-semibold text-xs text-slate-700 dark:text-slate-300 block mb-1">
+                Xác nhận mật khẩu mới
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  value={confirmPassword}
+                  onChange={(e) => {
+                    setConfirmPassword(e.target.value);
+                    clearFieldError('confirmPassword');
+                  }}
+                  placeholder="••••••••"
+                  className={`w-full px-3.5 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs transition-colors ${
+                    fieldErrors.confirmPassword
+                      ? 'border-2 border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
+                      : 'border border-transparent focus:ring-1 focus:ring-fb-primary'
+                  }`}
+                />
               </div>
+              {fieldErrors.confirmPassword && (
+                <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in flex items-center gap-1">
+                  <AlertCircle className="w-3 h-3 flex-shrink-0" />
+                  <span>{fieldErrors.confirmPassword}</span>
+                </p>
+              )}
+            </div>
 
-              {/* Confirm Password Input */}
-              <div>
-                <label className="font-semibold text-xs text-slate-700 dark:text-slate-300 block mb-1">
-                  Xác nhận mật khẩu mới
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={confirmPassword}
-                    onChange={(e) => {
-                      setConfirmPassword(e.target.value);
-                      clearFieldError('confirmPassword');
-                    }}
-                    placeholder="••••••••"
-                    className={`w-full px-3.5 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs transition-colors ${
-                      fieldErrors.confirmPassword
-                        ? 'border-2 border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
-                        : 'border border-transparent focus:ring-1 focus:ring-fb-primary'
-                    }`}
-                  />
-                </div>
-                {fieldErrors.confirmPassword && (
-                  <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3 flex-shrink-0" />
-                    <span>{fieldErrors.confirmPassword}</span>
-                  </p>
-                )}
-              </div>
+            {/* Show/Hide Password Toggle */}
+            <div className="flex items-center justify-between pt-1">
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="text-caption text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 flex items-center gap-1.5 cursor-pointer select-none"
+              >
+                {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                <span>{showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}</span>
+              </button>
+            </div>
 
-              {/* Show/Hide Password Toggle */}
-              <div className="flex items-center justify-between pt-1">
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="text-caption text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 flex items-center gap-1.5 cursor-pointer select-none"
-                >
-                  {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                  <span>{showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}</span>
-                </button>
-              </div>
+            {/* Action Buttons */}
+            <div className="pt-2 space-y-2">
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                disabled={isSubmitDisabled}
+                isLoading={changePasswordMutation.isPending}
+                loadingText="Đang cập nhật mật khẩu..."
+                leftIcon={<KeyRound className="w-4 h-4" />}
+                className="w-full font-semibold"
+              >
+                Đổi mật khẩu
+              </Button>
 
-              {/* Action Buttons */}
-              <div className="pt-2 space-y-2">
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="lg"
-                  disabled={isSubmitDisabled}
-                  isLoading={changePasswordMutation.isPending}
-                  loadingText="Đang cập nhật mật khẩu..."
-                  leftIcon={<KeyRound className="w-4 h-4" />}
-                  className="w-full font-semibold"
-                >
-                  Đổi mật khẩu
-                </Button>
-
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="md"
-                  onClick={() => navigate('/')}
-                  className="w-full text-xs font-semibold"
-                >
-                  Hủy và quay về trang chủ
-                </Button>
-              </div>
-            </form>
-          )}
-        </div>
-      </main>
-
-      {/* Footer */}
-      <footer className="w-full max-w-5xl mx-auto px-4 py-6 text-center text-caption text-slate-500 dark:text-slate-400 border-t border-divider-light/60 dark:border-divider-dark">
-        <div className="flex flex-wrap items-center justify-center gap-4 mb-2">
-          <span>Tiếng Việt</span>
-          <span>English (US)</span>
-          <span>Français (France)</span>
-          <span>日本語</span>
-        </div>
-        <p>Facebook Mini © 2026 • Bảo mật tài khoản người dùng & Mã hóa mật khẩu an toàn với BCrypt.</p>
-      </footer>
+              <Button
+                type="button"
+                variant="secondary"
+                size="md"
+                onClick={() => navigate('/')}
+                className="w-full text-xs font-semibold"
+              >
+                Hủy và quay về trang chủ
+              </Button>
+            </div>
+          </form>
+        )}
+      </div>
     </div>
   );
 };

@@ -28,7 +28,7 @@ import { searchApi, UserSearchResult } from '@/features/search/api/searchApi';
 import { formatRelativeTime } from '@/lib/utils';
 
 interface TopNavbarProps {
-  activeTab: 'feed' | 'friends' | 'profile';
+  activeTab: 'feed' | 'friends' | 'profile' | 'none';
   setActiveTab: (tab: 'feed' | 'friends' | 'profile') => void;
   onOpenAuthModal: () => void;
   onSelectUser?: (userId: string) => void;

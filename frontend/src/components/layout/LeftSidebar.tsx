@@ -4,7 +4,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 
 interface LeftSidebarProps {
-  activeTab: 'feed' | 'friends' | 'profile';
+  activeTab: 'feed' | 'friends' | 'profile' | 'none';
   setActiveTab: (tab: 'feed' | 'friends' | 'profile') => void;
 }
 
