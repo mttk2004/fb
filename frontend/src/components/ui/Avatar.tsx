@@ -36,28 +36,26 @@ export const Avatar: React.FC<AvatarProps> = ({
   };
 
   return (
-    <div className={cn('relative inline-block shrink-0', className)}>
+    <div
+      className={cn(
+        'relative inline-flex items-center justify-center shrink-0 rounded-full select-none',
+        sizeClasses[size],
+        className
+      )}
+    >
       {src ? (
         <img
           src={src}
           alt={name || 'Avatar'}
           referrerPolicy="no-referrer"
-          className={cn(
-            'rounded-full object-cover ring-1 ring-black/5 dark:ring-white/10',
-            sizeClasses[size]
-          )}
+          className="w-full h-full rounded-full object-cover ring-1 ring-black/5 dark:ring-white/10"
           onError={(e) => {
             // fallback to initials
             (e.target as HTMLElement).style.display = 'none';
           }}
         />
       ) : (
-        <div
-          className={cn(
-            'rounded-full bg-fb-primary/10 text-fb-primary font-semibold flex items-center justify-center ring-1 ring-fb-primary/20',
-            sizeClasses[size]
-          )}
-        >
+        <div className="w-full h-full rounded-full bg-fb-primary/10 text-fb-primary font-semibold flex items-center justify-center ring-1 ring-fb-primary/20">
           {getInitials(name || 'User')}
         </div>
       )}

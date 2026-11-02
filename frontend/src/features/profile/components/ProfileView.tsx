@@ -320,7 +320,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
                     });
                   }
                 }}
-                className={`w-32 h-32 sm:w-36 sm:h-36 rounded-full border-4 border-surface-light dark:border-surface-dark overflow-hidden bg-slate-200 shadow-md ${
+                className={`w-32 h-32 sm:w-36 sm:h-36 rounded-full border-4 border-surface-light dark:border-surface-dark overflow-hidden bg-slate-200 shadow-md flex items-center justify-center ${
                   profile?.avatarUrl ? 'cursor-pointer hover:ring-2 hover:ring-fb-primary transition-all' : ''
                 }`}
                 title={profile?.avatarUrl ? 'Nhấp để xem ảnh đại diện phóng to' : undefined}
