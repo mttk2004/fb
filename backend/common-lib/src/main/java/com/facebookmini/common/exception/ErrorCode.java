@@ -35,6 +35,7 @@ public enum ErrorCode {
     OTP_ATTEMPTS_EXCEEDED(1112, "Bạn đã nhập sai mã OTP quá số lần cho phép (tối đa 5 lần). Vui lòng yêu cầu mã mới", HttpStatus.TOO_MANY_REQUESTS),
     ACCOUNT_ALREADY_VERIFIED(1113, "Tài khoản đã được kích hoạt trước đó", HttpStatus.BAD_REQUEST),
     INVALID_VERIFY_OTP(1114, "Mã OTP kích hoạt tài khoản không chính xác hoặc đã hết hạn", HttpStatus.BAD_REQUEST),
+    GOOGLE_AUTH_FAILED(1115, "Xác thực tài khoản Google thất bại hoặc token không hợp lệ", HttpStatus.UNAUTHORIZED),
 
     // ==========================================
     // 2. USER & PROFILE SERVICE (1200 - 1299)

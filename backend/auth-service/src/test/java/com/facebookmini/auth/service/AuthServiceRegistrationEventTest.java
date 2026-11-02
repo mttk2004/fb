@@ -8,6 +8,7 @@ import com.facebookmini.auth.event.AccountRegisteredEvent;
 import com.facebookmini.auth.repository.RefreshTokenRepository;
 import com.facebookmini.auth.repository.UserRepository;
 import com.facebookmini.auth.repository.OutboxEventRepository;
+import com.facebookmini.auth.security.GoogleTokenVerifier;
 import com.facebookmini.common.constant.RedisCacheConstants;
 import com.facebookmini.common.exception.BusinessException;
 import com.facebookmini.common.exception.ErrorCode;
@@ -59,6 +60,8 @@ class AuthServiceRegistrationEventTest {
     private ValueOperations<String, String> valueOperations;
     @Mock
     private EmailService emailService;
+    @Mock
+    private GoogleTokenVerifier googleTokenVerifier;
 
     private AuthService authService;
 
@@ -73,7 +76,8 @@ class AuthServiceRegistrationEventTest {
                 outboxHelper,
                 eventPublisher,
                 stringRedisTemplate,
-                emailService
+                emailService,
+                googleTokenVerifier
         );
     }
 

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
+import { GoogleLogin, CredentialResponse } from '@react-oauth/google';
 import { Sparkles, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { authApi } from '@/features/auth/api/authApi';
@@ -59,6 +60,27 @@ export const LoginPage: React.FC = () => {
       toast.error(data?.message || 'Đăng nhập thất bại. Vui lòng kiểm tra lại tài khoản hoặc mật khẩu.');
     },
   });
+
+  const googleLoginMutation = useMutation({
+    mutationFn: (idToken: string) => authApi.loginWithGoogle(idToken),
+    onSuccess: (data) => {
+      loginSuccess(data.tokens, data.profile);
+      toast.success(`Chào mừng trở lại, ${data.profile.fullName || data.profile.username}!`);
+      navigate(redirectUrl, { replace: true });
+    },
+    onError: (err: any) => {
+      const data = err.response?.data;
+      toast.error(data?.message || 'Đăng nhập bằng Google thất bại. Vui lòng thử lại.');
+    },
+  });
+
+  const handleGoogleSuccess = (credentialResponse: CredentialResponse) => {
+    if (credentialResponse.credential) {
+      googleLoginMutation.mutate(credentialResponse.credential);
+    } else {
+      toast.error('Không nhận được thông tin xác thực từ Google');
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -177,12 +199,33 @@ export const LoginPage: React.FC = () => {
           variant="primary"
           size="lg"
           disabled={isSubmitDisabled}
-          isLoading={loginMutation.isPending}
+          isLoading={loginMutation.isPending || googleLoginMutation.isPending}
           loadingText="Đang đăng nhập..."
           className="w-full mt-2"
         >
           Đăng nhập
         </Button>
+
+        {/* Hoặc tiếp tục với Google */}
+        <div className="relative flex py-1.5 items-center">
+          <div className="flex-grow border-t border-divider-light/80 dark:border-divider-dark"></div>
+          <span className="flex-shrink mx-3 text-caption text-slate-400 font-medium uppercase tracking-wider">
+            hoặc
+          </span>
+          <div className="flex-grow border-t border-divider-light/80 dark:border-divider-dark"></div>
+        </div>
+
+        <div className="w-full flex justify-center">
+          <GoogleLogin
+            onSuccess={handleGoogleSuccess}
+            onError={() => toast.error('Đăng nhập bằng Google thất bại. Vui lòng thử lại')}
+            theme="outline"
+            size="large"
+            text="signin_with"
+            shape="rectangular"
+            width="384"
+          />
+        </div>
 
         <button
           type="button"

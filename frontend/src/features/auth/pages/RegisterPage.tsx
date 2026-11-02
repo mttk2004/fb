@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
+import { GoogleLogin, CredentialResponse } from '@react-oauth/google';
 import { Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { authApi } from '@/features/auth/api/authApi';
+import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 import { toast } from 'sonner';
 
 export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
+  const { loginSuccess } = useAuthStore();
 
   const [fullName, setFullName] = useState('');
   const [username, setUsername] = useState('');
@@ -62,6 +65,27 @@ export const RegisterPage: React.FC = () => {
       toast.error(data?.message || 'Đăng ký không thành công. Vui lòng kiểm tra lại thông tin.');
     },
   });
+
+  const googleLoginMutation = useMutation({
+    mutationFn: (idToken: string) => authApi.loginWithGoogle(idToken),
+    onSuccess: (data) => {
+      loginSuccess(data.tokens, data.profile);
+      toast.success(`Chào mừng ${data.profile.fullName || data.profile.username}!`);
+      navigate('/', { replace: true });
+    },
+    onError: (err: any) => {
+      const data = err.response?.data;
+      toast.error(data?.message || 'Đăng ký qua Google thất bại. Vui lòng thử lại.');
+    },
+  });
+
+  const handleGoogleSuccess = (credentialResponse: CredentialResponse) => {
+    if (credentialResponse.credential) {
+      googleLoginMutation.mutate(credentialResponse.credential);
+    } else {
+      toast.error('Không nhận được thông tin xác thực từ Google');
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -235,12 +259,33 @@ export const RegisterPage: React.FC = () => {
           variant="primary"
           size="lg"
           disabled={isSubmitDisabled}
-          isLoading={registerMutation.isPending}
+          isLoading={registerMutation.isPending || googleLoginMutation.isPending}
           loadingText="Đang tạo tài khoản..."
           className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold mt-2"
         >
           Đăng ký
         </Button>
+
+        {/* Hoặc tiếp tục với Google */}
+        <div className="relative flex py-1.5 items-center">
+          <div className="flex-grow border-t border-divider-light/80 dark:border-divider-dark"></div>
+          <span className="flex-shrink mx-3 text-caption text-slate-400 font-medium uppercase tracking-wider">
+            hoặc
+          </span>
+          <div className="flex-grow border-t border-divider-light/80 dark:border-divider-dark"></div>
+        </div>
+
+        <div className="w-full flex justify-center">
+          <GoogleLogin
+            onSuccess={handleGoogleSuccess}
+            onError={() => toast.error('Đăng ký bằng Google thất bại. Vui lòng thử lại')}
+            theme="outline"
+            size="large"
+            text="signup_with"
+            shape="rectangular"
+            width="384"
+          />
+        </div>
       </form>
 
       <div className="pt-4 border-t border-divider-light/80 dark:border-divider-dark text-center">

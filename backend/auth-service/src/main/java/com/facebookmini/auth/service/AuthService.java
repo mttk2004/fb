@@ -3,6 +3,7 @@ package com.facebookmini.auth.service;
 import com.facebookmini.auth.dto.AuthResponse;
 import com.facebookmini.auth.dto.ChangePasswordRequest;
 import com.facebookmini.auth.dto.ForgotPasswordRequest;
+import com.facebookmini.auth.dto.GoogleLoginRequest;
 import com.facebookmini.auth.dto.LoginRequest;
 import com.facebookmini.auth.dto.LogoutRequest;
 import com.facebookmini.auth.dto.RefreshTokenRequest;
@@ -16,6 +17,8 @@ import com.facebookmini.auth.entity.User;
 import com.facebookmini.auth.repository.OutboxEventRepository;
 import com.facebookmini.auth.repository.RefreshTokenRepository;
 import com.facebookmini.auth.repository.UserRepository;
+import com.facebookmini.auth.security.GoogleTokenVerifier;
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import com.facebookmini.common.constant.AggregateTypeConstants;
 import com.facebookmini.common.constant.RedisCacheConstants;
 import com.facebookmini.common.constant.ScheduleConstants;
@@ -75,6 +78,7 @@ public class AuthService {
     private final ApplicationEventPublisher eventPublisher;
     private final StringRedisTemplate stringRedisTemplate;
     private final EmailService emailService;
+    private final GoogleTokenVerifier googleTokenVerifier;
 
     @Value("${application.security.reset-password.max-attempts:5}")
     private int maxOtpAttempts = 5;
@@ -197,6 +201,107 @@ public class AuthService {
         log.info("Đăng nhập thành công cho username: {}", request.username());
 
         return AuthResponse.of(accessToken, refreshToken, jwtService.getAccessTokenExpiration() / MILLIS_PER_SECOND);
+    }
+
+    @Transactional
+    public AuthResponse loginWithGoogle(GoogleLoginRequest request) {
+        log.info("Bắt đầu xử lý đăng nhập qua Google");
+
+        GoogleIdToken.Payload payload = googleTokenVerifier.verify(request.idToken());
+        if (payload == null) {
+            throw new BusinessException(ErrorCode.GOOGLE_AUTH_FAILED);
+        }
+
+        String googleSub = payload.getSubject();
+        String email = payload.getEmail();
+        String name = (String) payload.get("name");
+
+        if (email == null || email.isBlank() || googleSub == null || googleSub.isBlank()) {
+            throw new BusinessException(ErrorCode.GOOGLE_AUTH_FAILED);
+        }
+
+        String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
+
+        // 1. Tìm kiếm người dùng theo Google Provider ID hoặc Email
+        Optional<User> userByProvider = userRepository.findByAuthProviderAndProviderId("GOOGLE", googleSub);
+        User user;
+
+        if (userByProvider.isPresent()) {
+            user = userByProvider.get();
+        } else {
+            Optional<User> userByEmail = userRepository.findByEmail(normalizedEmail);
+            if (userByEmail.isPresent()) {
+                // Người dùng đã có tài khoản theo email -> Liên kết tài khoản với Google
+                user = userByEmail.get();
+                user.setAuthProvider("GOOGLE");
+                user.setProviderId(googleSub);
+                user.setIsActive(true); // Kích hoạt tài khoản vì Google đã xác thực email
+                user = userRepository.save(user);
+                log.info("Đã liên kết tài khoản email {} với Google sub {}", normalizedEmail, googleSub);
+            } else {
+                // Người dùng hoàn toàn mới -> Tự động sinh username và tạo tài khoản
+                String generatedUsername = generateUniqueUsername(normalizedEmail);
+                String fullName = (name != null && !name.isBlank()) ? name.trim() : generatedUsername;
+
+                User newUser = User.builder()
+                        .username(generatedUsername)
+                        .email(normalizedEmail)
+                        .passwordHash(null)
+                        .authProvider("GOOGLE")
+                        .providerId(googleSub)
+                        .isActive(true)
+                        .build();
+
+                user = userRepository.save(newUser);
+                log.info("Đã tạo tài khoản mới qua Google cho email: {}, username: {}", normalizedEmail, generatedUsername);
+
+                // Kích hoạt Domain Event tạo UserProfile bên user-service qua Kafka Outbox
+                var event = new UserRegisteredEvent(
+                        user.getId(),
+                        user.getUsername(),
+                        user.getEmail(),
+                        fullName
+                );
+                OutboxEvent outbox = outboxHelper.buildEvent(
+                        new OutboxEvent(),
+                        AggregateTypeConstants.USER,
+                        user.getId(),
+                        OutboxEventType.USER_REGISTERED,
+                        event
+                );
+                outboxEventRepository.save(outbox);
+                eventPublisher.publishEvent(new OutboxTriggerEvent(AggregateTypeConstants.USER, user.getId()));
+            }
+        }
+
+        if (!Boolean.TRUE.equals(user.getIsActive())) {
+            throw new BusinessException(ErrorCode.ACCOUNT_LOCKED);
+        }
+
+        // 2. Sinh cặp token: Access Token + Refresh Token nội bộ
+        String accessToken = jwtService.generateToken(user.getId(), user.getUsername());
+        String refreshToken = createAndSaveRefreshToken(user.getId());
+
+        log.info("Đăng nhập Google thành công cho userId: {}, username: {}", user.getId(), user.getUsername());
+        return AuthResponse.of(accessToken, refreshToken, jwtService.getAccessTokenExpiration() / MILLIS_PER_SECOND);
+    }
+
+    private String generateUniqueUsername(String email) {
+        String base = email.split("@")[0].replaceAll("[^a-zA-Z0-9_]", "").toLowerCase(Locale.ROOT);
+        if (base.isBlank()) {
+            base = "user";
+        }
+        if (base.length() > 30) {
+            base = base.substring(0, 30);
+        }
+
+        String candidate = base;
+        int suffix = 1;
+        while (userRepository.existsByUsername(candidate)) {
+            candidate = base + suffix;
+            suffix++;
+        }
+        return candidate;
     }
 
     @Transactional(noRollbackFor = BusinessException.class)

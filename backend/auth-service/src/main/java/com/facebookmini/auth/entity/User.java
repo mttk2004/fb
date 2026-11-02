@@ -26,7 +26,7 @@ public class User extends BaseEntity {
     @Column(nullable = false, unique = true, length = 100)
     private String email;
 
-    @Column(name = "password_hash", nullable = false)
+    @Column(name = "password_hash")
     private String passwordHash;
 
     @Builder.Default
@@ -35,5 +35,12 @@ public class User extends BaseEntity {
 
     @Column(name = "registration_full_name", length = 100)
     private String registrationFullName;
+
+    @Builder.Default
+    @Column(name = "auth_provider", nullable = false, length = 20)
+    private String authProvider = "LOCAL";
+
+    @Column(name = "provider_id", length = 100)
+    private String providerId;
 
 }

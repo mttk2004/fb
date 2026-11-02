@@ -1,6 +1,8 @@
 package com.facebookmini.auth.controller;
 
+import com.facebookmini.auth.dto.AuthResponse;
 import com.facebookmini.auth.dto.ChangePasswordRequest;
+import com.facebookmini.auth.dto.GoogleLoginRequest;
 import com.facebookmini.auth.dto.LogoutRequest;
 import com.facebookmini.auth.service.AuthService;
 import com.facebookmini.common.constant.SecurityConstants;
@@ -87,5 +89,26 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.code").value(200));
 
         verify(authService).changePassword(eq("usr-123"), eq("Bearer valid-access-token"), eq(request));
+    }
+
+    @Test
+    @DisplayName("POST /api/v1/auth/google should authenticate and return tokens")
+    void testGoogleLogin_success() throws Exception {
+        GoogleLoginRequest request = new GoogleLoginRequest("google-id-token-xyz");
+        AuthResponse response = AuthResponse.of("access-token-123", "refresh-token-456", 900L);
+
+        org.mockito.Mockito.when(authService.loginWithGoogle(org.mockito.ArgumentMatchers.any(GoogleLoginRequest.class)))
+                .thenReturn(response);
+
+        mockMvc.perform(post("/api/v1/auth/google")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200))
+                .andExpect(jsonPath("$.data.accessToken").value("access-token-123"))
+                .andExpect(jsonPath("$.data.refreshToken").value("refresh-token-456"))
+                .andExpect(jsonPath("$.data.expiresIn").value(900));
+
+        verify(authService).loginWithGoogle(eq(request));
     }
 }

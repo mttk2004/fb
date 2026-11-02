@@ -7,6 +7,8 @@ import com.facebookmini.auth.entity.User;
 import com.facebookmini.auth.repository.OutboxEventRepository;
 import com.facebookmini.auth.repository.RefreshTokenRepository;
 import com.facebookmini.auth.repository.UserRepository;
+import com.facebookmini.auth.security.GoogleTokenVerifier;
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import com.facebookmini.common.constant.RedisCacheConstants;
 import com.facebookmini.common.exception.BusinessException;
 import com.facebookmini.common.exception.ErrorCode;
@@ -55,6 +57,8 @@ class AuthServiceCoreTest {
     private ValueOperations<String, String> valueOperations;
     @Mock
     private EmailService emailService;
+    @Mock
+    private GoogleTokenVerifier googleTokenVerifier;
 
     private AuthService authService;
 
@@ -69,7 +73,8 @@ class AuthServiceCoreTest {
                 outboxHelper,
                 eventPublisher,
                 stringRedisTemplate,
-                emailService
+                emailService,
+                googleTokenVerifier
         );
     }
 
@@ -357,5 +362,95 @@ class AuthServiceCoreTest {
         assertEquals(ErrorCode.NEW_PASSWORD_SAME_AS_OLD, ex.getErrorCode());
         verify(userRepository, never()).save(any());
         verify(refreshTokenRepository, never()).revokeAllByUserId(anyString(), any());
+    }
+
+    @Test
+    @DisplayName("loginWithGoogle() should succeed and link account for existing user by email")
+    void testLoginWithGoogle_existingUser() {
+        GoogleIdToken.Payload payload = new GoogleIdToken.Payload();
+        payload.setSubject("google-sub-12345");
+        payload.setEmail("existing@example.com");
+        payload.setEmailVerified(true);
+        payload.set("name", "Existing User");
+
+        when(googleTokenVerifier.verify("valid-google-token")).thenReturn(payload);
+
+        User existingUser = User.builder()
+                .id("usr-google-1")
+                .username("existing_user")
+                .email("existing@example.com")
+                .isActive(true)
+                .authProvider("LOCAL")
+                .build();
+
+        when(userRepository.findByAuthProviderAndProviderId("GOOGLE", "google-sub-12345"))
+                .thenReturn(Optional.empty());
+        when(userRepository.findByEmail("existing@example.com"))
+                .thenReturn(Optional.of(existingUser));
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        when(jwtService.generateToken("usr-google-1", "existing_user")).thenReturn("access-token-123");
+        when(jwtService.getAccessTokenExpiration()).thenReturn(900000L);
+        when(jwtService.getRefreshTokenExpiration()).thenReturn(604800000L);
+        when(refreshTokenRepository.save(any(RefreshToken.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        AuthResponse response = authService.loginWithGoogle(new GoogleLoginRequest("valid-google-token"));
+
+        assertNotNull(response);
+        assertEquals("access-token-123", response.accessToken());
+        assertEquals("GOOGLE", existingUser.getAuthProvider());
+        assertEquals("google-sub-12345", existingUser.getProviderId());
+    }
+
+    @Test
+    @DisplayName("loginWithGoogle() should create new user and publish Outbox event when user does not exist")
+    void testLoginWithGoogle_newUser() {
+        GoogleIdToken.Payload payload = new GoogleIdToken.Payload();
+        payload.setSubject("google-sub-999");
+        payload.setEmail("newuser@gmail.com");
+        payload.setEmailVerified(true);
+        payload.set("name", "New Google User");
+
+        when(googleTokenVerifier.verify("valid-google-token")).thenReturn(payload);
+        when(userRepository.findByAuthProviderAndProviderId("GOOGLE", "google-sub-999"))
+                .thenReturn(Optional.empty());
+        when(userRepository.findByEmail("newuser@gmail.com"))
+                .thenReturn(Optional.empty());
+        when(userRepository.existsByUsername("newuser")).thenReturn(false);
+
+        User savedUser = User.builder()
+                .id("usr-new-999")
+                .username("newuser")
+                .email("newuser@gmail.com")
+                .authProvider("GOOGLE")
+                .providerId("google-sub-999")
+                .isActive(true)
+                .build();
+        when(userRepository.save(any(User.class))).thenReturn(savedUser);
+
+        when(outboxHelper.buildEvent(any(), anyString(), anyString(), any(OutboxEventType.class), any()))
+                .thenReturn(new OutboxEvent());
+        when(jwtService.generateToken("usr-new-999", "newuser")).thenReturn("access-token-999");
+        when(jwtService.getAccessTokenExpiration()).thenReturn(900000L);
+        when(jwtService.getRefreshTokenExpiration()).thenReturn(604800000L);
+        when(refreshTokenRepository.save(any(RefreshToken.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        AuthResponse response = authService.loginWithGoogle(new GoogleLoginRequest("valid-google-token"));
+
+        assertNotNull(response);
+        assertEquals("access-token-999", response.accessToken());
+        verify(outboxEventRepository).save(any());
+        verify(eventPublisher).publishEvent(any(com.facebookmini.common.outbox.OutboxTriggerEvent.class));
+    }
+
+    @Test
+    @DisplayName("loginWithGoogle() should throw GOOGLE_AUTH_FAILED when token verification fails")
+    void testLoginWithGoogle_invalidToken() {
+        when(googleTokenVerifier.verify("invalid-token")).thenReturn(null);
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> authService.loginWithGoogle(new GoogleLoginRequest("invalid-token")));
+
+        assertEquals(ErrorCode.GOOGLE_AUTH_FAILED, ex.getErrorCode());
     }
 }

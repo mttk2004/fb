@@ -3,6 +3,7 @@ package com.facebookmini.auth.controller;
 import com.facebookmini.auth.dto.AuthResponse;
 import com.facebookmini.auth.dto.ChangePasswordRequest;
 import com.facebookmini.auth.dto.ForgotPasswordRequest;
+import com.facebookmini.auth.dto.GoogleLoginRequest;
 import com.facebookmini.auth.dto.LoginRequest;
 import com.facebookmini.auth.dto.LogoutRequest;
 import com.facebookmini.auth.dto.RefreshTokenRequest;
@@ -55,6 +56,12 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {
         AuthResponse response = authService.login(request);
+        return ResponseEntity.ok(ApiResponse.success(response));
+    }
+
+    @PostMapping("/google")
+    public ResponseEntity<ApiResponse<AuthResponse>> googleLogin(@Valid @RequestBody GoogleLoginRequest request) {
+        AuthResponse response = authService.loginWithGoogle(request);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 

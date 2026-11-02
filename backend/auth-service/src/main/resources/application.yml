@@ -61,6 +61,9 @@ application:
       expiration: ${JWT_EXPIRATION:86400000} # Giá trị fallback tương thích ngược (24 giờ)
     reset-password:
       max-attempts: ${MAX_OTP_ATTEMPTS:5}
+  oauth2:
+    google:
+      client-id: ${GOOGLE_CLIENT_ID:}
   outbox:
     retention: ${OUTBOX_RETENTION:7d}
 

@@ -61,6 +61,16 @@ export const authApi = {
     return { tokens, profile };
   },
 
+  loginWithGoogle: async (idToken: string): Promise<{ tokens: AuthTokens; profile: UserProfile }> => {
+    const response = await apiClient.post('/api/v1/auth/google', { idToken });
+    const tokens: AuthTokens = response.data?.data || response.data;
+
+    // Lấy thông tin hồ sơ của tài khoản hiện tại qua GET /api/v1/users/me (hỗ trợ retry đợi Kafka tạo profile)
+    const profile = await fetchProfileWithRetry(tokens.accessToken);
+
+    return { tokens, profile };
+  },
+
   register: async (payload: RegisterPayload): Promise<{ message: string }> => {
     const response = await apiClient.post('/api/v1/auth/register', {
       username: payload.username.trim(),
