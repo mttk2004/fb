@@ -1,6 +1,7 @@
 package com.facebookmini.auth.controller;
 
 import com.facebookmini.auth.dto.AuthResponse;
+import com.facebookmini.auth.dto.AuthSecurityInfoResponse;
 import com.facebookmini.auth.dto.ChangePasswordRequest;
 import com.facebookmini.auth.dto.ForgotPasswordRequest;
 import com.facebookmini.auth.dto.GoogleLoginRequest;
@@ -19,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -68,6 +70,14 @@ public class AuthController {
     @PostMapping("/refresh")
     public ResponseEntity<ApiResponse<AuthResponse>> refresh(@Valid @RequestBody RefreshTokenRequest request) {
         AuthResponse response = authService.refreshToken(request);
+        return ResponseEntity.ok(ApiResponse.success(response));
+    }
+
+    @GetMapping("/password/info")
+    public ResponseEntity<ApiResponse<AuthSecurityInfoResponse>> getPasswordInfo(
+            @CurrentUserId String userId
+    ) {
+        AuthSecurityInfoResponse response = authService.getSecurityInfo(userId);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 

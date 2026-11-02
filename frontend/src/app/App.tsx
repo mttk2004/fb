@@ -19,6 +19,7 @@ import { RegisterPage } from '@/features/auth/pages/RegisterPage';
 import { VerifyPage } from '@/features/auth/pages/VerifyPage';
 import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
+import { ChangePasswordPage } from '@/features/auth/pages/ChangePasswordPage';
 import { ChatFloatingBox } from '@/features/chat/components/ChatFloatingBox';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { postApi } from '@/features/post/api/postApi';
@@ -117,6 +118,14 @@ export const App: React.FC = () => {
   });
 
   const posts = feedData?.pages.flatMap((page) => page.content) || [];
+
+  // Trang đổi mật khẩu riêng biệt (yêu cầu đăng nhập, nếu chưa đăng nhập sẽ chuyển sang trang login)
+  if (location.pathname === '/change-password') {
+    if (!isAuthenticated) {
+      return <Navigate to={`/login?redirect=${encodeURIComponent('/change-password')}`} replace />;
+    }
+    return <ChangePasswordPage />;
+  }
 
   // Nếu chưa đăng nhập và truy cập trang chủ (/), hoặc đang ở các trang Auth chuyên biệt (login, register, forgot, reset, verify)
   const isGuestRoot = !isAuthenticated && location.pathname === '/';

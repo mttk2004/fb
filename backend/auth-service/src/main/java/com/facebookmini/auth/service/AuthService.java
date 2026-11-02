@@ -1,6 +1,7 @@
 package com.facebookmini.auth.service;
 
 import com.facebookmini.auth.dto.AuthResponse;
+import com.facebookmini.auth.dto.AuthSecurityInfoResponse;
 import com.facebookmini.auth.dto.ChangePasswordRequest;
 import com.facebookmini.auth.dto.ForgotPasswordRequest;
 import com.facebookmini.auth.dto.GoogleLoginRequest;
@@ -402,6 +403,15 @@ public class AuthService {
         }
     }
 
+    @Transactional(readOnly = true)
+    public AuthSecurityInfoResponse getSecurityInfo(String userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+        boolean hasPassword = user.getPasswordHash() != null && !user.getPasswordHash().isBlank();
+        String provider = user.getAuthProvider() != null ? user.getAuthProvider() : "LOCAL";
+        return new AuthSecurityInfoResponse(provider, hasPassword, user.getEmail());
+    }
+
     @Transactional
     public void changePassword(String userId, ChangePasswordRequest request) {
         changePassword(userId, null, request);
@@ -411,6 +421,10 @@ public class AuthService {
     public void changePassword(String userId, String authHeader, ChangePasswordRequest request) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+
+        if (user.getPasswordHash() == null || user.getPasswordHash().isBlank()) {
+            throw new BusinessException(ErrorCode.OAUTH_ACCOUNT_CANNOT_CHANGE_PASSWORD);
+        }
 
         if (!passwordEncoder.matches(request.oldPassword(), user.getPasswordHash())) {
             throw new BusinessException(ErrorCode.INVALID_CREDENTIALS);

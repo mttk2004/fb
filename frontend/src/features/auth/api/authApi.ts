@@ -24,6 +24,12 @@ export interface AuthTokens {
   expiresIn?: number;
 }
 
+export interface AuthSecurityInfo {
+  authProvider: string;
+  hasPassword: boolean;
+  email: string;
+}
+
 const fetchProfileWithRetry = async (
   accessToken?: string,
   maxRetries = 4,
@@ -104,6 +110,11 @@ export const authApi = {
 
   getMe: async (): Promise<UserProfile> => {
     return fetchProfileWithRetry();
+  },
+
+  getSecurityInfo: async (): Promise<AuthSecurityInfo> => {
+    const response = await apiClient.get('/api/v1/auth/password/info');
+    return response.data?.data || response.data;
   },
 
   logout: async (): Promise<void> => {

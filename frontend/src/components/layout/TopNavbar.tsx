@@ -25,7 +25,6 @@ import { ChatConversationsPopover } from '@/features/chat/components/ChatConvers
 import { chatApi } from '@/features/chat/api/chatApi';
 import { friendApi } from '@/features/friendship/api/friendApi';
 import { searchApi, UserSearchResult } from '@/features/search/api/searchApi';
-import { ChangePasswordModal } from '@/features/auth/components/ChangePasswordModal';
 import { formatRelativeTime } from '@/lib/utils';
 
 interface TopNavbarProps {
@@ -47,7 +46,6 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
-  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
 
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
@@ -394,10 +392,10 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
 
                     <button
                       onClick={() => {
-                        setIsChangePasswordOpen(true);
                         setIsUserMenuOpen(false);
+                        navigate('/change-password');
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
                     >
                       <KeyRound className="w-4 h-4" />
                       Đổi mật khẩu
@@ -437,12 +435,6 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           )}
         </div>
       </div>
-
-      {/* Change Password Modal */}
-      <ChangePasswordModal
-        isOpen={isChangePasswordOpen}
-        onClose={() => setIsChangePasswordOpen(false)}
-      />
     </header>
   );
 };
