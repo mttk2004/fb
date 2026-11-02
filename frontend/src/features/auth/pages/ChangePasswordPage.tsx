@@ -59,6 +59,8 @@ export const ChangePasswordPage: React.FC = () => {
   const {
     data: securityInfo,
     isLoading: isSecurityLoading,
+    isError: isSecurityError,
+    refetch: refetchSecurityInfo,
   } = useQuery({
     queryKey: ['auth', 'security-info'],
     queryFn: authApi.getSecurityInfo,
@@ -186,7 +188,7 @@ export const ChangePasswordPage: React.FC = () => {
     changePasswordMutation.mutate({ oldPassword, newPassword });
   };
 
-  const isGoogleAccount = securityInfo?.authProvider === 'GOOGLE' && !securityInfo?.hasPassword;
+  const isGoogleAccount = securityInfo?.authProvider?.toUpperCase() === 'GOOGLE' || securityInfo?.hasPassword === false;
   const isFormComplete = Boolean(oldPassword.trim() && newPassword && confirmPassword);
   const isSubmitDisabled = !isFormComplete || changePasswordMutation.isPending;
 
@@ -223,6 +225,16 @@ export const ChangePasswordPage: React.FC = () => {
             <Skeleton className="h-10 w-full rounded-lg" />
             <Skeleton className="h-10 w-full rounded-lg" />
             <Skeleton className="h-10 w-full rounded-lg" />
+          </div>
+        ) : isSecurityError ? (
+          <div className="p-6 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-center space-y-3">
+            <AlertCircle className="w-8 h-8 text-rose-500 mx-auto" />
+            <p className="text-xs text-rose-700 dark:text-rose-300 font-medium">
+              Không thể tải thông tin xác thực tài khoản. Vui lòng thử lại.
+            </p>
+            <Button size="sm" variant="secondary" onClick={() => refetchSecurityInfo()}>
+              Tải lại
+            </Button>
           </div>
         ) : isSuccess ? (
           /* Success State with 3-second live countdown */
