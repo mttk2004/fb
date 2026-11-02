@@ -252,39 +252,41 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           </div>
         </div>
 
-        {/* Center: Main Navigation Tabs */}
-        <nav className="flex items-center h-full gap-1 sm:gap-2">
-          <button
-            onClick={() => setActiveTab('feed')}
-            title="Bảng tin"
-            className={`h-full px-5 sm:px-8 flex items-center justify-center relative transition-colors ${
-              activeTab === 'feed'
-                ? 'text-fb-primary border-b-[3px] border-fb-primary font-semibold'
-                : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg h-11 my-auto'
-            }`}
-          >
-            <Home className="w-6 h-6" />
-          </button>
+        {/* Center: Main Navigation Tabs (chỉ hiển thị khi đã đăng nhập) */}
+        {isAuthenticated && (
+          <nav className="flex items-center h-full gap-1 sm:gap-2">
+            <button
+              onClick={() => setActiveTab('feed')}
+              title="Bảng tin"
+              className={`h-full px-5 sm:px-8 flex items-center justify-center relative transition-colors ${
+                activeTab === 'feed'
+                  ? 'text-fb-primary border-b-[3px] border-fb-primary font-semibold'
+                  : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg h-11 my-auto'
+              }`}
+            >
+              <Home className="w-6 h-6" />
+            </button>
 
-          <button
-            onClick={() => setActiveTab('friends')}
-            title="Bạn bè"
-            className={`h-full px-5 sm:px-8 flex items-center justify-center relative transition-colors ${
-              activeTab === 'friends'
-                ? 'text-fb-primary border-b-[3px] border-fb-primary font-semibold'
-                : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg h-11 my-auto'
-            }`}
-          >
-            <div className="relative">
-              <Users className="w-6 h-6" />
-              {pendingFriendsCount > 0 && (
-                <span className="absolute -top-1.5 -right-2 bg-red-500 text-white text-micro font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center">
-                  {pendingFriendsCount}
-                </span>
-              )}
-            </div>
-          </button>
-        </nav>
+            <button
+              onClick={() => setActiveTab('friends')}
+              title="Bạn bè"
+              className={`h-full px-5 sm:px-8 flex items-center justify-center relative transition-colors ${
+                activeTab === 'friends'
+                  ? 'text-fb-primary border-b-[3px] border-fb-primary font-semibold'
+                  : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg h-11 my-auto'
+              }`}
+            >
+              <div className="relative">
+                <Users className="w-6 h-6" />
+                {pendingFriendsCount > 0 && (
+                  <span className="absolute -top-1.5 -right-2 bg-red-500 text-white text-micro font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center">
+                    {pendingFriendsCount}
+                  </span>
+                )}
+              </div>
+            </button>
+          </nav>
+        )}
 
         {/* Right: Actions, Badges & Profile Menu */}
         <div className="flex items-center gap-2">
@@ -292,66 +294,58 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           <button
             onClick={toggleTheme}
             aria-label="Chuyển chế độ sáng tối"
-            className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-colors"
+            className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-colors cursor-pointer"
           >
             {theme === 'dark' ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
           </button>
 
-          {/* Chat Messages Button */}
-          <div className="relative">
-            <button
-              onClick={() => {
-                if (!isAuthenticated) {
-                  onOpenAuthModal();
-                  return;
-                }
-                setIsChatOpen(!isChatOpen);
-              }}
-              aria-label="Tin nhắn"
-              className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors relative ${
-                isChatOpen
-                  ? 'bg-fb-primary text-white'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
-              }`}
-            >
-              <MessageCircle className="w-5 h-5" />
-              {unreadChatCount > 0 && !isChatOpen && (
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-micro font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center">
-                  {unreadChatCount}
-                </span>
-              )}
-            </button>
+          {/* Chat Messages Button (chỉ hiển thị khi đã đăng nhập) */}
+          {isAuthenticated && (
+            <div className="relative">
+              <button
+                onClick={() => setIsChatOpen(!isChatOpen)}
+                aria-label="Tin nhắn"
+                className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors relative cursor-pointer ${
+                  isChatOpen
+                    ? 'bg-fb-primary text-white'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
+              >
+                <MessageCircle className="w-5 h-5" />
+                {unreadChatCount > 0 && !isChatOpen && (
+                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-micro font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center">
+                    {unreadChatCount}
+                  </span>
+                )}
+              </button>
 
-            <ChatConversationsPopover isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
-          </div>
+              <ChatConversationsPopover isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
+            </div>
+          )}
 
-          {/* Notifications Button with Dropdown Popover */}
-          <div className="relative">
-            <button
-              onClick={() => {
-                if (!isAuthenticated) {
-                  onOpenAuthModal();
-                  return;
-                }
-                setIsNotifOpen(!isNotifOpen);
-              }}
-              aria-label="Thông báo"
-              className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors relative ${
-                isNotifOpen
-                  ? 'bg-fb-primary text-white'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
-              }`}
-            >
-              <Bell className="w-5 h-5" />
-              {unreadNotifCount > 0 && !isNotifOpen && (
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-micro font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center">
-                  {unreadNotifCount}
-                </span>
-              )}
-            </button>
+          {/* Notifications Button with Dropdown Popover (chỉ hiển thị khi đã đăng nhập) */}
+          {isAuthenticated && (
+            <div className="relative">
+              <button
+                onClick={() => setIsNotifOpen(!isNotifOpen)}
+                aria-label="Thông báo"
+                className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors relative cursor-pointer ${
+                  isNotifOpen
+                    ? 'bg-fb-primary text-white'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
+              >
+                <Bell className="w-5 h-5" />
+                {unreadNotifCount > 0 && !isNotifOpen && (
+                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-micro font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center">
+                    {unreadNotifCount}
+                  </span>
+                )}
+              </button>
 
-            <NotificationPopover isOpen={isNotifOpen} onClose={() => setIsNotifOpen(false)} />
-          </div>
+              <NotificationPopover isOpen={isNotifOpen} onClose={() => setIsNotifOpen(false)} />
+            </div>
+          )}
 
           {/* User Profile / Menu */}
           {isAuthenticated && currentUser ? (
@@ -424,12 +418,22 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
               )}
             </div>
           ) : (
-            <button
-              onClick={onOpenAuthModal}
-              className="px-4 py-1.5 rounded-lg bg-fb-primary hover:bg-fb-primary-hover text-white text-xs font-semibold shadow-xs transition-colors"
-            >
-              Đăng nhập
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onOpenAuthModal}
+                className="px-3.5 py-1.5 rounded-lg bg-fb-primary hover:bg-fb-primary-hover text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+              >
+                Đăng nhập
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/register')}
+                className="hidden sm:inline-flex px-3.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
+              >
+                Đăng ký
+              </button>
+            </div>
           )}
         </div>
       </div>

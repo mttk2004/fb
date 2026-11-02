@@ -118,13 +118,15 @@ export const App: React.FC = () => {
 
   const posts = feedData?.pages.flatMap((page) => page.content) || [];
 
-  // Nếu đang ở các trang Auth chuyên biệt (login, register, forgot, reset, verify)
-  if (isAuthRoute) {
+  // Nếu chưa đăng nhập và truy cập trang chủ (/), hoặc đang ở các trang Auth chuyên biệt (login, register, forgot, reset, verify)
+  const isGuestRoot = !isAuthenticated && location.pathname === '/';
+  if (isAuthRoute || isGuestRoot) {
     return (
       <div className="min-h-screen bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
         <Toaster position="bottom-left" richColors />
         <Routes>
           <Route element={<AuthLayout />}>
+            <Route path="/" element={<LoginPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/verify" element={<VerifyPage />} />
@@ -147,7 +149,7 @@ export const App: React.FC = () => {
       <TopNavbar
         activeTab={activeTab}
         setActiveTab={handleTabChange}
-        onOpenAuthModal={() => navigate('/login')}
+        onOpenAuthModal={() => navigate(`/login?redirect=${encodeURIComponent(location.pathname + location.search)}`)}
         onSelectUser={(userId) => {
           navigate(`/profile/${userId}`);
         }}
@@ -174,15 +176,12 @@ export const App: React.FC = () => {
             <Route
               path="/"
               element={
-                !isAuthenticated ? (
-                  <Navigate to="/login" replace />
-                ) : (
-                  <>
-                    {/* Quick Post Box */}
-                    <PostComposer />
+                <>
+                  {/* Quick Post Box */}
+                  <PostComposer />
 
-                    {/* News Feed Stream */}
-                    <div className="space-y-4">
+                  {/* News Feed Stream */}
+                  <div className="space-y-4">
                       {isFeedLoading ? (
                         <div className="space-y-4">
                           {[1, 2].map((i) => (
@@ -229,7 +228,6 @@ export const App: React.FC = () => {
                       )}
                     </div>
                   </>
-                )
               }
             />
 
@@ -278,17 +276,19 @@ export const App: React.FC = () => {
         {isAuthenticated && <RightSidebar />}
       </div>
 
-      {/* Mobile Bottom Navigation */}
-      <BottomNavigation
-        activeTab={activeTab}
-        setActiveTab={handleTabChange}
-      />
+      {/* Mobile Bottom Navigation (chỉ hiển thị khi đã đăng nhập) */}
+      {isAuthenticated && (
+        <BottomNavigation
+          activeTab={activeTab}
+          setActiveTab={handleTabChange}
+        />
+      )}
 
       {/* Auth Modal (vẫn giữ để dùng khi cần mở modal popup khẩn cấp) */}
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
 
-      {/* Realtime 1-1 Chat Floating Box */}
-      <ChatFloatingBox />
+      {/* Realtime 1-1 Chat Floating Box (chỉ hiển thị khi đã đăng nhập) */}
+      {isAuthenticated && <ChatFloatingBox />}
     </div>
   );
 };
