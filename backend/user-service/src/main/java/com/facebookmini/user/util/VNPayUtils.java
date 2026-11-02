@@ -34,17 +34,15 @@ public class VNPayUtils {
         List<String> fieldNames = new ArrayList<>(fields.keySet());
         Collections.sort(fieldNames);
         StringBuilder sb = new StringBuilder();
-        Iterator<String> itr = fieldNames.iterator();
-        while (itr.hasNext()) {
-            String fieldName = itr.next();
+        for (String fieldName : fieldNames) {
             String fieldValue = fields.get(fieldName);
             if (fieldValue != null && !fieldValue.isBlank()) {
+                if (!sb.isEmpty()) {
+                    sb.append("&");
+                }
                 sb.append(fieldName);
                 sb.append("=");
                 sb.append(URLEncoder.encode(fieldValue, StandardCharsets.US_ASCII));
-                if (itr.hasNext()) {
-                    sb.append("&");
-                }
             }
         }
         return hmacSHA512(secretKey, sb.toString());

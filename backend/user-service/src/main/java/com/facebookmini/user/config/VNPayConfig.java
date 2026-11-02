@@ -8,16 +8,16 @@ import org.springframework.context.annotation.Configuration;
 @Getter
 public class VNPayConfig {
 
-    @Value("${application.payment.vnpay.tmn-code:CGXZLS0Z}")
+    @Value("${application.payment.vnpay.tmn-code:${VNPAY_TMN_CODE:CGXZLS0Z}}")
     private String tmnCode;
 
-    @Value("${application.payment.vnpay.hash-secret:XNBCJFAKAZQSGZSSTGUBVOZTPOXZHHVL}")
+    @Value("${application.payment.vnpay.hash-secret:${VNPAY_HASH_SECRET:XNBCJFAKAZQSGTARRLGCHVZWCIOIGSHN}}")
     private String hashSecret;
 
-    @Value("${application.payment.vnpay.url:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}")
+    @Value("${application.payment.vnpay.url:${VNPAY_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}}")
     private String vnpUrl;
 
-    @Value("${application.payment.vnpay.return-url:http://localhost:3000/payment/result}")
+    @Value("${application.payment.vnpay.return-url:${VNPAY_RETURN_URL:http://localhost:3000/payment/result}}")
     private String returnUrl;
 
     @Value("${application.payment.vnpay.version:2.1.0}")

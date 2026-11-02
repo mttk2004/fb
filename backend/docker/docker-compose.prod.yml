@@ -215,6 +215,10 @@ services:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       FRIENDSHIP_SERVICE_URL: http://friendship-service:8083
       INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:-fb-mini-internal-secret-token-key-2026-very-secure}
+      VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-CGXZLS0Z}
+      VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-XNBCJFAKAZQSGTARRLGCHVZWCIOIGSHN}
+      VNPAY_URL: ${VNPAY_URL:-https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+      VNPAY_RETURN_URL: ${VNPAY_RETURN_URL:-http://localhost:3000/payment/result}
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8082/actuator/health || exit 1"]
       interval: 10s
