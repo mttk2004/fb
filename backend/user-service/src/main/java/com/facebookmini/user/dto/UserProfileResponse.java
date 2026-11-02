@@ -16,7 +16,8 @@ public record UserProfileResponse(
         String coverUrl,
         LocalDate dob,
         String gender,
-        String bio
+        String bio,
+        Boolean isVerified
 ) {
     public static UserProfileResponse from(UserProfile profile) {
         String full = profile.getFullName();
@@ -40,7 +41,8 @@ public record UserProfileResponse(
                 profile.getCoverUrl(),
                 profile.getDob(),
                 profile.getGender() != null ? profile.getGender().name() : null,
-                profile.getBio()
+                profile.getBio(),
+                Boolean.TRUE.equals(profile.getIsVerified())
         );
     }
 
@@ -56,7 +58,8 @@ public record UserProfileResponse(
                 this.coverUrl(),
                 null, // Ẩn ngày sinh nhạy cảm đối với khách vãng lai
                 this.gender(),
-                this.bio()
+                this.bio(),
+                this.isVerified()
         );
     }
 }

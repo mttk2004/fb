@@ -52,6 +52,12 @@ public class UserProfile extends BaseEntity {
     @Column(name = "bio", length = 200)
     private String bio;
 
+    @Column(name = "is_verified", nullable = false)
+    private Boolean isVerified = false;
+
+    @Column(name = "verified_at")
+    private java.time.Instant verifiedAt;
+
     /**
      * Đồng bộ hóa nhất quán giữa fullName và cặp (firstName, lastName).
      * - Nếu newFullName có giá trị: ưu tiên fullName và tự động phân rã thành firstName/lastName.

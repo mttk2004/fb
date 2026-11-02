@@ -14,6 +14,7 @@ import {
   Check,
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
+import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { MediaGrid } from '@/features/post/components/MediaGrid';
 import { CommentSection } from '@/features/comment/components/CommentSection';
 import { PostResponse, PostVisibility } from '@/types';
@@ -159,8 +160,9 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
             size="md"
           />
           <div>
-            <h3 className="font-semibold text-sm text-slate-900 dark:text-slate-100 group-hover:underline leading-tight">
-              {authorName}
+            <h3 className="font-semibold text-sm text-slate-900 dark:text-slate-100 group-hover:underline leading-tight flex items-center gap-1">
+              <span>{authorName}</span>
+              {post.author?.isVerified && <VerifiedBadge size="sm" />}
             </h3>
             <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-0.5">
               <span

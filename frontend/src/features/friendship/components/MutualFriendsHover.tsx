@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { friendApi } from '@/features/friendship/api/friendApi';
 import { Avatar } from '@/components/ui/Avatar';
+import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { Loader2, Users } from 'lucide-react';
 import { FriendProfileItem } from '@/types';
 
@@ -101,8 +102,9 @@ export const MutualFriendsHover: React.FC<MutualFriendsHoverProps> = ({
               {mutualList.map((friend) => (
                 <div key={friend.userId} className="flex items-center gap-2">
                   <Avatar src={friend.avatarUrl} name={friend.displayName} size="xs" />
-                  <span className="text-caption font-medium text-slate-800 dark:text-slate-200 truncate">
-                    {friend.displayName}
+                  <span className="text-caption font-medium text-slate-800 dark:text-slate-200 truncate flex items-center gap-1">
+                    <span className="truncate">{friend.displayName}</span>
+                    <VerifiedBadge isVerified={friend.isVerified} size="sm" />
                   </span>
                 </div>
               ))}

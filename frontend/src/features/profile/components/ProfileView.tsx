@@ -13,10 +13,13 @@ import {
   Sparkles,
   MessageCircle,
   ShieldAlert,
-  LogIn
+  LogIn,
+  BadgeCheck
 } from 'lucide-react';
 import { useChatStore } from '@/features/chat/stores/useChatStore';
 import { Avatar } from '@/components/ui/Avatar';
+import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
+import { VerifiedBadgeModal } from '@/features/payment/components/VerifiedBadgeModal';
 import { PostCard } from '@/features/post/components/PostCard';
 import { Modal } from '@/components/ui/Modal';
 import { ImageViewerModal } from '@/components/ui/ImageViewerModal';
@@ -118,6 +121,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
   const [viewingImage, setViewingImage] = useState<{ url: string; title: string } | null>(null);
   const [activeTab, setActiveTab] = useState<'posts' | 'friends'>('posts');
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isVerifiedModalOpen, setIsVerifiedModalOpen] = useState(false);
   const [fullName, setFullName] = useState(currentUser?.fullName || '');
   const [bio, setBio] = useState(currentUser?.bio || '');
   const [location, setLocation] = useState(currentUser?.location || '');
@@ -349,20 +353,32 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
 
             {/* Profile Action button */}
             {isMyProfile ? (
-              <button
-                onClick={() => {
-                  setFullName(profile?.fullName || '');
-                  setBio(profile?.bio || '');
-                  setLocation(profile?.location || '');
-                  setGender((profile?.gender as Gender) || Gender.MALE);
-                  setDob(profile?.dob || '');
-                  setIsEditModalOpen(true);
-                }}
-                className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm"
-              >
-                <Edit3 className="w-3.5 h-3.5" />
-                <span>Chỉnh sửa trang cá nhân</span>
-              </button>
+              <div className="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
+                {!profile?.isVerified && (
+                  <button
+                    onClick={() => setIsVerifiedModalOpen(true)}
+                    className="px-3.5 py-2 rounded-lg bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-fb-primary font-semibold text-xs flex items-center gap-1.5 transition-colors border border-blue-200 dark:border-blue-900/60 shadow-xs cursor-pointer"
+                    title="Đăng ký Meta Verified (Dấu tích xanh)"
+                  >
+                    <BadgeCheck className="w-4 h-4 fill-fb-primary text-white" />
+                    <span>Đăng ký Tích Xanh</span>
+                  </button>
+                )}
+                <button
+                  onClick={() => {
+                    setFullName(profile?.fullName || '');
+                    setBio(profile?.bio || '');
+                    setLocation(profile?.location || '');
+                    setGender((profile?.gender as Gender) || Gender.MALE);
+                    setDob(profile?.dob || '');
+                    setIsEditModalOpen(true);
+                  }}
+                  className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  <span>Chỉnh sửa trang cá nhân</span>
+                </button>
+              </div>
             ) : !currentUser ? (
               <button
                 type="button"
@@ -401,9 +417,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
           {/* User Bio & Meta */}
           <div className="mt-3 text-center sm:text-left space-y-1.5">
             <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
-              <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-                {profile?.fullName}
-              </h1>
+              <div className="flex items-center justify-center sm:justify-start gap-1.5">
+                <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
+                  {profile?.fullName}
+                </h1>
+                {profile?.isVerified && <VerifiedBadge size="lg" />}
+              </div>
               <p className="text-xs text-slate-400 font-medium">@{profile?.username}</p>
             </div>
 
@@ -613,6 +632,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
           </div>
         </div>
       </Modal>
+
+      {/* Meta Verified Lifetime Modal */}
+      <VerifiedBadgeModal
+        isOpen={isVerifiedModalOpen}
+        onClose={() => setIsVerifiedModalOpen(false)}
+      />
 
       {/* Fullscreen Image Lightbox with Zoom In/Out */}
       <ImageViewerModal

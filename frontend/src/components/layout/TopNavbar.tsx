@@ -15,8 +15,11 @@ import {
   X,
   KeyRound,
   FileText,
+  BadgeCheck,
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
+import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
+import { VerifiedBadgeModal } from '@/features/payment/components/VerifiedBadgeModal';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 import { useThemeStore } from '@/features/theme/useThemeStore';
 import { NotificationPopover } from '@/features/notification/components/NotificationPopover';
@@ -46,6 +49,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isVerifiedModalOpen, setIsVerifiedModalOpen] = useState(false);
 
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
@@ -207,8 +211,9 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                         >
                           <Avatar src={user.avatarUrl} name={user.fullName || user.username} size="sm" />
                           <div className="min-w-0 flex-1">
-                            <p className="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate">
-                              {user.fullName || user.username}
+                            <p className="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate flex items-center gap-1">
+                              <span className="truncate">{user.fullName || user.username}</span>
+                              {user.isVerified && <VerifiedBadge size="sm" />}
                             </p>
                             <p className="text-micro text-slate-500 truncate">@{user.username}</p>
                           </div>
@@ -370,14 +375,33 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                     >
                       <Avatar src={currentUser.avatarUrl} name={currentUser.fullName || currentUser.username} size="md" />
                       <div className="min-w-0 flex-1">
-                        <p className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate">
-                          {currentUser.fullName || currentUser.username}
+                        <p className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate flex items-center gap-1">
+                          <span className="truncate">{currentUser.fullName || currentUser.username}</span>
+                          {currentUser.isVerified && <VerifiedBadge size="sm" />}
                         </p>
                         <p className="text-xs text-slate-500 truncate">@{currentUser.username}</p>
                       </div>
                     </div>
 
                     <div className="h-px bg-divider-light/60 dark:bg-divider-dark my-1.5" />
+
+                    {!currentUser.isVerified && (
+                      <button
+                        onClick={() => {
+                          setIsUserMenuOpen(false);
+                          setIsVerifiedModalOpen(true);
+                        }}
+                        className="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-fb-primary hover:bg-blue-50 dark:hover:bg-blue-950/30 rounded-lg transition-colors cursor-pointer mb-1"
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <BadgeCheck className="w-4 h-4 fill-fb-primary text-white" />
+                          Đăng ký Tích Xanh
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded text-[10px] bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-bold">
+                          Mới
+                        </span>
+                      </button>
+                    )}
 
                     <button
                       onClick={() => {
@@ -435,6 +459,12 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           )}
         </div>
       </div>
+
+      {/* Meta Verified Lifetime Modal */}
+      <VerifiedBadgeModal
+        isOpen={isVerifiedModalOpen}
+        onClose={() => setIsVerifiedModalOpen(false)}
+      />
     </header>
   );
 };

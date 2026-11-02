@@ -20,6 +20,7 @@ import { VerifyPage } from '@/features/auth/pages/VerifyPage';
 import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { ChangePasswordPage } from '@/features/auth/pages/ChangePasswordPage';
+import { PaymentResultPage } from '@/features/payment/pages/PaymentResultPage';
 import { ChatFloatingBox } from '@/features/chat/components/ChatFloatingBox';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { postApi } from '@/features/post/api/postApi';
@@ -280,6 +281,12 @@ export const App: React.FC = () => {
                   <Navigate to={`/login?redirect=${encodeURIComponent('/change-password')}`} replace />
                 )
               }
+            />
+
+            {/* Payment VNPay Result Route */}
+            <Route
+              path="/payment/result"
+              element={<PaymentResultPage />}
             />
 
             {/* Fallback to Feed */}

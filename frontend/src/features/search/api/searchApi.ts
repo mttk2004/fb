@@ -6,6 +6,7 @@ export interface UserSearchResult {
   username: string;
   fullName: string;
   avatarUrl?: string | null;
+  isVerified?: boolean;
 }
 
 export interface PostSearchResult {

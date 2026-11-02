@@ -45,6 +45,8 @@ public enum ErrorCode {
     PROFILE_UPDATE_FAILED(1202, "Cập nhật thông tin cá nhân thất bại", HttpStatus.BAD_REQUEST),
     INVALID_DOB(1203, "Ngày sinh không hợp lệ (người dùng phải từ 13 tuổi trở lên)", HttpStatus.BAD_REQUEST),
     TARGET_USER_BLOCKED(1204, "Người dùng này hiện không khả dụng", HttpStatus.FORBIDDEN),
+    ALREADY_VERIFIED(1205, "Tài khoản của bạn đã sở hữu huy hiệu tích xanh", HttpStatus.BAD_REQUEST),
+    PAYMENT_FAILED(1206, "Giao dịch thanh toán không thành công hoặc chữ ký không hợp lệ", HttpStatus.BAD_REQUEST),
 
     // ==========================================
     // 3. FRIENDSHIP SERVICE (1300 - 1399)

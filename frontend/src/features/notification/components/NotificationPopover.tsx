@@ -5,6 +5,7 @@ import { Check, Heart, MessageCircle, UserPlus, Bell, Trash2 } from 'lucide-reac
 import { toast } from 'sonner';
 import { notificationApi } from '@/features/notification/api/notificationApi';
 import { Avatar } from '@/components/ui/Avatar';
+import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { formatRelativeTime, formatFullDateTime } from '@/lib/utils';
 import { NotificationType, NotificationResponse } from '@/types';
@@ -188,8 +189,9 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
                 </div>
                 <div className="flex-1 min-w-0 pr-2">
                   <p className="text-xs text-slate-800 dark:text-slate-200 leading-snug">
-                    <span className="font-semibold text-slate-900 dark:text-slate-100">
+                    <span className="font-semibold text-slate-900 dark:text-slate-100 inline-flex items-center gap-1">
                       {notif.actor?.fullName || 'Người dùng'}
+                      <VerifiedBadge isVerified={notif.actor?.isVerified} size="sm" />
                     </span>{' '}
                     {notif.content}
                   </p>

@@ -9,6 +9,7 @@ import { friendApi } from '@/features/friendship/api/friendApi';
 import { useChatStore } from '@/features/chat/stores/useChatStore';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 import { Avatar } from '@/components/ui/Avatar';
+import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { formatRelativeTime } from '@/lib/utils';
 import { ChatMessage, FriendshipStatus } from '@/types';
@@ -139,9 +140,12 @@ export const ChatFloatingBox: React.FC = () => {
             <Avatar src={avatarUrl || undefined} name={displayName} size="sm" />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <h4 className="text-subhead font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:underline group-hover:text-fb-primary transition-colors">
-                  {displayName}
-                </h4>
+                <div className="flex items-center gap-1 min-w-0">
+                  <h4 className="text-subhead font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:underline group-hover:text-fb-primary transition-colors">
+                    {displayName}
+                  </h4>
+                  <VerifiedBadge isVerified={targetProfile?.isVerified} size="sm" />
+                </div>
                 {!isFriend && (
                   <span className="px-2 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-300/60 dark:border-amber-800/60 shrink-0">
                     Người lạ

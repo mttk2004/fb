@@ -66,8 +66,12 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
                 || PATH_MATCHER.match("/api/v1/auth/logout", path)
                 || PATH_MATCHER.match("/api/v1/auth/logout/**", path);
 
+        boolean isPublicPaymentPath = PATH_MATCHER.match("/api/v1/payments/vnpay/callback", path)
+                || PATH_MATCHER.match("/api/v1/payments/vnpay/callback/**", path);
+
         if (HttpMethod.OPTIONS.equals(method)
                 || (path.startsWith("/api/v1/auth") && !isProtectedAuthPath)
+                || isPublicPaymentPath
                 || path.startsWith("/ws/notifications")
                 || path.startsWith("/actuator")) {
             return chain.filter(exchange.mutate().request(requestBuilder.build()).build());

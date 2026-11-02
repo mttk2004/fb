@@ -27,6 +27,7 @@ export interface FriendProfileItem {
   displayName: string;
   avatarUrl?: string;
   username?: string;
+  isVerified?: boolean;
 }
 
 export enum NotificationType {
@@ -67,6 +68,7 @@ export interface UserSummary {
   fullName?: string;
   displayName?: string;
   avatarUrl?: string | null;
+  isVerified?: boolean;
 }
 
 export interface UserProfile {
@@ -80,6 +82,7 @@ export interface UserProfile {
   gender?: Gender | string | null;
   location?: string | null;
   createdAt?: string;
+  isVerified?: boolean;
 }
 
 export interface PostResponse {

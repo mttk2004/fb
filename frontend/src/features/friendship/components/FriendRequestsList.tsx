@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Users, UserPlus, Check, X, UserMinus, ShieldAlert, Unlock } from 'lucide-react';
 import { friendApi } from '@/features/friendship/api/friendApi';
 import { Avatar } from '@/components/ui/Avatar';
+import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { MutualFriendsHover } from '@/features/friendship/components/MutualFriendsHover';
 import { FriendResponse } from '@/types';
 import { toast } from 'sonner';
@@ -211,12 +212,13 @@ export const FriendRequestsList: React.FC = () => {
                       <Avatar src={req.friend.avatarUrl} name={req.friend.fullName} size="lg" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p
+                      <div
                         onClick={() => navigate(`/profile/${req.friend.username || req.friend.id}`)}
-                        className="font-bold text-sm text-slate-900 dark:text-slate-100 truncate cursor-pointer hover:underline hover:text-fb-primary transition-colors"
+                        className="font-bold text-sm text-slate-900 dark:text-slate-100 truncate cursor-pointer hover:underline hover:text-fb-primary transition-colors flex items-center gap-1"
                       >
-                        {req.friend.fullName}
-                      </p>
+                        <span className="truncate">{req.friend.fullName}</span>
+                        <VerifiedBadge isVerified={req.friend.isVerified} size="sm" />
+                      </div>
                       {req.friend.username && !isUuid(req.friend.username) && (
                         <p className="text-xs text-slate-500 truncate">@{req.friend.username}</p>
                       )}
@@ -279,9 +281,10 @@ export const FriendRequestsList: React.FC = () => {
                   >
                     <Avatar src={req.friend.avatarUrl} name={req.friend.fullName} size="md" />
                     <div className="min-w-0">
-                      <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:text-fb-primary transition-colors">
-                        {req.friend.fullName}
-                      </h4>
+                      <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">
+                        <span className="truncate">{req.friend.fullName}</span>
+                        <VerifiedBadge isVerified={req.friend.isVerified} size="sm" />
+                      </div>
                       {req.friend.username && (
                         <p className="text-xs text-slate-400 truncate">@{req.friend.username}</p>
                       )}
@@ -329,9 +332,10 @@ export const FriendRequestsList: React.FC = () => {
                   >
                     <Avatar src={item.friend.avatarUrl} name={item.friend.fullName} size="md" isOnline />
                     <div className="min-w-0">
-                      <p className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate group-hover:underline group-hover:text-fb-primary transition-colors">
-                        {item.friend.fullName}
-                      </p>
+                      <div className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate group-hover:underline group-hover:text-fb-primary transition-colors flex items-center gap-1">
+                        <span className="truncate">{item.friend.fullName}</span>
+                        <VerifiedBadge isVerified={item.friend.isVerified} size="sm" />
+                      </div>
                       {item.friend.username && !isUuid(item.friend.username) && (
                         <p className="text-xs text-slate-500 truncate">@{item.friend.username}</p>
                       )}
@@ -368,12 +372,13 @@ export const FriendRequestsList: React.FC = () => {
                   <Avatar src={sug.friend.avatarUrl} name={sug.friend.fullName} size="md" />
                 </div>
                 <div className="min-w-0">
-                  <p
+                  <div
                     onClick={() => navigate(`/profile/${sug.friend.username || sug.friend.id}`)}
-                    className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate cursor-pointer hover:underline hover:text-fb-primary transition-colors"
+                    className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate cursor-pointer hover:underline hover:text-fb-primary transition-colors flex items-center gap-1"
                   >
-                    {sug.friend.fullName}
-                  </p>
+                    <span className="truncate">{sug.friend.fullName}</span>
+                    <VerifiedBadge isVerified={sug.friend.isVerified} size="sm" />
+                  </div>
                   <div className="text-xs text-slate-500">
                     <MutualFriendsHover
                       targetUserId={sug.friend.id}
@@ -423,9 +428,10 @@ export const FriendRequestsList: React.FC = () => {
                   >
                     <Avatar src={item.friend.avatarUrl} name={item.friend.displayName || item.friend.fullName} size="md" />
                     <div className="min-w-0">
-                      <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:text-fb-primary transition-colors">
-                        {item.friend.displayName || item.friend.fullName}
-                      </h4>
+                      <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">
+                        <span className="truncate">{item.friend.displayName || item.friend.fullName}</span>
+                        <VerifiedBadge isVerified={item.friend.isVerified} size="sm" />
+                      </div>
                       {item.friend.username && (
                         <p className="text-xs text-slate-400 truncate">@{item.friend.username}</p>
                       )}

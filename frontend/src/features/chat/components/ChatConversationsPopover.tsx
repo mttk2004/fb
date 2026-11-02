@@ -6,6 +6,7 @@ import { chatApi } from '@/features/chat/api/chatApi';
 import { profileApi } from '@/features/profile/api/profileApi';
 import { useChatStore } from '@/features/chat/stores/useChatStore';
 import { Avatar } from '@/components/ui/Avatar';
+import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { formatRelativeTime } from '@/lib/utils';
 import { ConversationSummary, UserProfile } from '@/types';
@@ -129,10 +130,13 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
                   <Avatar src={avatarUrl || undefined} name={displayName} size="md" />
                   <div className="flex-1 min-w-0 pr-6">
                     <div className="flex items-center justify-between">
-                      <h5 className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
-                        {displayName}
-                      </h5>
-                      <span className="text-micro text-slate-400">
+                      <div className="flex items-center gap-1 min-w-0 pr-2">
+                        <h5 className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
+                          {displayName}
+                        </h5>
+                        <VerifiedBadge isVerified={profile?.isVerified} size="sm" />
+                      </div>
+                      <span className="text-micro text-slate-400 shrink-0">
                         {formatRelativeTime(conv.lastMessageAt)}
                       </span>
                     </div>

@@ -39,6 +39,12 @@ spring:
           predicates:
             - Path=/api/v1/users/**
 
+        # Route 2b: Payment Route (Hosted in User Service)
+        - id: payment-route
+          uri: ${USER_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/v1/payments/**
+
         # Route 3: Friendship Service
         - id: friendship-service-route
           uri: ${FRIENDSHIP_SERVICE_URL:http://localhost:8083}
