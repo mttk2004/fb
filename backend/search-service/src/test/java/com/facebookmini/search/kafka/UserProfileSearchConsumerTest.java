@@ -91,6 +91,30 @@ class UserProfileSearchConsumerTest {
     }
 
     @Test
+    @DisplayName("consumeUserProfileUpdated should update isVerified flag on UserDocument")
+    void testConsumeUserProfileUpdated_isVerified() {
+        UserProfileUpdatedEvent event = new UserProfileUpdatedEvent(
+                "user-1", "john_doe", "John Doe", "http://example.com/avatar.png", true
+        );
+
+        UserDocument existingUser = UserDocument.builder()
+                .id("user-1")
+                .userId("user-1")
+                .username("john_doe")
+                .fullName("John Doe")
+                .isVerified(false)
+                .build();
+
+        when(userSearchRepository.findById("user-1")).thenReturn(Optional.of(existingUser));
+        when(elasticsearchOperations.getIndexCoordinatesFor(PostDocument.class)).thenReturn(IndexCoordinates.of("posts"));
+
+        consumer.consumeUserProfileUpdated(event);
+
+        verify(userSearchRepository).save(existingUser);
+        assertTrue(existingUser.getIsVerified());
+    }
+
+    @Test
     @DisplayName("consumeUserProfileUpdated should skip updateByQuery when displayName and avatarUrl are empty")
     void testConsumeUserProfileUpdated_noAuthorChanges() {
         UserProfileUpdatedEvent event = new UserProfileUpdatedEvent(

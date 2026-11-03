@@ -44,6 +44,7 @@ public class UserProfileSearchConsumer {
                 .username(event.username())
                 .fullName(name)
                 .avatarUrl(null)
+                .isVerified(false)
                 .build();
 
         userSearchRepository.save(doc);
@@ -96,6 +97,9 @@ public class UserProfileSearchConsumer {
             if (event.avatarUrl() != null) {
                 userDoc.setAvatarUrl(event.avatarUrl());
             }
+            if (event.isVerified() != null) {
+                userDoc.setIsVerified(event.isVerified());
+            }
             userSearchRepository.save(userDoc);
             log.info("Đã cập nhật UserDocument trong Elasticsearch cho userId: {}", event.userId());
         }, () -> {
@@ -109,6 +113,7 @@ public class UserProfileSearchConsumer {
                     .username(username)
                     .fullName(event.displayName())
                     .avatarUrl(event.avatarUrl())
+                    .isVerified(Boolean.TRUE.equals(event.isVerified()))
                     .build();
             userSearchRepository.save(newDoc);
             log.info("Đã tạo mới UserDocument trong Elasticsearch khi nhận profile update: userId={}", event.userId());

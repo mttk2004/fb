@@ -32,4 +32,7 @@ public class UserDocument {
 
     @Field(type = FieldType.Keyword)
     private String avatarUrl;
+
+    @Field(type = FieldType.Boolean)
+    private Boolean isVerified;
 }
