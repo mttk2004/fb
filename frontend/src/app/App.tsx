@@ -21,6 +21,7 @@ import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { ChangePasswordPage } from '@/features/auth/pages/ChangePasswordPage';
 import { BlockedUsersPage } from '@/features/friendship/pages/BlockedUsersPage';
+import { AdminDashboardPage } from '@/features/admin/pages/AdminDashboardPage';
 import { SearchPage } from '@/features/search/pages/SearchPage';
 import { PaymentResultPage } from '@/features/payment/pages/PaymentResultPage';
 import { ChatFloatingBox } from '@/features/chat/components/ChatFloatingBox';
@@ -299,6 +300,18 @@ export const App: React.FC = () => {
             <Route
               path="/blocked"
               element={<Navigate to="/settings/blocking" replace />}
+            />
+
+            {/* Admin Control Center Route */}
+            <Route
+              path="/admin"
+              element={
+                isAuthenticated && currentUser?.role === 'ROLE_ADMIN' ? (
+                  <AdminDashboardPage />
+                ) : (
+                  <Navigate to="/" replace />
+                )
+              }
             />
 
             {/* Search Route */}

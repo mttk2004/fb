@@ -33,6 +33,10 @@ public class User extends BaseEntity {
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = false;
 
+    @Builder.Default
+    @Column(nullable = false, length = 20)
+    private String role = "ROLE_USER";
+
     @Column(name = "registration_full_name", length = 100)
     private String registrationFullName;
 

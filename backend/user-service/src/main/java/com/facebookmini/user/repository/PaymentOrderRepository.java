@@ -15,4 +15,9 @@ public interface PaymentOrderRepository extends JpaRepository<PaymentOrder, Stri
     List<PaymentOrder> findByUserIdOrderByCreatedAtDesc(String userId);
 
     Optional<PaymentOrder> findFirstByUserIdAndStatusOrderByCreatedAtDesc(String userId, String status);
+
+    long countByStatus(String status);
+
+    @org.springframework.data.jpa.repository.Query("SELECT COALESCE(SUM(p.amount), 0) FROM PaymentOrder p WHERE p.status = 'SUCCESS'")
+    long calculateTotalCompletedRevenue();
 }

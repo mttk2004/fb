@@ -21,11 +21,14 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -111,5 +114,14 @@ public class AuthController {
     ) {
         authService.logout(userId, authHeader, request);
         return ResponseEntity.ok(ApiResponse.success("Đăng xuất thành công"));
+    }
+
+    @PatchMapping("/internal/users/{userId}/status")
+    public ResponseEntity<ApiResponse<Void>> updateUserStatus(
+            @PathVariable String userId,
+            @RequestParam boolean active
+    ) {
+        authService.updateUserStatusInternal(userId, active);
+        return ResponseEntity.ok(ApiResponse.success());
     }
 }

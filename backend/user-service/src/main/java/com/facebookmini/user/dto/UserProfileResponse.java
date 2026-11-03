@@ -17,7 +17,9 @@ public record UserProfileResponse(
         LocalDate dob,
         String gender,
         String bio,
-        Boolean isVerified
+        Boolean isVerified,
+        String role,
+        Boolean isActive
 ) {
     public static UserProfileResponse from(UserProfile profile) {
         String full = profile.getFullName();
@@ -42,7 +44,9 @@ public record UserProfileResponse(
                 profile.getDob(),
                 profile.getGender() != null ? profile.getGender().name() : null,
                 profile.getBio(),
-                Boolean.TRUE.equals(profile.getIsVerified())
+                Boolean.TRUE.equals(profile.getIsVerified()),
+                profile.getRole() != null ? profile.getRole() : "ROLE_USER",
+                Boolean.TRUE.equals(profile.getIsActive())
         );
     }
 
@@ -59,7 +63,9 @@ public record UserProfileResponse(
                 null, // Ẩn ngày sinh nhạy cảm đối với khách vãng lai
                 this.gender(),
                 this.bio(),
-                this.isVerified()
+                this.isVerified(),
+                this.role(),
+                this.isActive()
         );
     }
 }

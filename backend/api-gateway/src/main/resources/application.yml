@@ -80,6 +80,18 @@ spring:
           uri: ${SEARCH_SERVICE_URL:http://localhost:8087}
           predicates:
             - Path=/api/v1/search/**
+
+        # Route 9a: Admin Posts (Post moderation in Post Service)
+        - id: admin-posts-route
+          uri: ${POST_SERVICE_URL:http://localhost:8084}
+          predicates:
+            - Path=/api/v1/admin/posts, /api/v1/admin/posts/**
+
+        # Route 9b: Admin Service (Admin stats, users in User Service)
+        - id: admin-service-route
+          uri: ${USER_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/v1/admin/**
   data:
     redis:
       host: ${REDIS_HOST:localhost}

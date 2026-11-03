@@ -91,7 +91,7 @@ class AuthServiceCoreTest {
 
         when(userRepository.findByUsernameOrEmail("john_doe")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("ValidPassword123", "hashed-password")).thenReturn(true);
-        when(jwtService.generateToken("usr-123", "john_doe")).thenReturn("mock-access-token");
+        when(jwtService.generateToken("usr-123", "john_doe", "ROLE_USER")).thenReturn("mock-access-token");
         when(jwtService.getAccessTokenExpiration()).thenReturn(900000L);
         when(jwtService.getRefreshTokenExpiration()).thenReturn(604800000L);
         when(refreshTokenRepository.save(any(RefreshToken.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -123,7 +123,7 @@ class AuthServiceCoreTest {
         BusinessException ex = assertThrows(BusinessException.class, () -> authService.login(request));
 
         assertEquals(ErrorCode.INVALID_CREDENTIALS, ex.getErrorCode());
-        verify(jwtService, never()).generateToken(anyString(), anyString());
+        verify(jwtService, never()).generateToken(anyString(), anyString(), anyString());
     }
 
     @Test
@@ -240,7 +240,7 @@ class AuthServiceCoreTest {
 
         when(refreshTokenRepository.findByToken("valid-refresh-token")).thenReturn(Optional.of(rt));
         when(userRepository.findById("usr-123")).thenReturn(Optional.of(user));
-        when(jwtService.generateToken("usr-123", "john_doe")).thenReturn("new-access-token");
+        when(jwtService.generateToken("usr-123", "john_doe", "ROLE_USER")).thenReturn("new-access-token");
         when(jwtService.getAccessTokenExpiration()).thenReturn(900000L);
         when(jwtService.getRefreshTokenExpiration()).thenReturn(604800000L);
         when(refreshTokenRepository.save(any(RefreshToken.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -389,7 +389,7 @@ class AuthServiceCoreTest {
                 .thenReturn(Optional.of(existingUser));
         when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        when(jwtService.generateToken("usr-google-1", "existing_user")).thenReturn("access-token-123");
+        when(jwtService.generateToken("usr-google-1", "existing_user", "ROLE_USER")).thenReturn("access-token-123");
         when(jwtService.getAccessTokenExpiration()).thenReturn(900000L);
         when(jwtService.getRefreshTokenExpiration()).thenReturn(604800000L);
         when(refreshTokenRepository.save(any(RefreshToken.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -430,7 +430,7 @@ class AuthServiceCoreTest {
 
         when(outboxHelper.buildEvent(any(), anyString(), anyString(), any(OutboxEventType.class), any()))
                 .thenReturn(new OutboxEvent());
-        when(jwtService.generateToken("usr-new-999", "newuser")).thenReturn("access-token-999");
+        when(jwtService.generateToken("usr-new-999", "newuser", "ROLE_USER")).thenReturn("access-token-999");
         when(jwtService.getAccessTokenExpiration()).thenReturn(900000L);
         when(jwtService.getRefreshTokenExpiration()).thenReturn(604800000L);
         when(refreshTokenRepository.save(any(RefreshToken.class))).thenAnswer(inv -> inv.getArgument(0));

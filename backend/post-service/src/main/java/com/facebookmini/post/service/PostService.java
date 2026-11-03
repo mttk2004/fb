@@ -84,6 +84,48 @@ public class PostService {
     }
 
     @Transactional
+    public void deletePostByAdmin(String postId, String adminId) {
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.POST_NOT_FOUND));
+
+        // 1. Soft delete bài viết bởi admin
+        postRepository.softDelete(postId, adminId);
+
+        // 2. Cascade soft delete tất cả bình luận và dọn dẹp lượt thích
+        postCommentService.cleanupCommentsForPost(postId, adminId);
+        postLikeService.cleanupPostLikes(postId);
+
+        // 3. Đồng bộ xóa tìm kiếm sang Elasticsearch qua Outbox Event
+        var event = new PostSearchEvent(
+                postId,
+                post.getUserId(),
+                null,
+                null,
+                PostSearchAction.DELETED,
+                Instant.now()
+        );
+        postSupportService.saveOutboxEvent(postId, OutboxEventType.POST_SEARCH, event);
+
+        // 4. Invalidate Feed Cache của tác giả
+        evictFeedCacheForAuthor(post.getUserId());
+    }
+
+    @Transactional(readOnly = true)
+    public PagedResponse<PostResponse> getAllPostsForAdmin(int page, int size) {
+        PageRequest pageRequest = Pageables.of(page, size, org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createdAt"));
+        Page<Post> dbPage = postRepository.findAll(pageRequest);
+        List<PostResponse> content = enrichPosts(dbPage.getContent(), null);
+        return new PagedResponse<>(
+                content,
+                dbPage.getNumber(),
+                dbPage.getSize(),
+                dbPage.getTotalElements(),
+                dbPage.getTotalPages(),
+                dbPage.isLast()
+        );
+    }
+
+    @Transactional
     public PostResponse createPost(String currentUserId, CreatePostRequest request) {
         if (!request.hasContent()) {
             throw new BusinessException(ErrorCode.POST_CONTENT_EMPTY);

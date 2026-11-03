@@ -53,13 +53,22 @@ public class JwtService {
     }
 
     public String generateToken(String id, String username) {
-        return generateToken(id, username, accessTokenExpiration);
+        return generateToken(id, username, "ROLE_USER", accessTokenExpiration);
     }
 
     public String generateToken(String id, String username, long ttlMillis) {
+        return generateToken(id, username, "ROLE_USER", ttlMillis);
+    }
+
+    public String generateToken(String id, String username, String role) {
+        return generateToken(id, username, role, accessTokenExpiration);
+    }
+
+    public String generateToken(String id, String username, String role, long ttlMillis) {
         return Jwts.builder()
                 .subject(id)
                 .claim("username", username)
+                .claim("role", role != null ? role : "ROLE_USER")
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + ttlMillis))
                 .signWith(this.signInKey)
@@ -81,5 +90,10 @@ public class JwtService {
 
     public String extractUserId(String token) {
         return extractAllClaims(token).getSubject();
+    }
+
+    public String extractRole(String token) {
+        Object role = extractAllClaims(token).get("role");
+        return role != null ? role.toString() : "ROLE_USER";
     }
 }

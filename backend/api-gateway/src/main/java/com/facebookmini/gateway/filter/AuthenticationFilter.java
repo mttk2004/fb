@@ -64,6 +64,7 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
         ServerHttpRequest.Builder requestBuilder = request.mutate()
                 .headers(httpHeaders -> {
                     httpHeaders.remove(SecurityConstants.USER_ID_HEADER);
+                    httpHeaders.remove(SecurityConstants.USER_ROLE_HEADER);
                     httpHeaders.remove(SecurityConstants.INTERNAL_SECRET_HEADER);
                 });
 
@@ -109,6 +110,16 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
             // Tối ưu: Parse và verify chữ ký duy nhất 1 lần (tiết kiệm CPU)
             Claims claims = jwtService.extractAllClaims(token);
             String userId = claims.getSubject();
+            String tokenRole = claims.get("role", String.class);
+            final String role = (tokenRole != null && !tokenRole.isBlank()) ? tokenRole : "ROLE_USER";
+
+            // Kiểm tra phân quyền RBAC: Chỉ tài khoản có vai trò ROLE_ADMIN mới được gọi /api/v1/admin/**
+            if (path.startsWith("/api/v1/admin")) {
+                if (!"ROLE_ADMIN".equals(role)) {
+                    log.warn("Từ chối truy cập API Admin: userId={} không có quyền ROLE_ADMIN (role={}) trên {}", userId, role, path);
+                    return onError(exchange, ErrorCode.FORBIDDEN);
+                }
+            }
 
             // Kiểm tra token có nằm trong Redis Blacklist không (do đã đăng xuất)
             return redisTemplate.hasKey(BLACKLIST_TOKEN_PREFIX + token)
@@ -129,9 +140,10 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
 
                         ServerHttpRequest modifiedRequest = requestBuilder
                                 .header(SecurityConstants.USER_ID_HEADER, userId)
+                                .header(SecurityConstants.USER_ROLE_HEADER, role)
                                 .build();
 
-                        log.debug("Xác thực thành công cho userId: {} trên endpoint: {}", userId, path);
+                        log.debug("Xác thực thành công cho userId: {} (role: {}) trên endpoint: {}", userId, role, path);
                         return chain.filter(exchange.mutate().request(modifiedRequest).build());
                     });
         } catch (io.jsonwebtoken.ExpiredJwtException e) {

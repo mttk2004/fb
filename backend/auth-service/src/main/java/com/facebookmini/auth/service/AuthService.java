@@ -193,7 +193,7 @@ public class AuthService {
         }
 
         // 4. Sinh cặp token: Access Token (ngắn hạn) + Refresh Token (dài hạn)
-        String accessToken = jwtService.generateToken(user.getId(), user.getUsername());
+        String accessToken = jwtService.generateToken(user.getId(), user.getUsername(), user.getRole());
         String refreshToken = createAndSaveRefreshToken(user.getId());
 
         log.info("Đăng nhập thành công cho username: {}", request.username());
@@ -277,7 +277,7 @@ public class AuthService {
         }
 
         // 2. Sinh cặp token: Access Token + Refresh Token nội bộ
-        String accessToken = jwtService.generateToken(user.getId(), user.getUsername());
+        String accessToken = jwtService.generateToken(user.getId(), user.getUsername(), user.getRole());
         String refreshToken = createAndSaveRefreshToken(user.getId());
 
         log.info("Đăng nhập Google thành công cho userId: {}, username: {}", user.getId(), user.getUsername());
@@ -336,7 +336,7 @@ public class AuthService {
         rt.setRevokedAt(Instant.now());
         refreshTokenRepository.save(rt);
 
-        String newAccessToken = jwtService.generateToken(user.getId(), user.getUsername());
+        String newAccessToken = jwtService.generateToken(user.getId(), user.getUsername(), user.getRole());
         String newRefreshToken = createAndSaveRefreshToken(user.getId());
 
         log.info("Cấp mới token thành công cho userId: {}", user.getId());
@@ -615,7 +615,8 @@ public class AuthService {
                 user.getId(),
                 user.getUsername(),
                 user.getEmail(),
-                fullName
+                fullName,
+                user.getRole()
         );
         OutboxEvent outbox = outboxHelper.buildEvent(
                 new OutboxEvent(),
@@ -681,6 +682,18 @@ public class AuthService {
 
         // 5. Gửi mã OTP qua EmailService (tuân thủ Dependency Inversion Principle)
         emailService.sendAccountVerificationOtp(normalizedEmail, otp, OTP_EXPIRATION_MINUTES);
+    }
+
+    @Transactional
+    public void updateUserStatusInternal(String userId, boolean active) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+        user.setIsActive(active);
+        userRepository.save(user);
+        if (!active) {
+            refreshTokenRepository.revokeAllByUserId(userId, Instant.now());
+        }
+        log.info("Cập nhật trạng thái người dùng nội bộ: userId={}, active={}", userId, active);
     }
 
     private String generateSecureOtp() {

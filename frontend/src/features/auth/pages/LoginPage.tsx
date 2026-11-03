@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { GoogleLogin, CredentialResponse } from '@react-oauth/google';
-import { Sparkles, Eye, EyeOff } from 'lucide-react';
+import { Sparkles, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { authApi } from '@/features/auth/api/authApi';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
@@ -104,6 +104,13 @@ export const LoginPage: React.FC = () => {
 
   const isFormComplete = Boolean(usernameOrEmail.trim() && password);
   const isSubmitDisabled = !isFormComplete || loginMutation.isPending;
+
+  const fillQuickAdminAccount = () => {
+    setUsernameOrEmail('admin');
+    setPassword('Admin@123456');
+    setFieldErrors({});
+    toast.info('Đã điền tài khoản Quản trị viên: admin / Admin@123456');
+  };
 
   const fillQuickTestAccount = () => {
     setUsernameOrEmail('kiettest');
@@ -227,14 +234,24 @@ export const LoginPage: React.FC = () => {
           />
         </div>
 
-        <button
-          type="button"
-          onClick={fillQuickTestAccount}
-          className="w-full py-2 rounded-lg bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-        >
-          <Sparkles className="w-4 h-4 text-amber-500" />
-          Dùng thử nhanh tài khoản có sẵn (kiettest)
-        </button>
+        <div className="space-y-2 pt-1">
+          <button
+            type="button"
+            onClick={fillQuickAdminAccount}
+            className="w-full py-2.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <ShieldCheck className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+            Dùng thử tài khoản Quản trị (admin)
+          </button>
+          <button
+            type="button"
+            onClick={fillQuickTestAccount}
+            className="w-full py-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <Sparkles className="w-4 h-4 text-amber-500" />
+            Dùng thử nhanh tài khoản thành viên (kiettest)
+          </button>
+        </div>
       </form>
 
       <div className="pt-4 border-t border-divider-light/80 dark:border-divider-dark text-center space-y-3">

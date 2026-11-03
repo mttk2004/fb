@@ -83,6 +83,32 @@ export interface UserProfile {
   location?: string | null;
   createdAt?: string;
   isVerified?: boolean;
+  role?: string;
+  isActive?: boolean;
+}
+
+export interface AdminStats {
+  totalUsers: number;
+  totalPosts: number;
+  totalVipOrders: number;
+  totalRevenue: number;
+}
+
+export interface AdminUserItem {
+  id: string;
+  userId: string;
+  username: string;
+  firstName?: string;
+  lastName?: string;
+  fullName: string;
+  avatarUrl?: string | null;
+  coverUrl?: string | null;
+  dob?: string | null;
+  gender?: string | null;
+  bio?: string | null;
+  role: string;
+  isActive: boolean;
+  isVerified?: boolean;
 }
 
 export interface PostResponse {

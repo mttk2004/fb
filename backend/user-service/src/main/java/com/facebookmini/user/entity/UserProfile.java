@@ -58,6 +58,12 @@ public class UserProfile extends BaseEntity {
     @Column(name = "verified_at")
     private java.time.Instant verifiedAt;
 
+    @Column(name = "role", nullable = false, length = 20)
+    private String role = "ROLE_USER";
+
+    @Column(name = "is_active", nullable = false)
+    private Boolean isActive = true;
+
     /**
      * Đồng bộ hóa nhất quán giữa fullName và cặp (firstName, lastName).
      * - Nếu newFullName có giá trị: ưu tiên fullName và tự động phân rã thành firstName/lastName.

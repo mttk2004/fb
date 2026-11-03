@@ -39,6 +39,9 @@ public class UserRegisteredEventListener {
                     ? event.fullName()
                     : event.username();
             profile.syncName(rawName, null, null);
+            if (event.role() != null && !event.role().isBlank()) {
+                profile.setRole(event.role());
+            }
 
             userProfileRepository.save(profile);
             log.info("Đã tạo Profile mặc định cho userId: {}, username: {}, fullName: {}",

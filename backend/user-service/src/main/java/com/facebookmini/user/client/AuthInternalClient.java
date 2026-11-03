@@ -1,0 +1,48 @@
+package com.facebookmini.user.client;
+
+import com.facebookmini.common.constant.SecurityConstants;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+
+import java.time.Duration;
+
+@Component
+@Slf4j
+public class AuthInternalClient {
+
+    private static final Duration CLIENT_TIMEOUT = Duration.ofSeconds(3);
+    private final RestClient restClient;
+
+    public AuthInternalClient(
+            @Value("${services.auth-service.url:http://localhost:8081}") String authServiceUrl,
+            @Value("${application.security.internal-secret:${INTERNAL_GATEWAY_SECRET:}}") String internalSecret
+    ) {
+        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+        requestFactory.setConnectTimeout(CLIENT_TIMEOUT);
+        requestFactory.setReadTimeout(CLIENT_TIMEOUT);
+
+        this.restClient = RestClient.builder()
+                .requestFactory(requestFactory)
+                .baseUrl(authServiceUrl)
+                .defaultHeader(SecurityConstants.INTERNAL_SECRET_HEADER, internalSecret)
+                .build();
+    }
+
+    public void updateUserStatus(String userId, boolean active) {
+        try {
+            restClient.patch()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/api/v1/auth/internal/users/{userId}/status")
+                            .queryParam("active", active)
+                            .build(userId))
+                    .retrieve()
+                    .toBodilessEntity();
+            log.info("Đã đồng bộ trạng thái tài khoản sang auth-service: userId={}, active={}", userId, active);
+        } catch (Exception e) {
+            log.error("Lỗi khi đồng bộ trạng thái tài khoản sang auth-service cho userId {}: {}", userId, e.getMessage());
+        }
+    }
+}

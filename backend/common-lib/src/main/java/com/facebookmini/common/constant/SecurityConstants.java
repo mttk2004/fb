@@ -10,6 +10,11 @@ public final class SecurityConstants {
     public static final String USER_ID_HEADER = "X-User-Id";
 
     /**
+     * Header vai trò người dùng (ROLE_USER, ROLE_ADMIN) do API Gateway chuyển tiếp xuống downstream.
+     */
+    public static final String USER_ROLE_HEADER = "X-User-Role";
+
+    /**
      * Tiền tố Bearer của HTTP Authorization header.
      */
     public static final String BEARER_TOKEN_PREFIX = "Bearer ";
