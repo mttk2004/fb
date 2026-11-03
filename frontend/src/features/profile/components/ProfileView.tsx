@@ -137,21 +137,21 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
   const { data: friendsCount = 0 } = useQuery({
     queryKey: ['friends-count', targetId],
     queryFn: () => friendApi.countFriendsOfUser(targetId!),
-    enabled: Boolean(targetId),
+    enabled: Boolean(targetId && !isBlocked),
   });
 
   // Mutual friends count (chỉ cho user đã đăng nhập xem người khác)
   const { data: mutualCount = 0 } = useQuery({
     queryKey: ['mutual-count', targetId],
     queryFn: () => friendApi.countMutualFriends(targetId!),
-    enabled: Boolean(targetId && !isMyProfile && currentUser),
+    enabled: Boolean(targetId && !isMyProfile && currentUser && !isBlocked),
   });
 
   // Wall Posts (Offset pagination: GET /api/v1/users/{userId}/posts?page=0&size=10)
   const { data: wallPostsData, isLoading: isPostsLoading } = useQuery({
     queryKey: ['posts', 'user', targetId],
     queryFn: () => postApi.getUserPosts(targetId!, { page: 0, size: 10 }),
-    enabled: Boolean(targetId),
+    enabled: Boolean(targetId && !isBlocked),
   });
 
   const updateProfileMutation = useMutation({
@@ -220,7 +220,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
     }
   };
 
-  const wallPosts = wallPostsData?.content || [];
+  const wallPosts = isBlocked ? [] : (wallPostsData?.content || []);
 
   if (isProfileLoading) {
     return (
@@ -476,7 +476,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
             </div>
 
             {/* Dòng hiển thị bạn chung phía dưới ngày sinh, giới tính */}
-            {!isMyProfile && mutualCount > 0 && (
+            {!isMyProfile && !isBlocked && mutualCount > 0 && (
               <div className="flex items-center justify-center sm:justify-start gap-1.5 text-xs text-blue-600 dark:text-blue-400 font-medium pt-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                 <span>
@@ -496,31 +496,33 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
         </div>
 
         {/* Profile Navigation Tabs (Bài viết | Bạn bè) */}
-        <div className="px-6 border-t border-divider-light/60 dark:border-divider-dark flex items-center gap-2 bg-slate-50/50 dark:bg-slate-900/20">
-          <button
-            onClick={() => setActiveTab('posts')}
-            className={`px-4 py-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition-all ${
-              activeTab === 'posts'
-                ? 'border-fb-primary text-fb-primary'
-                : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-            }`}
-          >
-            <FileText className="w-3.5 h-3.5" />
-            <span>Bài viết</span>
-          </button>
+        {!isBlocked && (
+          <div className="px-6 border-t border-divider-light/60 dark:border-divider-dark flex items-center gap-2 bg-slate-50/50 dark:bg-slate-900/20">
+            <button
+              onClick={() => setActiveTab('posts')}
+              className={`px-4 py-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition-all ${
+                activeTab === 'posts'
+                  ? 'border-fb-primary text-fb-primary'
+                  : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              }`}
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>Bài viết</span>
+            </button>
 
-          <button
-            onClick={() => setActiveTab('friends')}
-            className={`px-4 py-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition-all ${
-              activeTab === 'friends'
-                ? 'border-fb-primary text-fb-primary'
-                : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-            }`}
-          >
-            <Users className="w-3.5 h-3.5" />
-            <span>Bạn bè</span>
-          </button>
-        </div>
+            <button
+              onClick={() => setActiveTab('friends')}
+              className={`px-4 py-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition-all ${
+                activeTab === 'friends'
+                  ? 'border-fb-primary text-fb-primary'
+                  : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              }`}
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>Bạn bè</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Thông báo trạng thái nếu đang chặn người dùng này */}
@@ -532,7 +534,15 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
       )}
 
       {/* Main Tab Content */}
-      {activeTab === 'friends' ? (
+      {isBlocked ? (
+        <div className="p-10 text-center bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark flex flex-col items-center justify-center gap-2 text-slate-500 text-xs">
+          <ShieldAlert className="w-10 h-10 text-amber-500 mb-1" />
+          <p className="font-semibold text-sm text-slate-800 dark:text-slate-200">Bài viết đã bị ẩn</p>
+          <p className="text-slate-500 dark:text-slate-400 max-w-md leading-relaxed">
+            Bạn đã chặn người dùng này nên không thể xem bài viết hoặc danh sách bạn bè của họ. Bấm nút <strong>Bỏ chặn</strong> phía trên nếu bạn muốn xem lại nội dung.
+          </p>
+        </div>
+      ) : activeTab === 'friends' ? (
         <ProfileFriendsFullTab
           targetUserId={targetId}
           isMyProfile={isMyProfile}

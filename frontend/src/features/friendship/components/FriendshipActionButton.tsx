@@ -58,6 +58,7 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
     queryClient.invalidateQueries({ queryKey: ['friends-count', targetUserId] });
     queryClient.invalidateQueries({ queryKey: ['mutual-friends', targetUserId] });
     queryClient.invalidateQueries({ queryKey: ['mutual-count', targetUserId] });
+    queryClient.invalidateQueries({ queryKey: ['posts', 'user', targetUserId] });
     queryClient.invalidateQueries({ queryKey: ['posts', 'feed'] });
   };
 
@@ -113,6 +114,15 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
     mutationFn: () => friendApi.blockUser(targetUserId),
     onSuccess: () => {
       toast.success(`Đã chặn ${targetUserName}`);
+      // Đồng bộ ngay lập tức trạng thái chặn vào cache
+      queryClient.setQueryData(['friendship-status', targetUserId], FriendshipStatus.BLOCKED_BY_ME);
+      // Xoá và reset cache bài viết của user bị chặn ngay tức thì
+      queryClient.setQueryData(['posts', 'user', targetUserId], { content: [], totalElements: 0, totalPages: 0, last: true });
+      queryClient.removeQueries({ queryKey: ['posts', 'user', targetUserId] });
+      queryClient.removeQueries({ queryKey: ['friends', targetUserId] });
+      queryClient.removeQueries({ queryKey: ['friends-count', targetUserId] });
+      queryClient.removeQueries({ queryKey: ['mutual-friends', targetUserId] });
+      queryClient.removeQueries({ queryKey: ['mutual-count', targetUserId] });
       invalidateFriendData();
       setConfirmModal({ type: null, title: '', description: '' });
     },
@@ -123,6 +133,7 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
     mutationFn: () => friendApi.unblockUser(targetUserId),
     onSuccess: () => {
       toast.success(`Đã bỏ chặn ${targetUserName}`);
+      queryClient.setQueryData(['friendship-status', targetUserId], FriendshipStatus.NONE);
       invalidateFriendData();
     },
     onError: () => toast.error('Không thể bỏ chặn người dùng'),
