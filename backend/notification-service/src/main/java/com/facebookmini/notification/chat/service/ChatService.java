@@ -5,6 +5,7 @@ import com.facebookmini.common.exception.BusinessException;
 import com.facebookmini.common.exception.ErrorCode;
 import com.facebookmini.common.util.Pageables;
 import com.facebookmini.notification.chat.dto.ChatMessageResponse;
+import com.facebookmini.notification.chat.dto.ConversationSummaryProjection;
 import com.facebookmini.notification.chat.dto.ConversationSummaryResponse;
 import com.facebookmini.notification.chat.dto.SendMessageRequest;
 import com.facebookmini.notification.chat.entity.ConversationClearedWatermark;
@@ -89,59 +90,21 @@ public class ChatService {
 
     @Transactional(readOnly = true)
     public List<ConversationSummaryResponse> getRecentConversations(String currentUserId) {
-        List<String> conversationIds = directMessageRepository.findConversationIdsByUserId(currentUserId);
-        Map<String, Instant> watermarkMap = watermarkRepository.findByUserId(currentUserId).stream()
-                .collect(Collectors.toMap(
-                        ConversationClearedWatermark::getConversationId,
-                        ConversationClearedWatermark::getClearedAt,
-                        (existing, replacement) -> existing.isAfter(replacement) ? existing : replacement
-                ));
+        // Loại bỏ hoàn toàn N+1 query: 1 câu Native SQL với Window Function ROW_NUMBER()
+        // kết hợp LEFT JOIN conversation_cleared_watermarks
+        List<ConversationSummaryProjection> projections = directMessageRepository
+                .findRecentConversationSummaries(currentUserId);
 
-        List<ConversationSummaryResponse> summaries = new ArrayList<>();
-
-        for (String convId : conversationIds) {
-            String[] parts = convId.split("_");
-            if (parts.length != 2) continue;
-
-            String otherUserId = parts[0].equals(currentUserId) ? parts[1] : parts[0];
-            Instant clearedAt = watermarkMap.get(convId);
-
-            Optional<DirectMessage> lastMsgOpt;
-            long unreadCount;
-
-            if (clearedAt != null) {
-                lastMsgOpt = directMessageRepository
-                        .findFirstByConversationIdAndCreatedAtAfterOrderByCreatedAtDesc(convId, clearedAt);
-                if (lastMsgOpt.isEmpty()) {
-                    // Người dùng đã xóa cuộc trò chuyện và chưa có tin nhắn mới nào sau thời điểm đó
-                    continue;
-                }
-                unreadCount = directMessageRepository
-                        .countByConversationIdAndRecipientIdAndIsReadFalseAndCreatedAtAfter(convId, currentUserId, clearedAt);
-            } else {
-                lastMsgOpt = directMessageRepository
-                        .findFirstByConversationIdOrderByCreatedAtDesc(convId);
-                if (lastMsgOpt.isEmpty()) {
-                    continue;
-                }
-                unreadCount = directMessageRepository
-                        .countByConversationIdAndRecipientIdAndIsReadFalse(convId, currentUserId);
-            }
-
-            DirectMessage lastMsg = lastMsgOpt.get();
-            summaries.add(new ConversationSummaryResponse(
-                    convId,
-                    otherUserId,
-                    lastMsg.getContent(),
-                    lastMsg.getSenderId(),
-                    lastMsg.getCreatedAt(),
-                    unreadCount
-            ));
-        }
-
-        // Sắp xếp các cuộc trò chuyện theo tin nhắn gần nhất
-        summaries.sort(Comparator.comparing(ConversationSummaryResponse::lastMessageAt).reversed());
-        return summaries;
+        return projections.stream()
+                .map(p -> new ConversationSummaryResponse(
+                        p.getConversationId(),
+                        p.getOtherUserId(),
+                        p.getLastMessage(),
+                        p.getLastSenderId(),
+                        p.getLastMessageAt(),
+                        p.getUnreadCount() != null ? p.getUnreadCount() : 0L
+                ))
+                .toList();
     }
 
     @Transactional

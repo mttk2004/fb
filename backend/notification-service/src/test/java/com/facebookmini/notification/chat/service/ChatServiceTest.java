@@ -4,6 +4,7 @@ import com.facebookmini.common.dto.PagedResponse;
 import com.facebookmini.common.exception.BusinessException;
 import com.facebookmini.common.exception.ErrorCode;
 import com.facebookmini.notification.chat.dto.ChatMessageResponse;
+import com.facebookmini.notification.chat.dto.ConversationSummaryProjection;
 import com.facebookmini.notification.chat.dto.ConversationSummaryResponse;
 import com.facebookmini.notification.chat.dto.SendMessageRequest;
 import com.facebookmini.notification.chat.entity.ConversationClearedWatermark;
@@ -153,55 +154,31 @@ class ChatServiceTest {
     }
 
     @Test
-    @DisplayName("getRecentConversations should return sorted summaries with unread count")
+    @DisplayName("getRecentConversations should return mapped summaries from repository query without N+1")
     void testGetRecentConversations() {
-        when(directMessageRepository.findConversationIdsByUserId("user-1"))
-                .thenReturn(List.of("user-1_user-2"));
-        when(watermarkRepository.findByUserId("user-1")).thenReturn(List.of());
+        ConversationSummaryProjection projection = mock(ConversationSummaryProjection.class);
+        Instant now = Instant.now();
+        when(projection.getConversationId()).thenReturn("user-1_user-2");
+        when(projection.getOtherUserId()).thenReturn("user-2");
+        when(projection.getLastMessage()).thenReturn("Tin nhắn mới nhất");
+        when(projection.getLastSenderId()).thenReturn("user-2");
+        when(projection.getLastMessageAt()).thenReturn(now);
+        when(projection.getUnreadCount()).thenReturn(2L);
 
-        DirectMessage lastMsg = DirectMessage.builder()
-                .id("msg-10")
-                .conversationId("user-1_user-2")
-                .senderId("user-2")
-                .recipientId("user-1")
-                .content("Tin nhắn mới nhất")
-                .isRead(false)
-                .build();
-        lastMsg.setCreatedAt(Instant.now());
-
-        when(directMessageRepository.findFirstByConversationIdOrderByCreatedAtDesc("user-1_user-2"))
-                .thenReturn(Optional.of(lastMsg));
-        when(directMessageRepository.countByConversationIdAndRecipientIdAndIsReadFalse("user-1_user-2", "user-1"))
-                .thenReturn(2L);
+        when(directMessageRepository.findRecentConversationSummaries("user-1"))
+                .thenReturn(List.of(projection));
 
         List<ConversationSummaryResponse> summaries = chatService.getRecentConversations("user-1");
 
         assertEquals(1, summaries.size());
+        assertEquals("user-1_user-2", summaries.get(0).conversationId());
         assertEquals("user-2", summaries.get(0).otherUserId());
         assertEquals("Tin nhắn mới nhất", summaries.get(0).lastMessage());
+        assertEquals("user-2", summaries.get(0).lastSenderId());
+        assertEquals(now, summaries.get(0).lastMessageAt());
         assertEquals(2L, summaries.get(0).unreadCount());
-    }
 
-    @Test
-    @DisplayName("getRecentConversations should exclude conversation if cleared and no new messages")
-    void testGetRecentConversations_clearedConversationExcluded() {
-        Instant clearedAt = Instant.now();
-        ConversationClearedWatermark watermark = ConversationClearedWatermark.builder()
-                .conversationId("user-1_user-2")
-                .userId("user-1")
-                .clearedAt(clearedAt)
-                .build();
-
-        when(directMessageRepository.findConversationIdsByUserId("user-1"))
-                .thenReturn(List.of("user-1_user-2"));
-        when(watermarkRepository.findByUserId("user-1")).thenReturn(List.of(watermark));
-        when(directMessageRepository.findFirstByConversationIdAndCreatedAtAfterOrderByCreatedAtDesc(
-                eq("user-1_user-2"), eq(clearedAt)))
-                .thenReturn(Optional.empty());
-
-        List<ConversationSummaryResponse> summaries = chatService.getRecentConversations("user-1");
-
-        assertTrue(summaries.isEmpty());
+        verify(directMessageRepository).findRecentConversationSummaries("user-1");
     }
 
     @Test
