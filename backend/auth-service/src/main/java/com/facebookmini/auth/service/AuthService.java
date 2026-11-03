@@ -445,7 +445,7 @@ public class AuthService {
     }
 
     public void forgotPassword(ForgotPasswordRequest request) {
-        String email = request.email().trim().toLowerCase();
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
         log.info("Xử lý yêu cầu quên mật khẩu cho email: {}", email);
 
         // 1. Kiểm tra giới hạn tần suất gửi OTP (Cooldown 60 giây)
@@ -486,7 +486,7 @@ public class AuthService {
 
     @Transactional
     public void resetPassword(ResetPasswordRequest request) {
-        String email = request.email().trim().toLowerCase();
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
         String inputOtp = request.otp().trim();
         log.info("Xử lý đặt lại mật khẩu bằng mã OTP cho email: {}", email);
 
@@ -553,7 +553,7 @@ public class AuthService {
 
     @Transactional
     public void verifyEmail(VerifyEmailRequest request) {
-        String email = request.email().trim().toLowerCase();
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
         String inputOtp = request.otp().trim();
         log.info("Xử lý kích hoạt tài khoản bằng mã OTP cho email: {}", email);
 
@@ -636,7 +636,7 @@ public class AuthService {
     }
 
     public void resendVerification(ResendVerificationRequest request) {
-        String email = request.email().trim().toLowerCase();
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
         log.info("Xử lý yêu cầu gửi lại OTP kích hoạt tài khoản cho email: {}", email);
 
         // 1. Kiểm tra giới hạn tần suất gửi OTP (Cooldown 60 giây)
@@ -663,7 +663,7 @@ public class AuthService {
     }
 
     public void generateAndSendVerificationOtp(String email) {
-        String normalizedEmail = email.trim().toLowerCase();
+        String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
 
         // 1. Tạo mã OTP ngẫu nhiên 6 chữ số bằng CSPRNG (Cryptographically Secure)
         String otp = generateSecureOtp();

@@ -130,8 +130,8 @@ services:
       NOTIFICATION_SERVICE_URL: http://notification-service:8086
       NOTIFICATION_WS_URL: ws://notification-service:8086
       SEARCH_SERVICE_URL: http://search-service:8087
-      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:-fb-mini-internal-secret-token-key-2026-very-secure}
-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:?INTERNAL_GATEWAY_SECRET must be provided in production}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY must be provided in production}
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/actuator/health || exit 1"]
       interval: 10s
@@ -176,8 +176,8 @@ services:
       SPRING_DATA_REDIS_PORT: 6379
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:-fb-mini-internal-secret-token-key-2026-very-secure}
-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:?INTERNAL_GATEWAY_SECRET must be provided in production}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY must be provided in production}
       SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-}
       SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-587}
       SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}
@@ -214,7 +214,7 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       FRIENDSHIP_SERVICE_URL: http://friendship-service:8083
-      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:-fb-mini-internal-secret-token-key-2026-very-secure}
+      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:?INTERNAL_GATEWAY_SECRET must be provided in production}
       VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-CGXZLS0Z}
       VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-XNBCJFAKAZQSGTARRLGCHVZWCIOIGSHN}
       VNPAY_URL: ${VNPAY_URL:-https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
@@ -247,7 +247,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/facebook_mini_db
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
-      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:-fb-mini-internal-secret-token-key-2026-very-secure}
+      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:?INTERNAL_GATEWAY_SECRET must be provided in production}
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8083/actuator/health || exit 1"]
       interval: 10s
@@ -281,7 +281,7 @@ services:
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
       FRIENDSHIP_SERVICE_URL: http://friendship-service:8083
-      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:-fb-mini-internal-secret-token-key-2026-very-secure}
+      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:?INTERNAL_GATEWAY_SECRET must be provided in production}
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8084/actuator/health || exit 1"]
       interval: 10s
@@ -309,7 +309,7 @@ services:
       MINIO_PUBLIC_URL: http://localhost:9000
       MINIO_ACCESS_KEY: kiet_admin
       MINIO_SECRET_KEY: password123
-      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:-fb-mini-internal-secret-token-key-2026-very-secure}
+      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:?INTERNAL_GATEWAY_SECRET must be provided in production}
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8085/actuator/health || exit 1"]
       interval: 10s
@@ -340,8 +340,8 @@ services:
       SPRING_DATA_REDIS_PORT: 6379
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:-fb-mini-internal-secret-token-key-2026-very-secure}
-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:?INTERNAL_GATEWAY_SECRET must be provided in production}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY must be provided in production}
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8086/actuator/health || exit 1"]
       interval: 10s
@@ -370,7 +370,7 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       FRIENDSHIP_SERVICE_URL: http://friendship-service:8083
-      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:-fb-mini-internal-secret-token-key-2026-very-secure}
+      INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:?INTERNAL_GATEWAY_SECRET must be provided in production}
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8087/actuator/health || exit 1"]
       interval: 10s

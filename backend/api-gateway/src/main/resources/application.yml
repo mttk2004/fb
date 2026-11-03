@@ -87,7 +87,7 @@ spring:
 
 application:
   security:
-    internal-secret: ${INTERNAL_GATEWAY_SECRET:fb-mini-internal-secret-token-key-2026-very-secure}
+    internal-secret: ${INTERNAL_GATEWAY_SECRET:}
     jwt:
       secret-key: ${JWT_SECRET_KEY}
       access-token-expiration: ${JWT_ACCESS_TOKEN_EXPIRATION:900000}

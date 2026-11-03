@@ -27,6 +27,7 @@ import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
 import java.nio.charset.StandardCharsets;
+import jakarta.annotation.PostConstruct;
 
 @Component
 @RequiredArgsConstructor
@@ -40,8 +41,18 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
     private final ObjectMapper objectMapper;
     private final ReactiveStringRedisTemplate redisTemplate;
 
-    @Value("${application.security.internal-secret:${INTERNAL_GATEWAY_SECRET:fb-mini-internal-secret-token-key-2026-very-secure}}")
+    @Value("${application.security.internal-secret:${INTERNAL_GATEWAY_SECRET:}}")
     private String internalSecret;
+
+    @PostConstruct
+    public void validateInternalSecret() {
+        if (internalSecret == null || internalSecret.isBlank()) {
+            throw new IllegalStateException(
+                    "Lỗi bảo mật nghiêm trọng: Biến môi trường INTERNAL_GATEWAY_SECRET (hoặc thuộc tính application.security.internal-secret) chưa được cấu hình cho API Gateway. " +
+                    "Gateway từ chối khởi động để tránh rủi ro an ninh!"
+            );
+        }
+    }
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {

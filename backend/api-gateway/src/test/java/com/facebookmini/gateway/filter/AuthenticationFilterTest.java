@@ -149,4 +149,24 @@ class AuthenticationFilterTest {
 
         assertThat(exchange.getResponse().getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
+
+    @Test
+    void validateInternalSecret_shouldThrowException_whenSecretIsBlankOrNull() {
+        ReflectionTestUtils.setField(authenticationFilter, "internalSecret", "");
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> authenticationFilter.validateInternalSecret())
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("INTERNAL_GATEWAY_SECRET");
+
+        ReflectionTestUtils.setField(authenticationFilter, "internalSecret", null);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> authenticationFilter.validateInternalSecret())
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("INTERNAL_GATEWAY_SECRET");
+    }
+
+    @Test
+    void validateInternalSecret_shouldPass_whenSecretIsConfigured() {
+        ReflectionTestUtils.setField(authenticationFilter, "internalSecret", "valid-secret-key");
+        org.assertj.core.api.Assertions.assertThatCode(() -> authenticationFilter.validateInternalSecret())
+                .doesNotThrowAnyException();
+    }
 }
