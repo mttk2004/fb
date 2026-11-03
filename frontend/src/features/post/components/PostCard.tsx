@@ -158,10 +158,13 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
             src={post.author?.avatarUrl}
             name={authorName}
             size="md"
+            isVerified={post.author?.isVerified}
           />
           <div>
-            <h3 className="font-semibold text-sm text-slate-900 dark:text-slate-100 group-hover:underline leading-tight flex items-center gap-1">
-              <span>{authorName}</span>
+            <h3 className="font-semibold text-sm text-slate-900 dark:text-slate-100 group-hover:underline leading-tight flex items-center gap-1.5">
+              <span className={post.author?.isVerified ? 'font-bold text-slate-900 dark:text-white' : ''}>
+                {authorName}
+              </span>
               {post.author?.isVerified && <VerifiedBadge size="sm" />}
             </h3>
             <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-0.5">

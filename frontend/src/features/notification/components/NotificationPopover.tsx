@@ -184,6 +184,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
                     src={notif.actor?.avatarUrl}
                     name={notif.actor?.fullName || 'User'}
                     size="md"
+                    isVerified={notif.actor?.isVerified}
                   />
                   {getActionIcon(notif.type)}
                 </div>

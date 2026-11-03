@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Users, Sparkles, Loader2, UserCheck, Search, LogIn } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
+import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { friendApi } from '@/features/friendship/api/friendApi';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 import { FriendProfileItem } from '@/types';
@@ -167,11 +168,13 @@ export const ProfileFriendsFullTab: React.FC<ProfileFriendsFullTabProps> = ({
                   src={friend.avatarUrl}
                   name={friend.displayName}
                   size="md"
+                  isVerified={friend.isVerified}
                   className="group-hover:ring-2 group-hover:ring-fb-primary transition-all shrink-0"
                 />
                 <div className="min-w-0">
-                  <p className="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate group-hover:text-fb-primary transition-colors">
-                    {friend.displayName}
+                  <p className="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">
+                    <span className="truncate">{friend.displayName}</span>
+                    <VerifiedBadge isVerified={friend.isVerified} size="xs" />
                   </p>
                   <p className="text-caption text-slate-400 truncate">
                     Xem trang cá nhân

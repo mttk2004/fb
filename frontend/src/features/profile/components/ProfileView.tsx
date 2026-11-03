@@ -325,6 +325,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
                   }
                 }}
                 className={`w-32 h-32 sm:w-36 sm:h-36 rounded-full border-4 border-surface-light dark:border-surface-dark overflow-hidden bg-slate-200 shadow-md flex items-center justify-center ${
+                  profile?.isVerified ? 'ring-4 ring-fb-primary/80 ring-offset-2 ring-offset-surface-light dark:ring-offset-surface-dark shadow-xl' : ''
+                } ${
                   profile?.avatarUrl ? 'cursor-pointer hover:ring-2 hover:ring-fb-primary transition-all' : ''
                 }`}
                 title={profile?.avatarUrl ? 'Nhấp để xem ảnh đại diện phóng to' : undefined}
@@ -333,6 +335,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
                   src={profile?.avatarUrl}
                   name={profile?.fullName || 'User'}
                   size="2xl"
+                  isVerified={profile?.isVerified}
                   className="w-full h-full"
                 />
               </div>
@@ -417,14 +420,23 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
           {/* User Bio & Meta */}
           <div className="mt-3 text-center sm:text-left space-y-1.5">
             <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
-              <div className="flex items-center justify-center sm:justify-start gap-1.5">
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-                  {profile?.fullName}
+              <div className="flex items-center justify-center sm:justify-start gap-2">
+                <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                  <span>{profile?.fullName}</span>
+                  {profile?.isVerified && <VerifiedBadge size="lg" />}
                 </h1>
-                {profile?.isVerified && <VerifiedBadge size="lg" />}
               </div>
               <p className="text-xs text-slate-400 font-medium">@{profile?.username}</p>
             </div>
+
+            {profile?.isVerified && (
+              <div className="flex items-center justify-center sm:justify-start pt-0.5">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/50 dark:to-indigo-950/40 text-fb-primary border border-blue-200/80 dark:border-blue-800/80 shadow-xs">
+                  <BadgeCheck className="w-4 h-4 fill-fb-primary text-white" />
+                  <span>Tài khoản chính chủ đã xác minh (Meta Verified)</span>
+                </span>
+              </div>
+            )}
 
             {/* Friends count summary */}
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs text-slate-500 font-medium pt-0.5">

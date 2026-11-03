@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { UserPlus, Check, X } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
+import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { friendApi } from '@/features/friendship/api/friendApi';
 import { MutualFriendsHover } from '@/features/friendship/components/MutualFriendsHover';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
@@ -85,10 +86,11 @@ export const RightSidebar: React.FC = () => {
                   onClick={() => navigate(`/profile/${req.friend.username || req.friend.id}`)}
                   className="flex items-center gap-3 cursor-pointer group"
                 >
-                  <Avatar src={req.friend.avatarUrl} name={req.friend.fullName} size="md" />
+                  <Avatar src={req.friend.avatarUrl} name={req.friend.fullName} size="md" isVerified={req.friend.isVerified} />
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate group-hover:underline">
-                      {req.friend.fullName}
+                    <p className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate group-hover:underline flex items-center gap-1">
+                      <span className="truncate">{req.friend.fullName}</span>
+                      <VerifiedBadge isVerified={req.friend.isVerified} size="xs" />
                     </p>
                     <div onClick={(e) => e.stopPropagation()} className="text-xs">
                       <MutualFriendsHover
@@ -139,10 +141,11 @@ export const RightSidebar: React.FC = () => {
                   onClick={() => navigate(`/profile/${sug.friend.username || sug.friend.id}`)}
                   className="flex items-center gap-2.5 min-w-0 cursor-pointer group flex-1"
                 >
-                  <Avatar src={sug.friend.avatarUrl} name={sug.friend.fullName} size="sm" />
+                  <Avatar src={sug.friend.avatarUrl} name={sug.friend.fullName} size="sm" isVerified={sug.friend.isVerified} />
                   <div className="min-w-0">
-                    <p className="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate group-hover:underline">
-                      {sug.friend.fullName}
+                    <p className="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate group-hover:underline flex items-center gap-1">
+                      <span className="truncate">{sug.friend.fullName}</span>
+                      <VerifiedBadge isVerified={sug.friend.isVerified} size="xs" />
                     </p>
                     <div onClick={(e) => e.stopPropagation()} className="text-caption">
                       <MutualFriendsHover
@@ -184,9 +187,11 @@ export const RightSidebar: React.FC = () => {
                 name={c.friend.fullName}
                 size="sm"
                 isOnline
+                isVerified={c.friend.isVerified}
               />
-              <span className="text-sm font-medium text-slate-800 dark:text-slate-200 truncate group-hover:underline">
-                {c.friend.fullName}
+              <span className="text-sm font-medium text-slate-800 dark:text-slate-200 truncate group-hover:underline flex items-center gap-1">
+                <span className="truncate">{c.friend.fullName}</span>
+                <VerifiedBadge isVerified={c.friend.isVerified} size="xs" />
               </span>
             </div>
           ))}

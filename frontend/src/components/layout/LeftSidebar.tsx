@@ -1,6 +1,7 @@
 import React from 'react';
 import { Home, Users, Bookmark, Settings, ShieldCheck, User } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
+import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 
 interface LeftSidebarProps {
@@ -41,9 +42,12 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
             : 'hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200'
         }`}
       >
-        <Avatar src={currentUser.avatarUrl} name={currentUser.fullName || currentUser.username} size="md" />
+        <Avatar src={currentUser.avatarUrl} name={currentUser.fullName || currentUser.username} size="md" isVerified={currentUser.isVerified} />
         <div className="min-w-0 flex-1">
-          <p className="font-semibold text-sm truncate">{currentUser.fullName || currentUser.username}</p>
+          <p className="font-semibold text-sm truncate flex items-center gap-1">
+            <span className="truncate">{currentUser.fullName || currentUser.username}</span>
+            {currentUser.isVerified && <VerifiedBadge size="sm" />}
+          </p>
           <p className="text-xs text-slate-500 truncate">@{currentUser.username}</p>
         </div>
       </button>

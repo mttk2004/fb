@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ThumbsUp } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { Avatar } from '@/components/ui/Avatar';
+import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { postApi } from '@/features/post/api/postApi';
 import { UserSummary } from '@/types';
 
@@ -59,14 +60,15 @@ export const PostLikesModal: React.FC<PostLikesModalProps> = ({ postId, isOpen, 
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="relative">
-                    <Avatar src={user.avatarUrl || undefined} name={user.displayName || user.fullName} size="md" />
+                    <Avatar src={user.avatarUrl || undefined} name={user.displayName || user.fullName} size="md" isVerified={user.isVerified} />
                     <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-fb-primary text-white flex items-center justify-center">
                       <ThumbsUp className="w-2.5 h-2.5" />
                     </span>
                   </div>
                   <div className="min-w-0">
-                    <p className="text-body-sm font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:text-fb-primary transition-colors">
-                      {user.displayName || user.fullName}
+                    <p className="text-body-sm font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">
+                      <span className="truncate">{user.displayName || user.fullName}</span>
+                      <VerifiedBadge isVerified={user.isVerified} size="xs" />
                     </p>
                     {user.username && (
                       <p className="text-micro text-slate-400 truncate">@{user.username}</p>

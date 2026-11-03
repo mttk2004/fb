@@ -209,7 +209,7 @@ export const FriendRequestsList: React.FC = () => {
                       onClick={() => navigate(`/profile/${req.friend.username || req.friend.id}`)}
                       className="cursor-pointer hover:opacity-90 transition-opacity shrink-0"
                     >
-                      <Avatar src={req.friend.avatarUrl} name={req.friend.fullName} size="lg" />
+                      <Avatar src={req.friend.avatarUrl} name={req.friend.fullName} size="lg" isVerified={req.friend.isVerified} />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div
@@ -279,7 +279,7 @@ export const FriendRequestsList: React.FC = () => {
                     onClick={() => navigate(`/profile/${req.friend.username || req.friend.id}`)}
                     className="flex items-center gap-3 cursor-pointer group min-w-0 flex-1"
                   >
-                    <Avatar src={req.friend.avatarUrl} name={req.friend.fullName} size="md" />
+                    <Avatar src={req.friend.avatarUrl} name={req.friend.fullName} size="md" isVerified={req.friend.isVerified} />
                     <div className="min-w-0">
                       <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">
                         <span className="truncate">{req.friend.fullName}</span>
@@ -330,7 +330,7 @@ export const FriendRequestsList: React.FC = () => {
                     onClick={() => navigate(`/profile/${item.friend.username || item.friend.id}`)}
                     className="flex items-center gap-3 min-w-0 cursor-pointer group"
                   >
-                    <Avatar src={item.friend.avatarUrl} name={item.friend.fullName} size="md" isOnline />
+                    <Avatar src={item.friend.avatarUrl} name={item.friend.fullName} size="md" isOnline isVerified={item.friend.isVerified} />
                     <div className="min-w-0">
                       <div className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate group-hover:underline group-hover:text-fb-primary transition-colors flex items-center gap-1">
                         <span className="truncate">{item.friend.fullName}</span>
@@ -369,7 +369,7 @@ export const FriendRequestsList: React.FC = () => {
                   onClick={() => navigate(`/profile/${sug.friend.username || sug.friend.id}`)}
                   className="cursor-pointer hover:opacity-90 transition-opacity shrink-0"
                 >
-                  <Avatar src={sug.friend.avatarUrl} name={sug.friend.fullName} size="md" />
+                  <Avatar src={sug.friend.avatarUrl} name={sug.friend.fullName} size="md" isVerified={sug.friend.isVerified} />
                 </div>
                 <div className="min-w-0">
                   <div
@@ -426,7 +426,7 @@ export const FriendRequestsList: React.FC = () => {
                     onClick={() => navigate(`/profile/${item.friend.username || item.friend.id}`)}
                     className="flex items-center gap-3 cursor-pointer group min-w-0 flex-1"
                   >
-                    <Avatar src={item.friend.avatarUrl} name={item.friend.displayName || item.friend.fullName} size="md" />
+                    <Avatar src={item.friend.avatarUrl} name={item.friend.displayName || item.friend.fullName} size="md" isVerified={item.friend.isVerified} />
                     <div className="min-w-0">
                       <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">
                         <span className="truncate">{item.friend.displayName || item.friend.fullName}</span>

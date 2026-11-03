@@ -34,7 +34,7 @@ export const AuthLayout: React.FC = () => {
         {/* Left Side: Brand & Hero Description */}
         <div className="w-full lg:w-1/2 text-center lg:text-left space-y-4 max-w-lg lg:max-w-none">
           <div className="inline-flex items-center gap-3">
-            <div className="w-12 h-12 rounded-full bg-fb-primary text-white flex items-center justify-center font-bold text-3xl shadow-md">
+            <div className="w-12 h-12 rounded-full bg-fb-primary text-white flex items-center justify-center font-black text-[38px] leading-none pt-1 pr-0.5 shadow-md">
               f
             </div>
             <h1 className="font-bold text-3xl sm:text-4xl tracking-tight text-fb-primary">

@@ -127,7 +127,7 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
                     conv.unreadCount > 0 ? 'bg-blue-50/50 dark:bg-blue-950/20 font-semibold' : ''
                   }`}
                 >
-                  <Avatar src={avatarUrl || undefined} name={displayName} size="md" />
+                  <Avatar src={avatarUrl || undefined} name={displayName} size="md" isVerified={profile?.isVerified} />
                   <div className="flex-1 min-w-0 pr-6">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1 min-w-0 pr-2">

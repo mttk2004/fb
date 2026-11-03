@@ -118,7 +118,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
           onClick={() => navigate(`/profile/${comment.author?.username || commentAuthorId}`)}
           className="cursor-pointer shrink-0"
         >
-          <Avatar src={comment.author?.avatarUrl} name={authorName} size="sm" />
+          <Avatar src={comment.author?.avatarUrl} name={authorName} size="sm" isVerified={comment.author?.isVerified} />
         </div>
 
         <div className="flex-1">
@@ -156,10 +156,12 @@ export const CommentItem: React.FC<CommentItemProps> = ({
             <div className="inline-block px-3 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800/90 text-slate-800 dark:text-slate-200">
               <span
                 onClick={() => navigate(`/profile/${comment.author?.username || commentAuthorId}`)}
-                className="font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1 cursor-pointer hover:underline"
+                className={`font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1 cursor-pointer hover:underline ${
+                  comment.author?.isVerified ? 'font-bold text-slate-900 dark:text-white' : ''
+                }`}
               >
                 <span>{authorName}</span>
-                {comment.author?.isVerified && <VerifiedBadge size="sm" />}
+                {comment.author?.isVerified && <VerifiedBadge size="xs" />}
               </span>
               <p className="mt-0.5 whitespace-pre-wrap">{comment.content}</p>
             </div>
@@ -280,7 +282,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                     onClick={() => navigate(`/profile/${reply.author?.username || replyAuthorId}`)}
                     className="cursor-pointer shrink-0"
                   >
-                    <Avatar src={reply.author?.avatarUrl} name={replyAuthorName} size="xs" />
+                    <Avatar src={reply.author?.avatarUrl} name={replyAuthorName} size="xs" isVerified={reply.author?.isVerified} />
                   </div>
                   <div className="flex-1">
                     {editingReplyId === reply.id ? (
@@ -313,10 +315,12 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                       <div className="inline-block px-3 py-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800/90 text-slate-800 dark:text-slate-200">
                         <span
                           onClick={() => navigate(`/profile/${reply.author?.username || replyAuthorId}`)}
-                          className="font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1 cursor-pointer hover:underline"
+                          className={`font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1 cursor-pointer hover:underline ${
+                            reply.author?.isVerified ? 'font-bold text-slate-900 dark:text-white' : ''
+                          }`}
                         >
                           <span>{replyAuthorName}</span>
-                          {reply.author?.isVerified && <VerifiedBadge size="sm" />}
+                          {reply.author?.isVerified && <VerifiedBadge size="xs" />}
                         </span>
                         <p className="mt-0.5 whitespace-pre-wrap">{reply.content}</p>
                       </div>

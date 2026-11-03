@@ -131,12 +131,12 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     <header className="sticky top-0 z-40 h-14 bg-surface-light dark:bg-surface-dark border-b border-divider-light/60 dark:border-divider-dark px-4 shadow-xs">
       <div className="max-w-7xl mx-auto h-full flex items-center justify-between gap-4">
         {/* Left: Brand Logo & Search */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-6 lg:gap-8">
           <div
             onClick={() => setActiveTab('feed')}
-            className="flex items-center gap-2 cursor-pointer select-none shrink-0"
+            className="flex items-center gap-2.5 cursor-pointer select-none shrink-0 group"
           >
-            <div className="w-10 h-10 rounded-full bg-fb-primary text-white flex items-center justify-center font-bold text-2xl shadow-sm">
+            <div className="w-10 h-10 rounded-full bg-fb-primary text-white flex items-center justify-center font-black text-[32px] leading-none pt-1 pr-0.5 shadow-sm group-hover:brightness-105 transition-all">
               f
             </div>
             <span className="font-bold text-xl tracking-tight text-fb-primary hidden sm:inline">
@@ -209,7 +209,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                           onClick={() => handleUserClick(user.username || user.userId || user.id)}
                           className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
                         >
-                          <Avatar src={user.avatarUrl} name={user.fullName || user.username} size="sm" />
+                          <Avatar src={user.avatarUrl} name={user.fullName || user.username} size="sm" isVerified={user.isVerified} />
                           <div className="min-w-0 flex-1">
                             <p className="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate flex items-center gap-1">
                               <span className="truncate">{user.fullName || user.username}</span>
@@ -357,7 +357,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                 onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
                 className="flex items-center gap-1.5 p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               >
-                <Avatar src={currentUser.avatarUrl} name={currentUser.fullName || currentUser.username} size="sm" isOnline />
+                <Avatar src={currentUser.avatarUrl} name={currentUser.fullName || currentUser.username} size="sm" isOnline isVerified={currentUser.isVerified} />
                 <ChevronDown className="w-3.5 h-3.5 text-slate-500 hidden sm:block" />
               </button>
 
@@ -373,7 +373,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                       }}
                       className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
                     >
-                      <Avatar src={currentUser.avatarUrl} name={currentUser.fullName || currentUser.username} size="md" />
+                      <Avatar src={currentUser.avatarUrl} name={currentUser.fullName || currentUser.username} size="md" isVerified={currentUser.isVerified} />
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate flex items-center gap-1">
                           <span className="truncate">{currentUser.fullName || currentUser.username}</span>
