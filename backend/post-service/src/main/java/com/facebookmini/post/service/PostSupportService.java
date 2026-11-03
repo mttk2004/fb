@@ -52,7 +52,13 @@ public class PostSupportService {
 
     public AuthorSummary resolveAuthorSummary(String userId) {
         return authorProfileCacheRepository.findById(userId)
-                .map(cache -> new AuthorSummary(cache.getUserId(), cache.getEffectiveDisplayName(), cache.getAvatarUrl(), Boolean.TRUE.equals(cache.getIsVerified())))
+                .map(cache -> new AuthorSummary(
+                        cache.getUserId(),
+                        cache.getUsername(),
+                        cache.getEffectiveDisplayName(),
+                        cache.getAvatarUrl(),
+                        Boolean.TRUE.equals(cache.getIsVerified())
+                ))
                 .orElseGet(() -> AuthorSummary.defaultFor(userId));
     }
 
@@ -63,7 +69,13 @@ public class PostSupportService {
         return authorProfileCacheRepository.findByUserIdIn(userIds).stream()
                 .collect(Collectors.toMap(
                         AuthorProfileCache::getUserId,
-                        cache -> new AuthorSummary(cache.getUserId(), cache.getEffectiveDisplayName(), cache.getAvatarUrl(), Boolean.TRUE.equals(cache.getIsVerified()))
+                        cache -> new AuthorSummary(
+                                cache.getUserId(),
+                                cache.getUsername(),
+                                cache.getEffectiveDisplayName(),
+                                cache.getAvatarUrl(),
+                                Boolean.TRUE.equals(cache.getIsVerified())
+                        )
                 ));
     }
 

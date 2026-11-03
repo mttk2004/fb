@@ -24,6 +24,9 @@ public class AuthorProfileCache {
     @Column(name = "user_id")
     private String userId;
 
+    @Column(name = "username")
+    private String username;
+
     @Column(name = "display_name", nullable = false)
     private String displayName;
 

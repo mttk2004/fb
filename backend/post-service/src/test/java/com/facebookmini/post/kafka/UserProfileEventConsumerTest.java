@@ -50,6 +50,7 @@ class UserProfileEventConsumerTest {
 
         AuthorProfileCache saved = captor.getValue();
         assertThat(saved.getUserId()).isEqualTo("user-1");
+        assertThat(saved.getUsername()).isEqualTo("kiet");
         assertThat(saved.getDisplayName()).isEqualTo("Kiet Nguyen");
         assertThat(saved.getAvatarUrl()).isEqualTo("https://avatar.png");
         assertThat(saved.getIsVerified()).isTrue();
