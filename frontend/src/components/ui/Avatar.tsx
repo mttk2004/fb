@@ -34,21 +34,21 @@ export const Avatar: React.FC<AvatarProps> = ({
   };
 
   const neonInsetClasses = {
-    xs: '-inset-[2px]',
-    sm: '-inset-[2px]',
-    md: '-inset-[2.5px]',
-    lg: '-inset-[3px]',
-    xl: '-inset-[3.5px]',
-    '2xl': '-inset-[4px]',
+    xs: '-inset-[1px]',
+    sm: '-inset-[1.5px]',
+    md: '-inset-[1.5px]',
+    lg: '-inset-[2px]',
+    xl: '-inset-[2.5px]',
+    '2xl': '-inset-[3px]',
   };
 
   const innerPaddingClasses = {
-    xs: 'p-[1px]',
-    sm: 'p-[1.5px]',
-    md: 'p-[1.5px]',
-    lg: 'p-[2px]',
-    xl: 'p-[2.5px]',
-    '2xl': 'p-[3px]',
+    xs: 'p-[0.5px]',
+    sm: 'p-[1px]',
+    md: 'p-[1px]',
+    lg: 'p-[1.5px]',
+    xl: 'p-[1.5px]',
+    '2xl': 'p-[2px]',
   };
 
   const showFallback = !src || hasError || (typeof src === 'string' && src.trim() === '');

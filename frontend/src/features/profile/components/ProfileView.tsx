@@ -316,7 +316,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
             {/* Avatar */}
             <div className="relative">
               {profile?.isVerified && (
-                <div className="absolute -inset-1 rounded-full overflow-hidden pointer-events-none z-0 neon-glow-lg">
+                <div className="absolute -inset-[2.5px] rounded-full overflow-hidden pointer-events-none z-0 neon-glow-lg">
                   <div className="w-[200%] h-[200%] -top-[50%] -left-[50%] absolute animate-neon-spin bg-[conic-gradient(from_0deg,#00f0ff,#0070f3,#7928ca,#ff0080,#ff4d4d,#00dfd8,#00f0ff)]" />
                 </div>
               )}

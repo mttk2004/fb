@@ -80,9 +80,9 @@ body {
 }
 
 .neon-glow-sm {
-  filter: drop-shadow(0 0 3px rgba(0, 240, 255, 0.6)) drop-shadow(0 0 6px rgba(255, 0, 128, 0.4));
+  filter: drop-shadow(0 0 2px rgba(0, 240, 255, 0.55)) drop-shadow(0 0 4.5px rgba(255, 0, 128, 0.35));
 }
 
 .neon-glow-lg {
-  filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.7)) drop-shadow(0 0 16px rgba(255, 0, 128, 0.5));
+  filter: drop-shadow(0 0 5px rgba(0, 240, 255, 0.6)) drop-shadow(0 0 10px rgba(255, 0, 128, 0.4));
 }

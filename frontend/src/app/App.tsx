@@ -20,6 +20,7 @@ import { VerifyPage } from '@/features/auth/pages/VerifyPage';
 import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { ChangePasswordPage } from '@/features/auth/pages/ChangePasswordPage';
+import { BlockedUsersPage } from '@/features/friendship/pages/BlockedUsersPage';
 import { PaymentResultPage } from '@/features/payment/pages/PaymentResultPage';
 import { ChatFloatingBox } from '@/features/chat/components/ChatFloatingBox';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -281,6 +282,22 @@ export const App: React.FC = () => {
                   <Navigate to={`/login?redirect=${encodeURIComponent('/change-password')}`} replace />
                 )
               }
+            />
+
+            {/* Blocked Users Settings Route */}
+            <Route
+              path="/settings/blocking"
+              element={
+                isAuthenticated ? (
+                  <BlockedUsersPage />
+                ) : (
+                  <Navigate to={`/login?redirect=${encodeURIComponent('/settings/blocking')}`} replace />
+                )
+              }
+            />
+            <Route
+              path="/blocked"
+              element={<Navigate to="/settings/blocking" replace />}
             />
 
             {/* Payment VNPay Result Route */}

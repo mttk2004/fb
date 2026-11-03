@@ -16,6 +16,7 @@ import {
   KeyRound,
   FileText,
   BadgeCheck,
+  ShieldAlert,
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
@@ -423,6 +424,17 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                     >
                       <KeyRound className="w-4 h-4" />
                       Đổi mật khẩu
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        setIsUserMenuOpen(false);
+                        navigate('/settings/blocking');
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                    >
+                      <ShieldAlert className="w-4 h-4" />
+                      Quản lý chặn
                     </button>
 
                     <button
