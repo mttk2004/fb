@@ -29,7 +29,7 @@ import { ChatConversationsPopover } from '@/features/chat/components/ChatConvers
 import { chatApi } from '@/features/chat/api/chatApi';
 import { friendApi } from '@/features/friendship/api/friendApi';
 import { searchApi, UserSearchResult } from '@/features/search/api/searchApi';
-import { formatRelativeTime } from '@/lib/utils';
+import { formatRelativeTime, cn } from '@/lib/utils';
 
 interface TopNavbarProps {
   activeTab: 'feed' | 'friends' | 'profile' | 'none';
@@ -152,7 +152,13 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => setIsSearchFocused(true)}
-              placeholder="Tìm kiếm người dùng..."
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && searchQuery.trim()) {
+                  setIsSearchFocused(false);
+                  navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+                }
+              }}
+              placeholder="Tìm kiếm người dùng hoặc bài viết..."
               className="w-full h-9 pl-9 pr-8 rounded-full bg-slate-100 dark:bg-slate-800 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 border-none focus:outline-hidden focus:ring-2 focus:ring-fb-primary/40 transition-all"
             />
             {searchQuery && (
@@ -210,11 +216,13 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                           onClick={() => handleUserClick(user.username || user.userId || user.id)}
                           className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
                         >
-                          <Avatar src={user.avatarUrl} name={user.fullName || user.username} size="sm" isVerified={user.isVerified} />
+                          <Avatar src={user.avatarUrl} name={user.fullName || user.username} size="sm" isVerified={Boolean(user.isVerified)} />
                           <div className="min-w-0 flex-1">
                             <p className="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate flex items-center gap-1">
-                              <span className="truncate">{user.fullName || user.username}</span>
-                              {user.isVerified && <VerifiedBadge size="sm" />}
+                              <span className={cn('truncate', Boolean(user.isVerified) && 'font-bold text-slate-900 dark:text-white')}>
+                                {user.fullName || user.username}
+                              </span>
+                              {Boolean(user.isVerified) && <VerifiedBadge size="sm" />}
                             </p>
                             <p className="text-micro text-slate-500 truncate">@{user.username}</p>
                           </div>
@@ -250,6 +258,21 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                       ))
                     )
                   )}
+
+                  {/* View all results button */}
+                  <div className="pt-2 mt-2 border-t border-divider-light/60 dark:border-divider-dark">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsSearchFocused(false);
+                        navigate(`/search?q=${encodeURIComponent(debouncedQuery)}`);
+                      }}
+                      className="w-full py-1.5 px-2 rounded-lg text-xs font-semibold text-fb-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Search className="w-3.5 h-3.5" />
+                      <span>Xem tất cả kết quả cho "{debouncedQuery}"</span>
+                    </button>
+                  </div>
                 </div>
               </>
             )}

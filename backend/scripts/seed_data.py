@@ -541,7 +541,8 @@ def main():
                 "userId": u['user_id'],
                 "username": u['username'],
                 "fullName": u['full_name'],
-                "avatarUrl": u['avatar_url']
+                "avatarUrl": u['avatar_url'],
+                "isVerified": u.get('is_verified', False)
             }
             req = urllib.request.Request(
                 f"{ES_URL}/users/_doc/{u['user_id']}",

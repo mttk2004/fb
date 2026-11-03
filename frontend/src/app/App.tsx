@@ -21,6 +21,7 @@ import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { ChangePasswordPage } from '@/features/auth/pages/ChangePasswordPage';
 import { BlockedUsersPage } from '@/features/friendship/pages/BlockedUsersPage';
+import { SearchPage } from '@/features/search/pages/SearchPage';
 import { PaymentResultPage } from '@/features/payment/pages/PaymentResultPage';
 import { ChatFloatingBox } from '@/features/chat/components/ChatFloatingBox';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -299,6 +300,9 @@ export const App: React.FC = () => {
               path="/blocked"
               element={<Navigate to="/settings/blocking" replace />}
             />
+
+            {/* Search Route */}
+            <Route path="/search" element={<SearchPage />} />
 
             {/* Payment VNPay Result Route */}
             <Route
