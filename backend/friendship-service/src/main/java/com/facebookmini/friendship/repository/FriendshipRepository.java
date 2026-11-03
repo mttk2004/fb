@@ -31,7 +31,8 @@ public interface FriendshipRepository extends JpaRepository<Friendship, String> 
             CASE WHEN f.requesterId = :userId THEN f.receiverId ELSE f.requesterId END,
             c.username,
             COALESCE(c.displayName, 'Người dùng'),
-            c.avatarUrl
+            c.avatarUrl,
+            COALESCE(c.isVerified, false)
         )
         FROM Friendship f
         LEFT JOIN UserProfileCache c ON c.userId = CASE
@@ -59,7 +60,8 @@ public interface FriendshipRepository extends JpaRepository<Friendship, String> 
             f.requesterId,
             c.username,
             COALESCE(c.displayName, 'Người dùng'),
-            c.avatarUrl
+            c.avatarUrl,
+            COALESCE(c.isVerified, false)
         )
         FROM Friendship f
         LEFT JOIN UserProfileCache c ON c.userId = f.requesterId
@@ -84,7 +86,8 @@ public interface FriendshipRepository extends JpaRepository<Friendship, String> 
             f.receiverId,
             c.username,
             COALESCE(c.displayName, 'Người dùng'),
-            c.avatarUrl
+            c.avatarUrl,
+            COALESCE(c.isVerified, false)
         )
         FROM Friendship f
         LEFT JOIN UserProfileCache c ON c.userId = f.receiverId
@@ -102,7 +105,8 @@ public interface FriendshipRepository extends JpaRepository<Friendship, String> 
             CASE WHEN f.requesterId = :userId THEN f.receiverId ELSE f.requesterId END,
             c.username,
             COALESCE(c.displayName, 'Người dùng'),
-            c.avatarUrl
+            c.avatarUrl,
+            COALESCE(c.isVerified, false)
         )
         FROM Friendship f
         LEFT JOIN UserProfileCache c ON c.userId = (CASE WHEN f.requesterId = :userId THEN f.receiverId ELSE f.requesterId END)
@@ -120,7 +124,8 @@ public interface FriendshipRepository extends JpaRepository<Friendship, String> 
             CASE WHEN f1.requesterId = :user1 THEN f1.receiverId ELSE f1.requesterId END,
             c.username,
             COALESCE(c.displayName, 'Người dùng'),
-            c.avatarUrl
+            c.avatarUrl,
+            COALESCE(c.isVerified, false)
         )
         FROM Friendship f1
         JOIN Friendship f2 ON (
@@ -221,6 +226,7 @@ public interface FriendshipRepository extends JpaRepository<Friendship, String> 
             c.username AS username,
             COALESCE(c.display_name, 'Người dùng') AS display_name,
             c.avatar_url AS avatar_url,
+            COALESCE(c.is_verified, false) AS is_verified,
             COALESCE(fof.mutual_count, 0) AS mutual_friends_count
         FROM user_profiles_cache c
         LEFT JOIN fof ON fof.candidate_id = c.user_id

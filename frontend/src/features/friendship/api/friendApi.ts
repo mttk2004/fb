@@ -11,6 +11,7 @@ const normalizeFriend = (raw: any): FriendResponse => {
       fullName: raw.friend?.fullName || raw.displayName || 'Người dùng',
       displayName: raw.displayName || raw.friend?.fullName || 'Người dùng',
       avatarUrl: raw.friend?.avatarUrl || raw.avatarUrl,
+      isVerified: raw.friend?.isVerified !== undefined ? raw.friend.isVerified : Boolean(raw.isVerified),
     },
     status: raw.status || FriendshipStatus.ACCEPTED,
     mutualFriendsCount:

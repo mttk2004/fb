@@ -20,6 +20,7 @@ public class UserProfileCache {
     private String username;
     private String displayName;
     private String avatarUrl;
+    private Boolean isVerified = false;
     private Instant updatedAt = Instant.now();
 
     public String getEffectiveDisplayName() {

@@ -32,6 +32,9 @@ public class UserProfileEventConsumer {
         }
         cache.setDisplayName(event.displayName());
         cache.setAvatarUrl(event.avatarUrl());
+        if (event.isVerified() != null) {
+            cache.setIsVerified(event.isVerified());
+        }
         cache.setUpdatedAt(Instant.now());
 
         cacheRepository.save(cache);

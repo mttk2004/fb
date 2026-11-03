@@ -7,6 +7,7 @@ public record FriendSuggestionResponse(
         String username,
         String displayName,
         String avatarUrl,
+        Boolean isVerified,
         long mutualFriendsCount
 ) {
     public static FriendSuggestionResponse from(FriendSuggestionProjection projection) {
@@ -17,6 +18,7 @@ public record FriendSuggestionResponse(
                 projection.getUsername(),
                 displayName,
                 projection.getAvatarUrl(),
+                Boolean.TRUE.equals(projection.getIsVerified()),
                 mutualCount
         );
     }

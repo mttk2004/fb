@@ -5,5 +5,6 @@ public interface FriendSuggestionProjection {
     String getUsername();
     String getDisplayName();
     String getAvatarUrl();
+    Boolean getIsVerified();
     Long getMutualFriendsCount();
 }
