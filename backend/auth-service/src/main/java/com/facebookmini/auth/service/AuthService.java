@@ -42,9 +42,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.facebookmini.auth.event.AccountRegisteredEvent;
-import org.springframework.scheduling.annotation.Async;
-import org.springframework.transaction.event.TransactionPhase;
-import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.security.SecureRandom;
 import java.time.Duration;
@@ -665,19 +662,7 @@ public class AuthService {
         generateAndSendVerificationOtp(email);
     }
 
-    @Async
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
-    public void handleAccountRegistered(AccountRegisteredEvent event) {
-        log.info("Xử lý Domain Event gửi mã OTP kích hoạt tài khoản cho email: {}", event.email());
-        try {
-            generateAndSendVerificationOtp(event.email());
-        } catch (Exception e) {
-            log.error("Không thể sinh hoặc gửi mã OTP kích hoạt tài khoản cho email: {}. Lỗi: {}",
-                    event.email(), e.getMessage(), e);
-        }
-    }
-
-    private void generateAndSendVerificationOtp(String email) {
+    public void generateAndSendVerificationOtp(String email) {
         String normalizedEmail = email.trim().toLowerCase();
 
         // 1. Tạo mã OTP ngẫu nhiên 6 chữ số bằng CSPRNG (Cryptographically Secure)

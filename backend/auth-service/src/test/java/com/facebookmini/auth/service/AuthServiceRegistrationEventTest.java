@@ -268,12 +268,11 @@ class AuthServiceRegistrationEventTest {
     }
 
     @Test
-    @DisplayName("handleAccountRegistered() should generate OTP, save to Redis, and send email")
-    void testHandleAccountRegistered() {
+    @DisplayName("generateAndSendVerificationOtp() should generate OTP, save to Redis, and send email")
+    void testGenerateAndSendVerificationOtp() {
         when(stringRedisTemplate.opsForValue()).thenReturn(valueOperations);
 
-        AccountRegisteredEvent event = new AccountRegisteredEvent("test@example.com");
-        authService.handleAccountRegistered(event);
+        authService.generateAndSendVerificationOtp("test@example.com");
 
         ArgumentCaptor<String> otpCaptor = ArgumentCaptor.forClass(String.class);
         verify(valueOperations).set(
@@ -289,18 +288,6 @@ class AuthServiceRegistrationEventTest {
         verify(stringRedisTemplate).delete(RedisCacheConstants.ACCOUNT_VERIFY_ATTEMPTS_PREFIX + "test@example.com");
         verify(emailService).sendAccountVerificationOtp(eq("test@example.com"), eq(otpCaptor.getValue()), eq(15));
         org.junit.jupiter.api.Assertions.assertTrue(otpCaptor.getValue().matches("\\d{6}"));
-    }
-
-    @Test
-    @DisplayName("handleAccountRegistered() should gracefully catch and log exception if OTP sending fails")
-    void testHandleAccountRegistered_catchesExceptionGracefully() {
-        when(stringRedisTemplate.opsForValue()).thenReturn(valueOperations);
-        doThrow(new RuntimeException("Mail server connection timeout"))
-                .when(emailService).sendAccountVerificationOtp(anyString(), anyString(), anyInt());
-
-        AccountRegisteredEvent event = new AccountRegisteredEvent("fail@example.com");
-
-        org.junit.jupiter.api.Assertions.assertDoesNotThrow(() -> authService.handleAccountRegistered(event));
     }
 
     @Test

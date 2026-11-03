@@ -8,6 +8,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.servlet.HandlerInterceptor;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+
 /**
  * Interceptor kiểm tra Shared Internal Secret Key giữa API Gateway và các microservice nội bộ.
  * Thực thi nguyên tắc Zero Trust / Defense-in-Depth để triệt tiêu lỗ hổng Header Spoofing (giả mạo X-User-Id).
@@ -35,7 +38,10 @@ public class InternalSecurityInterceptor implements HandlerInterceptor {
         }
 
         String incomingSecret = request.getHeader(SecurityConstants.INTERNAL_SECRET_HEADER);
-        if (expectedSecret != null && !expectedSecret.isBlank() && expectedSecret.equals(incomingSecret)) {
+        if (expectedSecret != null && !expectedSecret.isBlank() && incomingSecret != null
+                && MessageDigest.isEqual(
+                        expectedSecret.getBytes(StandardCharsets.UTF_8),
+                        incomingSecret.getBytes(StandardCharsets.UTF_8))) {
             return true;
         }
 
