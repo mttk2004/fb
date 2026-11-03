@@ -30,6 +30,9 @@ public class AuthorProfileCache {
     @Column(name = "avatar_url", length = 1000)
     private String avatarUrl;
 
+    @Column(name = "is_verified", nullable = false)
+    private Boolean isVerified = false;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 

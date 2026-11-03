@@ -21,8 +21,8 @@ public class UserProfileEventConsumer {
 
     @KafkaListener(topics = KafkaTopicConstants.USER_PROFILE_UPDATED, groupId = "post-service-profile-group")
     public void consumeProfileUpdate(UserProfileUpdatedEvent event) {
-        log.info("Post Service nhận cập nhật hồ sơ tác giả: userId={}, displayName={}",
-                event.userId(), event.displayName());
+        log.info("Post Service nhận cập nhật hồ sơ tác giả: userId={}, displayName={}, isVerified={}",
+                event.userId(), event.displayName(), event.isVerified());
 
         var cache = cacheRepository.findById(event.userId())
                 .orElseGet(() -> {
@@ -33,6 +33,9 @@ public class UserProfileEventConsumer {
 
         cache.setDisplayName(event.displayName());
         cache.setAvatarUrl(event.avatarUrl());
+        if (event.isVerified() != null) {
+            cache.setIsVerified(event.isVerified());
+        }
         cache.setUpdatedAt(Instant.now());
 
         cacheRepository.save(cache);
