@@ -364,4 +364,23 @@ class AuthServiceRegistrationEventTest {
         verify(emailService).sendPasswordResetOtp(eq("user@example.com"), eq(otpCaptor.getValue()), eq(15));
         org.junit.jupiter.api.Assertions.assertTrue(otpCaptor.getValue().matches("\\d{6}"));
     }
+
+    @Test
+    @DisplayName("forgotPassword() should set cooldown even when user does not exist to prevent enumeration")
+    void testForgotPasswordWhenUserDoesNotExistSetsCooldown() {
+        when(stringRedisTemplate.opsForValue()).thenReturn(valueOperations);
+        when(stringRedisTemplate.hasKey(RedisCacheConstants.PASSWORD_RESET_COOLDOWN_PREFIX + "ghost@example.com")).thenReturn(false);
+        when(userRepository.findByEmail("ghost@example.com")).thenReturn(Optional.empty());
+
+        authService.forgotPassword(new com.facebookmini.auth.dto.ForgotPasswordRequest("ghost@example.com"));
+
+        // Verify cooldown key is still set to prevent user enumeration
+        verify(valueOperations).set(
+                eq(RedisCacheConstants.PASSWORD_RESET_COOLDOWN_PREFIX + "ghost@example.com"),
+                eq("1"),
+                eq(Duration.ofSeconds(60))
+        );
+        // Verify no OTP or email was generated/sent
+        verify(emailService, never()).sendPasswordResetOtp(anyString(), anyString(), anyInt());
+    }
 }

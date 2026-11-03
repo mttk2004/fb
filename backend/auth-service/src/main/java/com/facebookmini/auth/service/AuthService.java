@@ -457,6 +457,9 @@ public class AuthService {
             throw new BusinessException(ErrorCode.OTP_COOLDOWN);
         }
 
+        // Đặt cooldown 60 giây ngay lập tức để chống spam và chống User Enumeration qua Side-Channel Timing/Rate-Limit
+        stringRedisTemplate.opsForValue().set(cooldownKey, "1", OTP_COOLDOWN);
+
         // 2. Kiểm tra sự tồn tại của người dùng
         var userOpt = userRepository.findByEmail(email);
         if (userOpt.isEmpty()) {
@@ -477,13 +480,10 @@ public class AuthService {
         String otpKey = RedisCacheConstants.PASSWORD_RESET_OTP_PREFIX + email;
         stringRedisTemplate.opsForValue().set(otpKey, otp, OTP_EXPIRATION);
 
-        // 5. Đặt cooldown 60 giây để chống spam gửi OTP liên tục
-        stringRedisTemplate.opsForValue().set(cooldownKey, "1", OTP_COOLDOWN);
-
-        // 6. Reset số lần nhập sai khi mã OTP mới được tạo
+        // 5. Reset số lần nhập sai khi mã OTP mới được tạo
         stringRedisTemplate.delete(RedisCacheConstants.PASSWORD_RESET_ATTEMPTS_PREFIX + email);
 
-        // 7. Gửi mã OTP qua EmailService (tuân thủ Dependency Inversion Principle)
+        // 6. Gửi mã OTP qua EmailService (tuân thủ Dependency Inversion Principle)
         emailService.sendPasswordResetOtp(email, otp, OTP_EXPIRATION_MINUTES);
     }
 
