@@ -153,6 +153,13 @@ export const friendApi = {
     return typeof val === 'number' ? val : 0;
   },
 
+  // Friends count of current logged-in user
+  countMyFriends: async (): Promise<number> => {
+    const response = await apiClient.get('/api/v1/friends/count');
+    const val = response.data?.data;
+    return typeof val === 'number' ? val : 0;
+  },
+
   // Mutual friends list
   getMutualFriends: async (targetUserId: string, page = 0, size = 20): Promise<PagedResponse<FriendProfileItem>> => {
     const response = await apiClient.get(`/api/v1/friends/${targetUserId}/mutual`, { params: { page, size } });

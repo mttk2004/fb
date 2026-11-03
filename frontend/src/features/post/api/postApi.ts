@@ -84,6 +84,20 @@ export const postApi = {
   },
 
   // Offset Pagination for User's Wall Posts
+  getMyPosts: async (params?: { page?: number; size?: number }): Promise<PagedResponse<PostResponse>> => {
+    const response = await apiClient.get('/api/v1/users/me/posts', { params });
+    const data = response.data?.data || response.data;
+    const content = (data?.content || []).map(normalizePost);
+    return {
+      content,
+      page: data?.page || 0,
+      size: data?.size || 10,
+      totalElements: data?.totalElements || content.length,
+      totalPages: data?.totalPages || 1,
+      last: Boolean(data?.last),
+    };
+  },
+
   getUserPosts: async (userId: string, params?: { page?: number; size?: number }): Promise<PagedResponse<PostResponse>> => {
     const response = await apiClient.get(`/api/v1/users/${userId}/posts`, { params });
     const data = response.data?.data || response.data;

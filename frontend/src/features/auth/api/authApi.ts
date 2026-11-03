@@ -104,7 +104,7 @@ export const authApi = {
       email: email.trim(),
     });
     return {
-      message: response.data?.message || 'Mã OTP mới đã được gửi.',
+      message: response.data?.data || response.data?.message || 'Mã OTP mới đã được gửi.',
     };
   },
 

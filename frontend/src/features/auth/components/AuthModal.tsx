@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { Sparkles, ArrowLeft, MailCheck, Eye, EyeOff } from 'lucide-react';
+import { Sparkles, ArrowLeft, MailCheck, Eye, EyeOff, RotateCw } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { authApi } from '@/features/auth/api/authApi';
@@ -23,6 +23,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   const [otp, setOtp] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setResendCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resendCooldown]);
 
   const clearFieldError = (...fields: string[]) => {
     setFieldErrors((prev) => {
@@ -86,9 +95,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
     onSuccess: (data) => {
       toast.success(data.message || 'Đăng ký thành công! Vui lòng nhập mã OTP.');
       switchMode('verify');
+      setResendCooldown(60);
     },
     onError: (err: any) => {
       handleApiError(err, 'Đăng ký không thành công. Vui lòng kiểm tra lại thông tin.');
+    },
+  });
+
+  const resendVerificationMutation = useMutation({
+    mutationFn: () => authApi.resendVerification((email || usernameOrEmail).trim()),
+    onSuccess: (data) => {
+      toast.success(data.message || 'Mã OTP mới đã được gửi đến email của bạn.');
+      setResendCooldown(60);
+    },
+    onError: (err: any) => {
+      handleApiError(err, 'Không thể gửi lại mã OTP. Vui lòng thử lại sau.');
     },
   });
 
@@ -111,6 +132,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
     onSuccess: (data) => {
       toast.success(data.message || 'Mã OTP đã được gửi đến email của bạn.');
       switchMode('reset');
+      setResendCooldown(60);
     },
     onError: (err: any) => {
       handleApiError(err, 'Không thể gửi mã khôi phục mật khẩu.');
@@ -310,6 +332,29 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                   {fieldErrors.otp}
                 </p>
               )}
+            </div>
+
+            <div className="flex items-center justify-between text-xs pt-1">
+              <span className="text-slate-500 dark:text-slate-400">
+                Chưa nhận được mã?
+              </span>
+              <button
+                type="button"
+                disabled={resendCooldown > 0 || resendVerificationMutation.isPending}
+                onClick={() => resendVerificationMutation.mutate()}
+                className={`font-semibold flex items-center gap-1 transition-colors ${
+                  resendCooldown > 0 || resendVerificationMutation.isPending
+                    ? 'text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                    : 'text-fb-primary hover:underline cursor-pointer'
+                }`}
+              >
+                <RotateCw className={`w-3.5 h-3.5 ${resendVerificationMutation.isPending ? 'animate-spin' : ''}`} />
+                {resendVerificationMutation.isPending
+                  ? 'Đang gửi...'
+                  : resendCooldown > 0
+                  ? `Gửi lại sau (${resendCooldown}s)`
+                  : 'Gửi lại mã OTP'}
+              </button>
             </div>
           </div>
         )}
@@ -539,6 +584,29 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                   {fieldErrors.otp}
                 </p>
               )}
+            </div>
+
+            <div className="flex items-center justify-between text-xs pt-1">
+              <span className="text-slate-500 dark:text-slate-400">
+                Chưa nhận được mã?
+              </span>
+              <button
+                type="button"
+                disabled={resendCooldown > 0 || forgotPasswordMutation.isPending}
+                onClick={() => forgotPasswordMutation.mutate()}
+                className={`font-semibold flex items-center gap-1 transition-colors ${
+                  resendCooldown > 0 || forgotPasswordMutation.isPending
+                    ? 'text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                    : 'text-fb-primary hover:underline cursor-pointer'
+                }`}
+              >
+                <RotateCw className={`w-3.5 h-3.5 ${forgotPasswordMutation.isPending ? 'animate-spin' : ''}`} />
+                {forgotPasswordMutation.isPending
+                  ? 'Đang gửi...'
+                  : resendCooldown > 0
+                  ? `Gửi lại sau (${resendCooldown}s)`
+                  : 'Gửi lại mã OTP'}
+              </button>
             </div>
 
             <div>
