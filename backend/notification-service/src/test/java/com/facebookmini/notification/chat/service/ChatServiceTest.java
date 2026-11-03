@@ -6,8 +6,10 @@ import com.facebookmini.common.exception.ErrorCode;
 import com.facebookmini.notification.chat.dto.ChatMessageResponse;
 import com.facebookmini.notification.chat.dto.ConversationSummaryResponse;
 import com.facebookmini.notification.chat.dto.SendMessageRequest;
+import com.facebookmini.notification.chat.entity.ConversationClearedWatermark;
 import com.facebookmini.notification.chat.entity.DirectMessage;
 import com.facebookmini.notification.chat.redis.RedisChatPublisher;
+import com.facebookmini.notification.chat.repository.ConversationClearedWatermarkRepository;
 import com.facebookmini.notification.chat.repository.DirectMessageRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -34,13 +36,16 @@ class ChatServiceTest {
     private DirectMessageRepository directMessageRepository;
 
     @Mock
+    private ConversationClearedWatermarkRepository watermarkRepository;
+
+    @Mock
     private RedisChatPublisher redisChatPublisher;
 
     private ChatService chatService;
 
     @BeforeEach
     void setUp() {
-        chatService = new ChatService(directMessageRepository, redisChatPublisher);
+        chatService = new ChatService(directMessageRepository, watermarkRepository, redisChatPublisher);
     }
 
     @Test
@@ -87,8 +92,8 @@ class ChatServiceTest {
     }
 
     @Test
-    @DisplayName("getConversationMessages should return paged messages")
-    void testGetConversationMessages() {
+    @DisplayName("getConversationMessages without watermark should return all messages")
+    void testGetConversationMessages_withoutWatermark() {
         DirectMessage msg = DirectMessage.builder()
                 .id("msg-1")
                 .conversationId("user-1_user-2")
@@ -99,6 +104,8 @@ class ChatServiceTest {
                 .build();
         msg.setCreatedAt(Instant.now());
 
+        when(watermarkRepository.findByConversationIdAndUserId("user-1_user-2", "user-1"))
+                .thenReturn(Optional.empty());
         when(directMessageRepository.findByConversationIdOrderByCreatedAtDesc(eq("user-1_user-2"), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(msg)));
 
@@ -106,6 +113,43 @@ class ChatServiceTest {
 
         assertEquals(1, result.content().size());
         assertEquals("Hello", result.content().get(0).content());
+        verify(directMessageRepository).findByConversationIdOrderByCreatedAtDesc(eq("user-1_user-2"), any(Pageable.class));
+        verify(directMessageRepository, never()).findByConversationIdAndCreatedAtAfterOrderByCreatedAtDesc(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("getConversationMessages with watermark should only return messages created after clearedAt")
+    void testGetConversationMessages_withWatermark() {
+        Instant clearedAt = Instant.now().minusSeconds(60);
+        ConversationClearedWatermark watermark = ConversationClearedWatermark.builder()
+                .conversationId("user-1_user-2")
+                .userId("user-1")
+                .clearedAt(clearedAt)
+                .build();
+
+        DirectMessage newMsg = DirectMessage.builder()
+                .id("msg-2")
+                .conversationId("user-1_user-2")
+                .senderId("user-2")
+                .recipientId("user-1")
+                .content("Tin nhắn mới sau khi xóa")
+                .isRead(false)
+                .build();
+        newMsg.setCreatedAt(Instant.now());
+
+        when(watermarkRepository.findByConversationIdAndUserId("user-1_user-2", "user-1"))
+                .thenReturn(Optional.of(watermark));
+        when(directMessageRepository.findByConversationIdAndCreatedAtAfterOrderByCreatedAtDesc(
+                eq("user-1_user-2"), eq(clearedAt), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(newMsg)));
+
+        PagedResponse<ChatMessageResponse> result = chatService.getConversationMessages("user-1", "user-2", 0, 10);
+
+        assertEquals(1, result.content().size());
+        assertEquals("Tin nhắn mới sau khi xóa", result.content().get(0).content());
+        verify(directMessageRepository).findByConversationIdAndCreatedAtAfterOrderByCreatedAtDesc(
+                eq("user-1_user-2"), eq(clearedAt), any(Pageable.class));
+        verify(directMessageRepository, never()).findByConversationIdOrderByCreatedAtDesc(any(), any());
     }
 
     @Test
@@ -113,6 +157,7 @@ class ChatServiceTest {
     void testGetRecentConversations() {
         when(directMessageRepository.findConversationIdsByUserId("user-1"))
                 .thenReturn(List.of("user-1_user-2"));
+        when(watermarkRepository.findByUserId("user-1")).thenReturn(List.of());
 
         DirectMessage lastMsg = DirectMessage.builder()
                 .id("msg-10")
@@ -138,6 +183,28 @@ class ChatServiceTest {
     }
 
     @Test
+    @DisplayName("getRecentConversations should exclude conversation if cleared and no new messages")
+    void testGetRecentConversations_clearedConversationExcluded() {
+        Instant clearedAt = Instant.now();
+        ConversationClearedWatermark watermark = ConversationClearedWatermark.builder()
+                .conversationId("user-1_user-2")
+                .userId("user-1")
+                .clearedAt(clearedAt)
+                .build();
+
+        when(directMessageRepository.findConversationIdsByUserId("user-1"))
+                .thenReturn(List.of("user-1_user-2"));
+        when(watermarkRepository.findByUserId("user-1")).thenReturn(List.of(watermark));
+        when(directMessageRepository.findFirstByConversationIdAndCreatedAtAfterOrderByCreatedAtDesc(
+                eq("user-1_user-2"), eq(clearedAt)))
+                .thenReturn(Optional.empty());
+
+        List<ConversationSummaryResponse> summaries = chatService.getRecentConversations("user-1");
+
+        assertTrue(summaries.isEmpty());
+    }
+
+    @Test
     @DisplayName("markConversationAsRead should call repository update")
     void testMarkConversationAsRead() {
         when(directMessageRepository.markConversationAsRead(eq("user-1_user-2"), eq("user-1"), any(Instant.class)))
@@ -149,13 +216,35 @@ class ChatServiceTest {
     }
 
     @Test
-    @DisplayName("deleteConversation should call repository softDeleteConversation")
-    void testDeleteConversation() {
-        when(directMessageRepository.softDeleteConversation(eq("user-1_user-2"), eq("user-1"), any(Instant.class)))
-                .thenReturn(5);
+    @DisplayName("deleteConversation should save watermark and mark previous messages read without soft deleting messages")
+    void testDeleteConversation_watermarkPattern() {
+        when(watermarkRepository.findByConversationIdAndUserId("user-1_user-2", "user-1"))
+                .thenReturn(Optional.empty());
 
         assertDoesNotThrow(() -> chatService.deleteConversation("user-1", "user-2"));
 
-        verify(directMessageRepository).softDeleteConversation(eq("user-1_user-2"), eq("user-1"), any(Instant.class));
+        ArgumentCaptor<ConversationClearedWatermark> watermarkCaptor = ArgumentCaptor.forClass(ConversationClearedWatermark.class);
+        verify(watermarkRepository).save(watermarkCaptor.capture());
+
+        ConversationClearedWatermark savedWatermark = watermarkCaptor.getValue();
+        assertEquals("user-1_user-2", savedWatermark.getConversationId());
+        assertEquals("user-1", savedWatermark.getUserId());
+        assertNotNull(savedWatermark.getClearedAt());
+
+        // Verify markConversationAsRead was called so unread counts are cleared
+        verify(directMessageRepository).markConversationAsRead(eq("user-1_user-2"), eq("user-1"), any(Instant.class));
+        // Verify softDeleteConversation was NOT called, preserving partner's chat history!
+        verify(directMessageRepository, never()).softDeleteConversation(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("getUnreadCount should return unread count from repository")
+    void testGetUnreadCount() {
+        when(directMessageRepository.countByRecipientIdAndIsReadFalse("user-1")).thenReturn(5L);
+
+        long count = chatService.getUnreadCount("user-1");
+
+        assertEquals(5L, count);
+        verify(directMessageRepository).countByRecipientIdAndIsReadFalse("user-1");
     }
 }

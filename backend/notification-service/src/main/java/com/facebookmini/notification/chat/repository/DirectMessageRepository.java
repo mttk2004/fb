@@ -18,7 +18,11 @@ public interface DirectMessageRepository extends JpaRepository<DirectMessage, St
 
     Page<DirectMessage> findByConversationIdOrderByCreatedAtDesc(String conversationId, Pageable pageable);
 
+    Page<DirectMessage> findByConversationIdAndCreatedAtAfterOrderByCreatedAtDesc(String conversationId, Instant createdAt, Pageable pageable);
+
     Optional<DirectMessage> findFirstByConversationIdOrderByCreatedAtDesc(String conversationId);
+
+    Optional<DirectMessage> findFirstByConversationIdAndCreatedAtAfterOrderByCreatedAtDesc(String conversationId, Instant createdAt);
 
     @Query("SELECT DISTINCT m.conversationId FROM DirectMessage m WHERE m.senderId = :userId OR m.recipientId = :userId")
     List<String> findConversationIdsByUserId(@Param("userId") String userId);
@@ -26,6 +30,8 @@ public interface DirectMessageRepository extends JpaRepository<DirectMessage, St
     long countByRecipientIdAndIsReadFalse(String recipientId);
 
     long countByConversationIdAndRecipientIdAndIsReadFalse(String conversationId, String recipientId);
+
+    long countByConversationIdAndRecipientIdAndIsReadFalseAndCreatedAtAfter(String conversationId, String recipientId, Instant createdAt);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE DirectMessage m SET m.isRead = true, m.updatedAt = :now WHERE m.conversationId = :conversationId AND m.recipientId = :currentUserId AND m.isRead = false AND m.deleted = false")
