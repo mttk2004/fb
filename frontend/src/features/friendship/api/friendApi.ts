@@ -11,7 +11,7 @@ const normalizeFriend = (raw: any): FriendResponse => {
       fullName: raw.friend?.fullName || raw.displayName || 'Người dùng',
       displayName: raw.displayName || raw.friend?.fullName || 'Người dùng',
       avatarUrl: raw.friend?.avatarUrl || raw.avatarUrl,
-      isVerified: raw.friend?.isVerified !== undefined ? raw.friend.isVerified : Boolean(raw.isVerified),
+      isVerified: Boolean(raw.friend?.isVerified ?? raw.isVerified),
     },
     status: raw.status || FriendshipStatus.ACCEPTED,
     mutualFriendsCount:
@@ -134,7 +134,10 @@ export const friendApi = {
     const data = response.data?.data || response.data;
     const list = data?.content || (Array.isArray(data) ? data : []);
     return {
-      content: list,
+      content: list.map((item: any) => ({
+        ...item,
+        isVerified: Boolean(item.isVerified),
+      })),
       page: data?.page || 0,
       size: data?.size || size,
       totalElements: data?.totalElements || list.length,
@@ -156,7 +159,10 @@ export const friendApi = {
     const data = response.data?.data || response.data;
     const list = data?.content || (Array.isArray(data) ? data : []);
     return {
-      content: list,
+      content: list.map((item: any) => ({
+        ...item,
+        isVerified: Boolean(item.isVerified),
+      })),
       page: data?.page || 0,
       size: data?.size || size,
       totalElements: data?.totalElements || list.length,

@@ -430,20 +430,24 @@ def main():
     for u in USERS:
         name_escaped = u['full_name'].replace("'", "''")
         avatar_val = f"'{u['avatar_url']}'" if u['avatar_url'] else "NULL"
+        is_verified_val = "true" if u.get('is_verified', False) else "false"
         sql_cache = f"""
-        INSERT INTO author_profiles_cache (user_id, username, display_name, avatar_url, updated_at)
-        VALUES ('{u['user_id']}', '{u['username']}', '{name_escaped}', {avatar_val}, NOW())
+        INSERT INTO author_profiles_cache (user_id, username, display_name, avatar_url, is_verified, updated_at)
+        VALUES ('{u['user_id']}', '{u['username']}', '{name_escaped}', {avatar_val}, {is_verified_val}, NOW())
         ON CONFLICT (user_id) DO UPDATE SET
             username = EXCLUDED.username,
             display_name = EXCLUDED.display_name,
             avatar_url = EXCLUDED.avatar_url,
+            is_verified = EXCLUDED.is_verified,
             updated_at = NOW();
 
-        INSERT INTO user_profiles_cache (user_id, display_name, avatar_url, updated_at)
-        VALUES ('{u['user_id']}', '{name_escaped}', {avatar_val}, NOW())
+        INSERT INTO user_profiles_cache (user_id, username, display_name, avatar_url, is_verified, updated_at)
+        VALUES ('{u['user_id']}', '{u['username']}', '{name_escaped}', {avatar_val}, {is_verified_val}, NOW())
         ON CONFLICT (user_id) DO UPDATE SET
+            username = EXCLUDED.username,
             display_name = EXCLUDED.display_name,
             avatar_url = EXCLUDED.avatar_url,
+            is_verified = EXCLUDED.is_verified,
             updated_at = NOW();
         """
         run_psql(sql_cache)

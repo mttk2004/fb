@@ -9,6 +9,7 @@ import { MutualFriendsHover } from '@/features/friendship/components/MutualFrien
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 import { FriendResponse } from '@/types';
 import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
 
 export const RightSidebar: React.FC = () => {
   const navigate = useNavigate();
@@ -77,49 +78,54 @@ export const RightSidebar: React.FC = () => {
           </div>
 
           <div className="space-y-2.5">
-            {pendingRequests.map((req: FriendResponse) => (
-              <div
-                key={req.friendshipId}
-                className="p-3 rounded-xl bg-surface-light dark:bg-surface-dark border border-divider-light/60 dark:border-divider-dark space-y-2 shadow-card"
-              >
+            {pendingRequests.map((req: FriendResponse) => {
+              const isVerified = Boolean(req.friend.isVerified);
+              return (
                 <div
-                  onClick={() => navigate(`/profile/${req.friend.username || req.friend.id}`)}
-                  className="flex items-center gap-3 cursor-pointer group"
+                  key={req.friendshipId}
+                  className="p-3 rounded-xl bg-surface-light dark:bg-surface-dark border border-divider-light/60 dark:border-divider-dark space-y-2 shadow-card"
                 >
-                  <Avatar src={req.friend.avatarUrl} name={req.friend.fullName} size="md" isVerified={req.friend.isVerified} />
-                  <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate group-hover:underline flex items-center gap-1">
-                      <span className="truncate">{req.friend.fullName}</span>
-                      <VerifiedBadge isVerified={req.friend.isVerified} size="xs" />
-                    </p>
-                    <div onClick={(e) => e.stopPropagation()} className="text-xs">
-                      <MutualFriendsHover
-                        targetUserId={req.friend.id}
-                        targetUsername={req.friend.username}
-                        initialCount={req.mutualFriendsCount}
-                      />
+                  <div
+                    onClick={() => navigate(`/profile/${req.friend.username || req.friend.id}`)}
+                    className="flex items-center gap-3 cursor-pointer group"
+                  >
+                    <Avatar src={req.friend.avatarUrl} name={req.friend.fullName} size="md" isVerified={isVerified} />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate group-hover:underline flex items-center gap-1">
+                        <span className={cn('truncate', isVerified && 'font-bold text-slate-900 dark:text-white')}>
+                          {req.friend.fullName}
+                        </span>
+                        {isVerified && <VerifiedBadge isVerified={true} size="xs" />}
+                      </p>
+                      <div onClick={(e) => e.stopPropagation()} className="text-xs">
+                        <MutualFriendsHover
+                          targetUserId={req.friend.id}
+                          targetUsername={req.friend.username}
+                          initialCount={req.mutualFriendsCount}
+                        />
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="flex items-center gap-2 pt-1">
-                  <button
-                    onClick={() => acceptMutation.mutate(req.friend.id)}
-                    className="flex-1 py-1.5 px-3 rounded-lg bg-fb-primary hover:bg-fb-primary-hover text-white text-xs font-semibold flex items-center justify-center gap-1 transition-colors"
-                  >
-                    <Check className="w-3.5 h-3.5" />
-                    Xác nhận
-                  </button>
-                  <button
-                    onClick={() => rejectMutation.mutate(req.friend.id)}
-                    className="flex-1 py-1.5 px-3 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1 transition-colors"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                    Xóa
-                  </button>
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      onClick={() => acceptMutation.mutate(req.friend.id)}
+                      className="flex-1 py-1.5 px-3 rounded-lg bg-fb-primary hover:bg-fb-primary-hover text-white text-xs font-semibold flex items-center justify-center gap-1 transition-colors"
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      Xác nhận
+                    </button>
+                    <button
+                      onClick={() => rejectMutation.mutate(req.friend.id)}
+                      className="flex-1 py-1.5 px-3 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1 transition-colors"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                      Xóa
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -132,39 +138,44 @@ export const RightSidebar: React.FC = () => {
           </div>
 
           <div className="space-y-2">
-            {suggestions.slice(0, 3).map((sug: FriendResponse) => (
-              <div
-                key={sug.friend.id}
-                className="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-slate-200/50 dark:hover:bg-slate-800 transition-colors"
-              >
+            {suggestions.slice(0, 3).map((sug: FriendResponse) => {
+              const isVerified = Boolean(sug.friend.isVerified);
+              return (
                 <div
-                  onClick={() => navigate(`/profile/${sug.friend.username || sug.friend.id}`)}
-                  className="flex items-center gap-2.5 min-w-0 cursor-pointer group flex-1"
+                  key={sug.friend.id}
+                  className="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-slate-200/50 dark:hover:bg-slate-800 transition-colors"
                 >
-                  <Avatar src={sug.friend.avatarUrl} name={sug.friend.fullName} size="sm" isVerified={sug.friend.isVerified} />
-                  <div className="min-w-0">
-                    <p className="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate group-hover:underline flex items-center gap-1">
-                      <span className="truncate">{sug.friend.fullName}</span>
-                      <VerifiedBadge isVerified={sug.friend.isVerified} size="xs" />
-                    </p>
-                    <div onClick={(e) => e.stopPropagation()} className="text-caption">
-                      <MutualFriendsHover
-                        targetUserId={sug.friend.id}
-                        targetUsername={sug.friend.username}
-                        initialCount={sug.mutualFriendsCount}
-                      />
+                  <div
+                    onClick={() => navigate(`/profile/${sug.friend.username || sug.friend.id}`)}
+                    className="flex items-center gap-2.5 min-w-0 cursor-pointer group flex-1"
+                  >
+                    <Avatar src={sug.friend.avatarUrl} name={sug.friend.fullName} size="sm" isVerified={isVerified} />
+                    <div className="min-w-0">
+                      <p className="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate group-hover:underline flex items-center gap-1">
+                        <span className={cn('truncate', isVerified && 'font-bold text-slate-900 dark:text-white')}>
+                          {sug.friend.fullName}
+                        </span>
+                        {isVerified && <VerifiedBadge isVerified={true} size="xs" />}
+                      </p>
+                      <div onClick={(e) => e.stopPropagation()} className="text-caption">
+                        <MutualFriendsHover
+                          targetUserId={sug.friend.id}
+                          targetUsername={sug.friend.username}
+                          initialCount={sug.mutualFriendsCount}
+                        />
+                      </div>
                     </div>
                   </div>
+                  <button
+                    onClick={() => sendRequestMutation.mutate(sug.friend.id)}
+                    className="px-2.5 py-1 rounded-md bg-fb-primary/10 hover:bg-fb-primary text-fb-primary hover:text-white text-xs font-medium flex items-center gap-1 transition-colors shrink-0"
+                  >
+                    <UserPlus className="w-3 h-3" />
+                    Kết bạn
+                  </button>
                 </div>
-                <button
-                  onClick={() => sendRequestMutation.mutate(sug.friend.id)}
-                  className="px-2.5 py-1 rounded-md bg-fb-primary/10 hover:bg-fb-primary text-fb-primary hover:text-white text-xs font-medium flex items-center gap-1 transition-colors shrink-0"
-                >
-                  <UserPlus className="w-3 h-3" />
-                  Kết bạn
-                </button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}

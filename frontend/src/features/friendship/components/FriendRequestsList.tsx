@@ -8,6 +8,7 @@ import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { MutualFriendsHover } from '@/features/friendship/components/MutualFriendsHover';
 import { FriendResponse } from '@/types';
 import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
 
 const isUuid = (val?: string) =>
   val ? /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(val) : false;
@@ -163,57 +164,62 @@ export const FriendRequestsList: React.FC = () => {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {pendingRequests.map((req: FriendResponse) => (
-                <div
-                  key={req.friendshipId}
-                  className="bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark p-3.5 space-y-3 shadow-card"
-                >
-                  <div className="flex items-center gap-3">
-                    <div
-                      onClick={() => navigate(`/profile/${req.friend.username || req.friend.id}`)}
-                      className="cursor-pointer hover:opacity-90 transition-opacity shrink-0"
-                    >
-                      <Avatar src={req.friend.avatarUrl} name={req.friend.fullName} size="lg" isVerified={req.friend.isVerified} />
-                    </div>
-                    <div className="min-w-0 flex-1">
+              {pendingRequests.map((req: FriendResponse) => {
+                const isVerified = Boolean(req.friend.isVerified);
+                return (
+                  <div
+                    key={req.friendshipId}
+                    className="bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark p-3.5 space-y-3 shadow-card"
+                  >
+                    <div className="flex items-center gap-3">
                       <div
                         onClick={() => navigate(`/profile/${req.friend.username || req.friend.id}`)}
-                        className="font-bold text-sm text-slate-900 dark:text-slate-100 truncate cursor-pointer hover:underline hover:text-fb-primary transition-colors flex items-center gap-1"
+                        className="cursor-pointer hover:opacity-90 transition-opacity shrink-0"
                       >
-                        <span className="truncate">{req.friend.fullName}</span>
-                        <VerifiedBadge isVerified={req.friend.isVerified} size="sm" />
+                        <Avatar src={req.friend.avatarUrl} name={req.friend.fullName} size="lg" isVerified={isVerified} />
                       </div>
-                      {req.friend.username && !isUuid(req.friend.username) && (
-                        <p className="text-xs text-slate-500 truncate">@{req.friend.username}</p>
-                      )}
-                      <div className="text-caption mt-0.5">
-                        <MutualFriendsHover
-                          targetUserId={req.friend.id}
-                          targetUsername={!isUuid(req.friend.username) ? req.friend.username : undefined}
-                          initialCount={req.mutualFriendsCount}
-                        />
+                      <div className="min-w-0 flex-1">
+                        <div
+                          onClick={() => navigate(`/profile/${req.friend.username || req.friend.id}`)}
+                          className="font-bold text-sm text-slate-900 dark:text-slate-100 truncate cursor-pointer hover:underline hover:text-fb-primary transition-colors flex items-center gap-1"
+                        >
+                          <span className={cn('truncate', isVerified && 'font-bold text-slate-900 dark:text-white')}>
+                            {req.friend.fullName}
+                          </span>
+                          {isVerified && <VerifiedBadge isVerified={true} size="sm" />}
+                        </div>
+                        {req.friend.username && !isUuid(req.friend.username) && (
+                          <p className="text-xs text-slate-500 truncate">@{req.friend.username}</p>
+                        )}
+                        <div className="text-caption mt-0.5">
+                          <MutualFriendsHover
+                            targetUserId={req.friend.id}
+                            targetUsername={!isUuid(req.friend.username) ? req.friend.username : undefined}
+                            initialCount={req.mutualFriendsCount}
+                          />
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => acceptMutation.mutate(req.friend.id)}
-                      className="flex-1 py-1.5 rounded-lg bg-fb-primary hover:bg-fb-primary-hover text-white text-xs font-semibold flex items-center justify-center gap-1 transition-colors"
-                    >
-                      <Check className="w-4 h-4" />
-                      Xác nhận
-                    </button>
-                    <button
-                      onClick={() => rejectMutation.mutate(req.friend.id)}
-                      className="flex-1 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1 transition-colors"
-                    >
-                      <X className="w-4 h-4" />
-                      Xóa
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => acceptMutation.mutate(req.friend.id)}
+                        className="flex-1 py-1.5 rounded-lg bg-fb-primary hover:bg-fb-primary-hover text-white text-xs font-semibold flex items-center justify-center gap-1 transition-colors"
+                      >
+                        <Check className="w-4 h-4" />
+                        Xác nhận
+                      </button>
+                      <button
+                        onClick={() => rejectMutation.mutate(req.friend.id)}
+                        className="flex-1 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1 transition-colors"
+                      >
+                        <X className="w-4 h-4" />
+                        Xóa
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
@@ -234,43 +240,48 @@ export const FriendRequestsList: React.FC = () => {
             </div>
           ) : (
             <div className="divide-y divide-divider-light/40 dark:divide-divider-dark/40">
-              {sentRequests.map((req) => (
-                <div
-                  key={req.friend.id}
-                  className="py-3 flex items-center justify-between gap-3"
-                >
+              {sentRequests.map((req) => {
+                const isVerified = Boolean(req.friend.isVerified);
+                return (
                   <div
-                    onClick={() => navigate(`/profile/${req.friend.username || req.friend.id}`)}
-                    className="flex items-center gap-3 cursor-pointer group min-w-0 flex-1"
+                    key={req.friend.id}
+                    className="py-3 flex items-center justify-between gap-3"
                   >
-                    <Avatar src={req.friend.avatarUrl} name={req.friend.fullName} size="md" isVerified={req.friend.isVerified} />
-                    <div className="min-w-0">
-                      <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">
-                        <span className="truncate">{req.friend.fullName}</span>
-                        <VerifiedBadge isVerified={req.friend.isVerified} size="sm" />
-                      </div>
-                      {req.friend.username && (
-                        <p className="text-xs text-slate-400 truncate">@{req.friend.username}</p>
-                      )}
-                      <div className="text-caption text-slate-500 mt-0.5">
-                        <MutualFriendsHover
-                          targetUserId={req.friend.id}
-                          targetUsername={!isUuid(req.friend.username) ? req.friend.username : undefined}
-                          initialCount={req.mutualFriendsCount}
-                        />
+                    <div
+                      onClick={() => navigate(`/profile/${req.friend.username || req.friend.id}`)}
+                      className="flex items-center gap-3 cursor-pointer group min-w-0 flex-1"
+                    >
+                      <Avatar src={req.friend.avatarUrl} name={req.friend.fullName} size="md" isVerified={isVerified} />
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">
+                          <span className={cn('truncate', isVerified && 'font-bold text-slate-900 dark:text-white')}>
+                            {req.friend.fullName}
+                          </span>
+                          {isVerified && <VerifiedBadge isVerified={true} size="sm" />}
+                        </div>
+                        {req.friend.username && (
+                          <p className="text-xs text-slate-400 truncate">@{req.friend.username}</p>
+                        )}
+                        <div className="text-caption text-slate-500 mt-0.5">
+                          <MutualFriendsHover
+                            targetUserId={req.friend.id}
+                            targetUsername={!isUuid(req.friend.username) ? req.friend.username : undefined}
+                            initialCount={req.mutualFriendsCount}
+                          />
+                        </div>
                       </div>
                     </div>
+                    <button
+                      onClick={() => cancelSentMutation.mutate(req.friend.id)}
+                      disabled={cancelSentMutation.isPending}
+                      className="px-3.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                      <span>Thu hồi</span>
+                    </button>
                   </div>
-                  <button
-                    onClick={() => cancelSentMutation.mutate(req.friend.id)}
-                    disabled={cancelSentMutation.isPending}
-                    className="px-3.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                    <span>Thu hồi</span>
-                  </button>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
@@ -285,36 +296,41 @@ export const FriendRequestsList: React.FC = () => {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {friends.map((item: FriendResponse) => (
-                <div
-                  key={item.friendshipId}
-                  className="bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark p-3.5 flex items-center justify-between gap-3 shadow-card"
-                >
+              {friends.map((item: FriendResponse) => {
+                const isVerified = Boolean(item.friend.isVerified);
+                return (
                   <div
-                    onClick={() => navigate(`/profile/${item.friend.username || item.friend.id}`)}
-                    className="flex items-center gap-3 min-w-0 cursor-pointer group"
+                    key={item.friendshipId}
+                    className="bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark p-3.5 flex items-center justify-between gap-3 shadow-card"
                   >
-                    <Avatar src={item.friend.avatarUrl} name={item.friend.fullName} size="md" isOnline isVerified={item.friend.isVerified} />
-                    <div className="min-w-0">
-                      <div className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate group-hover:underline group-hover:text-fb-primary transition-colors flex items-center gap-1">
-                        <span className="truncate">{item.friend.fullName}</span>
-                        <VerifiedBadge isVerified={item.friend.isVerified} size="sm" />
+                    <div
+                      onClick={() => navigate(`/profile/${item.friend.username || item.friend.id}`)}
+                      className="flex items-center gap-3 min-w-0 cursor-pointer group"
+                    >
+                      <Avatar src={item.friend.avatarUrl} name={item.friend.fullName} size="md" isOnline isVerified={isVerified} />
+                      <div className="min-w-0">
+                        <div className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate group-hover:underline group-hover:text-fb-primary transition-colors flex items-center gap-1">
+                          <span className={cn('truncate', isVerified && 'font-bold text-slate-900 dark:text-white')}>
+                            {item.friend.fullName}
+                          </span>
+                          {isVerified && <VerifiedBadge isVerified={true} size="sm" />}
+                        </div>
+                        {item.friend.username && !isUuid(item.friend.username) && (
+                          <p className="text-xs text-slate-500 truncate">@{item.friend.username}</p>
+                        )}
                       </div>
-                      {item.friend.username && !isUuid(item.friend.username) && (
-                        <p className="text-xs text-slate-500 truncate">@{item.friend.username}</p>
-                      )}
                     </div>
-                  </div>
 
-                  <button
-                    onClick={() => unfriendMutation.mutate(item.friend.id)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 text-xs font-medium transition-colors"
-                    title="Hủy kết bạn"
-                  >
-                    <UserMinus className="w-4 h-4" />
-                  </button>
-                </div>
-              ))}
+                    <button
+                      onClick={() => unfriendMutation.mutate(item.friend.id)}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 text-xs font-medium transition-colors"
+                      title="Hủy kết bạn"
+                    >
+                      <UserMinus className="w-4 h-4" />
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
@@ -323,46 +339,51 @@ export const FriendRequestsList: React.FC = () => {
       {/* Suggestions View */}
       {subTab === 'suggestions' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {suggestions.map((sug: FriendResponse) => (
-            <div
-              key={sug.friend.id}
-              className="bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark p-3.5 flex items-center justify-between gap-3 shadow-card"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div
-                  onClick={() => navigate(`/profile/${sug.friend.username || sug.friend.id}`)}
-                  className="cursor-pointer hover:opacity-90 transition-opacity shrink-0"
-                >
-                  <Avatar src={sug.friend.avatarUrl} name={sug.friend.fullName} size="md" isVerified={sug.friend.isVerified} />
-                </div>
-                <div className="min-w-0">
+          {suggestions.map((sug: FriendResponse) => {
+            const isVerified = Boolean(sug.friend.isVerified);
+            return (
+              <div
+                key={sug.friend.id}
+                className="bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark p-3.5 flex items-center justify-between gap-3 shadow-card"
+              >
+                <div className="flex items-center gap-3 min-w-0">
                   <div
                     onClick={() => navigate(`/profile/${sug.friend.username || sug.friend.id}`)}
-                    className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate cursor-pointer hover:underline hover:text-fb-primary transition-colors flex items-center gap-1"
+                    className="cursor-pointer hover:opacity-90 transition-opacity shrink-0"
                   >
-                    <span className="truncate">{sug.friend.fullName}</span>
-                    <VerifiedBadge isVerified={sug.friend.isVerified} size="sm" />
+                    <Avatar src={sug.friend.avatarUrl} name={sug.friend.fullName} size="md" isVerified={isVerified} />
                   </div>
-                  <div className="text-xs text-slate-500">
-                    <MutualFriendsHover
-                      targetUserId={sug.friend.id}
-                      targetUsername={!isUuid(sug.friend.username) ? sug.friend.username : undefined}
-                      initialCount={sug.mutualFriendsCount}
-                      placement="top"
-                    />
+                  <div className="min-w-0">
+                    <div
+                      onClick={() => navigate(`/profile/${sug.friend.username || sug.friend.id}`)}
+                      className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate cursor-pointer hover:underline hover:text-fb-primary transition-colors flex items-center gap-1"
+                    >
+                      <span className={cn('truncate', isVerified && 'font-bold text-slate-900 dark:text-white')}>
+                        {sug.friend.fullName}
+                      </span>
+                      {isVerified && <VerifiedBadge isVerified={true} size="sm" />}
+                    </div>
+                    <div className="text-xs text-slate-500">
+                      <MutualFriendsHover
+                        targetUserId={sug.friend.id}
+                        targetUsername={!isUuid(sug.friend.username) ? sug.friend.username : undefined}
+                        initialCount={sug.mutualFriendsCount}
+                        placement="top"
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <button
-                onClick={() => sendRequestMutation.mutate(sug.friend.id)}
-                className="px-3 py-1.5 rounded-lg bg-fb-primary hover:bg-fb-primary-hover text-white text-xs font-semibold flex items-center gap-1 transition-colors shrink-0"
-              >
-                <UserPlus className="w-3.5 h-3.5" />
-                Thêm bạn
-              </button>
-            </div>
-          ))}
+                <button
+                  onClick={() => sendRequestMutation.mutate(sug.friend.id)}
+                  className="px-3 py-1.5 rounded-lg bg-fb-primary hover:bg-fb-primary-hover text-white text-xs font-semibold flex items-center gap-1 transition-colors shrink-0"
+                >
+                  <UserPlus className="w-3.5 h-3.5" />
+                  Thêm bạn
+                </button>
+              </div>
+            );
+          })}
         </div>
       )}
     </div>

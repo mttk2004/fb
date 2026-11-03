@@ -592,14 +592,15 @@ class DatabaseSeeder:
         DELETE FROM user_profiles WHERE user_id ~ '^(.)\\1{7}-' OR user_id NOT IN (SELECT id FROM users);
         DELETE FROM users WHERE id ~ '^(.)\\1{7}-';
         DELETE FROM users WHERE email LIKE '%test_seeder%';
-        INSERT INTO user_profiles_cache (user_id, username, display_name, avatar_url, updated_at)
-        SELECT u.id, u.username, COALESCE(p.full_name, u.username), p.avatar_url, NOW()
+        INSERT INTO user_profiles_cache (user_id, username, display_name, avatar_url, is_verified, updated_at)
+        SELECT u.id, u.username, COALESCE(p.full_name, u.username), p.avatar_url, COALESCE(p.is_verified, false), NOW()
         FROM users u
         LEFT JOIN user_profiles p ON p.user_id = u.id
         ON CONFLICT (user_id) DO UPDATE SET 
             username = EXCLUDED.username,
             display_name = EXCLUDED.display_name, 
-            avatar_url = EXCLUDED.avatar_url;
+            avatar_url = EXCLUDED.avatar_url,
+            is_verified = EXCLUDED.is_verified;
         """
         try:
             subprocess.run(["docker", "exec", "fb_mini_postgres", "psql", "-U", "kiet", "-d", "facebook_mini_db", "-c", clean_sql],
