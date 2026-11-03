@@ -64,3 +64,25 @@ body {
 .animate-scale-in {
   animation: scaleIn 0.15s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+@keyframes neonSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-neon-spin {
+  animation: neonSpin 3s linear infinite;
+  will-change: transform;
+}
+
+.neon-glow-sm {
+  filter: drop-shadow(0 0 3px rgba(0, 240, 255, 0.6)) drop-shadow(0 0 6px rgba(255, 0, 128, 0.4));
+}
+
+.neon-glow-lg {
+  filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.7)) drop-shadow(0 0 16px rgba(255, 0, 128, 0.5));
+}

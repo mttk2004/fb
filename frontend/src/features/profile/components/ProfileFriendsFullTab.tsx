@@ -169,7 +169,7 @@ export const ProfileFriendsFullTab: React.FC<ProfileFriendsFullTabProps> = ({
                   name={friend.displayName}
                   size="md"
                   isVerified={friend.isVerified}
-                  className="group-hover:ring-2 group-hover:ring-fb-primary transition-all shrink-0"
+                  className="transition-all shrink-0"
                 />
                 <div className="min-w-0">
                   <p className="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">

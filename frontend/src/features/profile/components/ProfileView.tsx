@@ -315,6 +315,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
           <div className="flex flex-col sm:flex-row items-center sm:items-end justify-between gap-4 -mt-16 sm:-mt-20">
             {/* Avatar */}
             <div className="relative">
+              {profile?.isVerified && (
+                <div className="absolute -inset-1 rounded-full overflow-hidden pointer-events-none z-0 neon-glow-lg">
+                  <div className="w-[200%] h-[200%] -top-[50%] -left-[50%] absolute animate-neon-spin bg-[conic-gradient(from_0deg,#00f0ff,#0070f3,#7928ca,#ff0080,#ff4d4d,#00dfd8,#00f0ff)]" />
+                </div>
+              )}
               <div
                 onClick={() => {
                   if (profile?.avatarUrl) {
@@ -324,10 +329,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
                     });
                   }
                 }}
-                className={`w-32 h-32 sm:w-36 sm:h-36 rounded-full border-4 border-surface-light dark:border-surface-dark overflow-hidden bg-slate-200 shadow-md flex items-center justify-center ${
-                  profile?.isVerified ? 'ring-4 ring-fb-primary/80 ring-offset-2 ring-offset-surface-light dark:ring-offset-surface-dark shadow-xl' : ''
-                } ${
-                  profile?.avatarUrl ? 'cursor-pointer hover:ring-2 hover:ring-fb-primary transition-all' : ''
+                className={`relative z-10 w-32 h-32 sm:w-36 sm:h-36 rounded-full border-4 border-surface-light dark:border-surface-dark overflow-hidden bg-slate-200 shadow-md flex items-center justify-center ${
+                  profile?.avatarUrl ? 'cursor-pointer hover:opacity-95 transition-all' : ''
                 }`}
                 title={profile?.avatarUrl ? 'Nhấp để xem ảnh đại diện phóng to' : undefined}
               >
@@ -335,7 +338,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
                   src={profile?.avatarUrl}
                   name={profile?.fullName || 'User'}
                   size="2xl"
-                  isVerified={profile?.isVerified}
+                  isVerified={false}
                   className="w-full h-full"
                 />
               </div>

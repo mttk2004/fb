@@ -33,13 +33,22 @@ export const Avatar: React.FC<AvatarProps> = ({
     '2xl': 'w-32 h-32 text-3xl',
   };
 
-  const verifiedRingClasses = {
-    xs: 'ring-[1.5px] ring-fb-primary ring-offset-1 ring-offset-surface-light dark:ring-offset-surface-dark',
-    sm: 'ring-2 ring-fb-primary ring-offset-1 ring-offset-surface-light dark:ring-offset-surface-dark',
-    md: 'ring-2 ring-fb-primary ring-offset-1.5 ring-offset-surface-light dark:ring-offset-surface-dark',
-    lg: 'ring-[2.5px] ring-fb-primary ring-offset-2 ring-offset-surface-light dark:ring-offset-surface-dark',
-    xl: 'ring-[3px] ring-fb-primary ring-offset-2 ring-offset-surface-light dark:ring-offset-surface-dark shadow-md',
-    '2xl': 'ring-4 ring-fb-primary ring-offset-4 ring-offset-surface-light dark:ring-offset-surface-dark shadow-xl',
+  const neonInsetClasses = {
+    xs: '-inset-[2px]',
+    sm: '-inset-[2px]',
+    md: '-inset-[2.5px]',
+    lg: '-inset-[3px]',
+    xl: '-inset-[3.5px]',
+    '2xl': '-inset-[4px]',
+  };
+
+  const innerPaddingClasses = {
+    xs: 'p-[1px]',
+    sm: 'p-[1.5px]',
+    md: 'p-[1.5px]',
+    lg: 'p-[2px]',
+    xl: 'p-[2.5px]',
+    '2xl': 'p-[3px]',
   };
 
   const showFallback = !src || hasError || (typeof src === 'string' && src.trim() === '');
@@ -47,44 +56,65 @@ export const Avatar: React.FC<AvatarProps> = ({
   return (
     <div
       className={cn(
-        'relative inline-flex items-center justify-center shrink-0 rounded-full select-none transition-all duration-200',
+        'relative inline-flex items-center justify-center shrink-0 rounded-full select-none',
         sizeClasses[size],
-        isVerified && verifiedRingClasses[size],
         className
       )}
     >
-      {showFallback ? (
-        /* Unified Default Facebook Avatar (Circular gray background + white/soft gray silhouette) */
+      {/* Continuously shifting animated neon border for verified users */}
+      {isVerified && (
         <div
-          className="w-full h-full rounded-full overflow-hidden bg-[#D8DADF] dark:bg-[#3A3B3C] flex items-center justify-center ring-1 ring-black/5 dark:ring-white/10"
-          title={name || 'Người dùng Facebook'}
+          className={cn(
+            'absolute rounded-full overflow-hidden pointer-events-none z-0 neon-glow-sm',
+            neonInsetClasses[size]
+          )}
         >
-          <svg
-            viewBox="0 0 100 100"
-            className="w-full h-full"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-          >
-            {/* Facebook silhouette: Head + Curved shoulders */}
-            <circle cx="50" cy="38" r="18" className="fill-white dark:fill-[#B0B3B8]" />
-            <path
-              d="M 16,100 C 17,75 32,63 50,63 C 68,63 83,75 84,100 Z"
-              className="fill-white dark:fill-[#B0B3B8]"
-            />
-          </svg>
+          <div className="w-[200%] h-[200%] -top-[50%] -left-[50%] absolute animate-neon-spin bg-[conic-gradient(from_0deg,#00f0ff,#0070f3,#7928ca,#ff0080,#ff4d4d,#00dfd8,#00f0ff)]" />
         </div>
-      ) : (
-        <img
-          src={src}
-          alt={name || 'Avatar'}
-          referrerPolicy="no-referrer"
-          className="w-full h-full rounded-full object-cover ring-1 ring-black/5 dark:ring-white/10"
-          onError={() => setHasError(true)}
-        />
       )}
+
+      {/* Inner Avatar Container: When verified, has background padding to create clean gap separator */}
+      <div
+        className={cn(
+          'relative z-10 w-full h-full rounded-full overflow-hidden flex items-center justify-center',
+          isVerified && innerPaddingClasses[size],
+          isVerified && 'bg-surface-light dark:bg-surface-dark'
+        )}
+      >
+        {showFallback ? (
+          /* Unified Default Facebook Avatar (Circular gray background + white/soft gray silhouette) */
+          <div
+            className="w-full h-full rounded-full overflow-hidden bg-[#D8DADF] dark:bg-[#3A3B3C] flex items-center justify-center ring-1 ring-black/5 dark:ring-white/10"
+            title={name || 'Người dùng Facebook'}
+          >
+            <svg
+              viewBox="0 0 100 100"
+              className="w-full h-full"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              {/* Facebook silhouette: Head + Curved shoulders */}
+              <circle cx="50" cy="38" r="18" className="fill-white dark:fill-[#B0B3B8]" />
+              <path
+                d="M 16,100 C 17,75 32,63 50,63 C 68,63 83,75 84,100 Z"
+                className="fill-white dark:fill-[#B0B3B8]"
+              />
+            </svg>
+          </div>
+        ) : (
+          <img
+            src={src}
+            alt={name || 'Avatar'}
+            referrerPolicy="no-referrer"
+            className="w-full h-full rounded-full object-cover ring-1 ring-black/5 dark:ring-white/10"
+            onError={() => setHasError(true)}
+          />
+        )}
+      </div>
+
       {isOnline && (
         <span
-          className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-surface-light dark:border-surface-dark rounded-full"
+          className="absolute bottom-0 right-0 z-20 w-3 h-3 bg-emerald-500 border-2 border-surface-light dark:border-surface-dark rounded-full"
           title="Đang hoạt động"
         />
       )}
