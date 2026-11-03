@@ -63,8 +63,8 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleAuthorClick = (authorId: string) => {
-    navigate(`/profile/${authorId}`);
+  const handleAuthorClick = (authorSlugOrId: string) => {
+    navigate(`/profile/${authorSlugOrId}`);
   };
 
   // Hydrate current user profile on initial load

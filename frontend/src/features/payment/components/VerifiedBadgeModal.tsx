@@ -2,9 +2,6 @@ import React, { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   BadgeCheck,
-  ShieldCheck,
-  Zap,
-  Sparkles,
   Check,
   CreditCard,
   ExternalLink,
@@ -24,9 +21,7 @@ interface VerifiedBadgeModalProps {
 export const VerifiedBadgeModal: React.FC<VerifiedBadgeModalProps> = ({
   isOpen,
   onClose,
-  onSuccess,
 }) => {
-  const queryClient = useQueryClient();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const createPaymentMutation = useMutation({
@@ -44,30 +39,9 @@ export const VerifiedBadgeModal: React.FC<VerifiedBadgeModalProps> = ({
     },
   });
 
-  const mockPaymentMutation = useMutation({
-    mutationFn: () => paymentApi.mockSuccessPayment(),
-    onSuccess: () => {
-      toast.success('Chúc mừng! Bạn đã sở hữu huy hiệu tích xanh Meta Verified vĩnh viễn.');
-      queryClient.invalidateQueries({ queryKey: ['users'] });
-      queryClient.invalidateQueries({ queryKey: ['posts'] });
-      onClose();
-      if (onSuccess) onSuccess();
-    },
-    onError: (err: any) => {
-      const msg = err.response?.data?.message || 'Kích hoạt thử nghiệm thất bại.';
-      setErrorMessage(msg);
-      toast.error(msg);
-    },
-  });
-
   const handleVNPayCheckout = () => {
     setErrorMessage(null);
     createPaymentMutation.mutate();
-  };
-
-  const handleMockCheckout = () => {
-    setErrorMessage(null);
-    mockPaymentMutation.mutate();
   };
 
   return (
@@ -137,11 +111,11 @@ export const VerifiedBadgeModal: React.FC<VerifiedBadgeModalProps> = ({
           </div>
         </div>
 
-        {/* Test credentials info for teacher / testing */}
+        {/* Test credentials info */}
         <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40 text-amber-900 dark:text-amber-200 text-xs space-y-1.5">
           <div className="flex items-center gap-1.5 font-semibold text-amber-800 dark:text-amber-300">
             <Info className="w-4 h-4 flex-shrink-0" />
-            <span>Thông tin thẻ ATM Test VNPay Sandbox (Dành cho kiểm thử/chấm đồ án):</span>
+            <span>Thông tin thẻ ATM Test VNPay Sandbox:</span>
           </div>
           <div className="grid grid-cols-2 gap-1 text-caption text-slate-600 dark:text-slate-300 pl-5">
             <div>• Ngân hàng: <strong className="text-slate-800 dark:text-slate-100">NCB</strong></div>
@@ -157,7 +131,7 @@ export const VerifiedBadgeModal: React.FC<VerifiedBadgeModalProps> = ({
         )}
 
         {/* Actions */}
-        <div className="space-y-2 pt-1">
+        <div className="pt-1">
           <Button
             type="button"
             variant="primary"
@@ -169,20 +143,7 @@ export const VerifiedBadgeModal: React.FC<VerifiedBadgeModalProps> = ({
             rightIcon={<ExternalLink className="w-3.5 h-3.5 opacity-80" />}
             className="w-full font-bold shadow-sm"
           >
-            Thanh toán qua VNPay Sandbox (50.000đ)
-          </Button>
-
-          <Button
-            type="button"
-            variant="secondary"
-            size="md"
-            onClick={handleMockCheckout}
-            isLoading={mockPaymentMutation.isPending}
-            loadingText="Đang kích hoạt thử nghiệm..."
-            leftIcon={<Sparkles className="w-4 h-4 text-amber-500" />}
-            className="w-full text-xs font-semibold"
-          >
-            Kích hoạt thử nghiệm nhanh (Mock 1-Click)
+            Thanh toán qua VNPay (50.000đ)
           </Button>
         </div>
       </div>

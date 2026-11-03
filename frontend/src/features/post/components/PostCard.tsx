@@ -42,16 +42,16 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isLikesModalOpen, setIsLikesModalOpen] = useState(false);
 
-  const postAuthorId = post.authorId || post.userId || post.author?.id;
+  const postAuthorId = post.author?.id || post.authorId || post.userId;
   const isAuthor = Boolean(currentUser?.userId && currentUser.userId === postAuthorId);
   const authorName = post.author?.fullName || post.author?.displayName || 'Người dùng';
 
   const handleAuthorNavigation = () => {
-    if (onAuthorClick && postAuthorId) {
-      onAuthorClick(postAuthorId);
+    const target = post.author?.username || postAuthorId;
+    if (onAuthorClick && target) {
+      onAuthorClick(target);
       return;
     }
-    const target = post.author?.username || postAuthorId;
     if (target) {
       navigate(`/profile/${target}`);
     }

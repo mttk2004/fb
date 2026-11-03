@@ -122,8 +122,9 @@ export const ChatFloatingBox: React.FC = () => {
   };
 
   const handleNavigateToProfile = () => {
-    if (activeTarget?.userId) {
-      navigate(`/profile/${activeTarget.userId}`);
+    const target = targetProfile?.username || activeTarget?.userId;
+    if (target) {
+      navigate(`/profile/${target}`);
     }
   };
 
