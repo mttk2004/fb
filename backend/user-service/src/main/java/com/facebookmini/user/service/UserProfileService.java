@@ -129,7 +129,8 @@ public class UserProfileService {
                 userId,
                 savedProfile.getUsername(),
                 displayName,
-                savedProfile.getAvatarUrl());
+                savedProfile.getAvatarUrl(),
+                Boolean.TRUE.equals(savedProfile.getIsVerified()));
         saveOutboxEvent(userId, OutboxEventType.USER_PROFILE_UPDATED, event);
 
         return UserProfileResponse.from(savedProfile);
@@ -154,7 +155,8 @@ public class UserProfileService {
                 userId,
                 savedProfile.getUsername(),
                 displayName,
-                savedProfile.getAvatarUrl());
+                savedProfile.getAvatarUrl(),
+                Boolean.TRUE.equals(savedProfile.getIsVerified()));
         saveOutboxEvent(userId, OutboxEventType.USER_PROFILE_UPDATED, event);
 
         return UserProfileResponse.from(savedProfile);

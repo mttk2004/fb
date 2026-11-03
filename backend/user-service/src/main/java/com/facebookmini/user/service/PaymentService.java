@@ -1,18 +1,27 @@
 package com.facebookmini.user.service;
 
+import com.facebookmini.common.constant.AggregateTypeConstants;
+import com.facebookmini.common.constant.CommonConstants;
+import com.facebookmini.common.event.UserProfileUpdatedEvent;
 import com.facebookmini.common.exception.BusinessException;
 import com.facebookmini.common.exception.ErrorCode;
+import com.facebookmini.common.outbox.OutboxEventPublisherHelper;
+import com.facebookmini.common.outbox.OutboxEventType;
+import com.facebookmini.common.outbox.OutboxTriggerEvent;
 import com.facebookmini.user.config.VNPayConfig;
 import com.facebookmini.user.dto.CreatePaymentResponse;
 import com.facebookmini.user.dto.PaymentCallbackResponse;
 import com.facebookmini.user.entity.PaymentOrder;
+import com.facebookmini.user.entity.UserOutboxEvent;
 import com.facebookmini.user.entity.UserProfile;
 import com.facebookmini.user.repository.PaymentOrderRepository;
+import com.facebookmini.user.repository.UserOutboxEventRepository;
 import com.facebookmini.user.repository.UserProfileRepository;
 import com.facebookmini.user.util.VNPayUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,6 +46,21 @@ public class PaymentService {
     private final VNPayConfig vnpayConfig;
     private final PaymentOrderRepository paymentOrderRepository;
     private final UserProfileRepository userProfileRepository;
+    private final UserOutboxEventRepository outboxEventRepository;
+    private final OutboxEventPublisherHelper outboxHelper;
+    private final ApplicationEventPublisher eventPublisher;
+
+    private void saveOutboxEvent(String aggregateId, OutboxEventType eventType, Object payload) {
+        UserOutboxEvent event = outboxHelper.buildEvent(
+                new UserOutboxEvent(),
+                AggregateTypeConstants.USER,
+                aggregateId,
+                eventType,
+                payload
+        );
+        outboxEventRepository.save(event);
+        eventPublisher.publishEvent(new OutboxTriggerEvent(AggregateTypeConstants.USER, aggregateId));
+    }
 
     @Transactional
     public CreatePaymentResponse createVNPayPayment(String userId, HttpServletRequest request) {
@@ -178,8 +202,20 @@ public class PaymentService {
             userProfileRepository.findByUserId(order.getUserId()).ifPresent(profile -> {
                 profile.setIsVerified(true);
                 profile.setVerifiedAt(Instant.now());
-                userProfileRepository.save(profile);
-                log.info("Đã kích hoạt huy hiệu Tích Xanh trọn đời thành công cho userId: {}", order.getUserId());
+                UserProfile savedProfile = userProfileRepository.save(profile);
+
+                // Đồng bộ sang post-service, search-service, friendship-service qua Outbox Event
+                String displayName = CommonConstants.resolveDisplayName(savedProfile.getFullName());
+                var event = new UserProfileUpdatedEvent(
+                        savedProfile.getUserId(),
+                        savedProfile.getUsername(),
+                        displayName,
+                        savedProfile.getAvatarUrl(),
+                        Boolean.TRUE.equals(savedProfile.getIsVerified())
+                );
+                saveOutboxEvent(savedProfile.getUserId(), OutboxEventType.USER_PROFILE_UPDATED, event);
+
+                log.info("Đã kích hoạt huy hiệu Tích Xanh trọn đời thành công và bắn Outbox Event cho userId: {}", order.getUserId());
             });
 
             return new PaymentCallbackResponse(true, orderCode, "Thanh toán thành công! Huy hiệu tích xanh đã được kích hoạt.", transactionNo);
@@ -219,9 +255,20 @@ public class PaymentService {
 
         profile.setIsVerified(true);
         profile.setVerifiedAt(Instant.now());
-        userProfileRepository.save(profile);
+        UserProfile savedProfile = userProfileRepository.save(profile);
 
-        log.info("Kích hoạt tích xanh thử nghiệm nhanh (Mock) thành công cho userId: {}", userId);
+        // Đồng bộ sang post-service, search-service, friendship-service qua Outbox Event
+        String displayName = CommonConstants.resolveDisplayName(savedProfile.getFullName());
+        var event = new UserProfileUpdatedEvent(
+                savedProfile.getUserId(),
+                savedProfile.getUsername(),
+                displayName,
+                savedProfile.getAvatarUrl(),
+                Boolean.TRUE.equals(savedProfile.getIsVerified())
+        );
+        saveOutboxEvent(savedProfile.getUserId(), OutboxEventType.USER_PROFILE_UPDATED, event);
+
+        log.info("Kích hoạt tích xanh thử nghiệm nhanh (Mock) thành công và bắn Outbox Event cho userId: {}", userId);
 
         return new PaymentCallbackResponse(true, orderCode, "Kích hoạt tích xanh thử nghiệm thành công!", mockTxn);
     }

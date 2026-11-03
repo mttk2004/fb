@@ -47,6 +47,7 @@ public enum ErrorCode {
     TARGET_USER_BLOCKED(1204, "Người dùng này hiện không khả dụng", HttpStatus.FORBIDDEN),
     ALREADY_VERIFIED(1205, "Tài khoản của bạn đã sở hữu huy hiệu tích xanh", HttpStatus.BAD_REQUEST),
     PAYMENT_FAILED(1206, "Giao dịch thanh toán không thành công hoặc chữ ký không hợp lệ", HttpStatus.BAD_REQUEST),
+    MOCK_PAYMENT_DISABLED(1207, "Tính năng thanh toán thử nghiệm (Mock) hiện đang bị vô hiệu hóa", HttpStatus.FORBIDDEN),
 
     // ==========================================
     // 3. FRIENDSHIP SERVICE (1300 - 1399)
