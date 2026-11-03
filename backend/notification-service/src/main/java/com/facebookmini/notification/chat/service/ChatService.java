@@ -13,6 +13,7 @@ import com.facebookmini.notification.chat.entity.DirectMessage;
 import com.facebookmini.notification.chat.redis.RedisChatPublisher;
 import com.facebookmini.notification.chat.repository.ConversationClearedWatermarkRepository;
 import com.facebookmini.notification.chat.repository.DirectMessageRepository;
+import com.facebookmini.notification.client.FriendshipClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -32,11 +33,16 @@ public class ChatService {
     private final DirectMessageRepository directMessageRepository;
     private final ConversationClearedWatermarkRepository watermarkRepository;
     private final RedisChatPublisher redisChatPublisher;
+    private final FriendshipClient friendshipClient;
 
     @Transactional
     public ChatMessageResponse sendMessage(String senderId, SendMessageRequest request) {
         if (senderId.equals(request.recipientId())) {
             throw new BusinessException(ErrorCode.INVALID_REQUEST_BODY);
+        }
+
+        if (friendshipClient.isBlocked(senderId, request.recipientId())) {
+            throw new BusinessException(ErrorCode.USER_IS_BLOCKED);
         }
 
         String conversationId = DirectMessage.buildConversationId(senderId, request.recipientId());

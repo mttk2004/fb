@@ -8,6 +8,7 @@ import com.facebookmini.common.exception.ErrorCode;
 import com.facebookmini.common.outbox.OutboxEventPublisherHelper;
 import com.facebookmini.common.outbox.OutboxEventType;
 import com.facebookmini.common.outbox.OutboxTriggerEvent;
+import com.facebookmini.common.snowflake.SnowflakeIdGenerator;
 import com.facebookmini.user.config.VNPayConfig;
 import com.facebookmini.user.dto.CreatePaymentResponse;
 import com.facebookmini.user.dto.PaymentCallbackResponse;
@@ -46,6 +47,7 @@ public class PaymentService {
     private final VNPayConfig vnpayConfig;
     private final PaymentOrderRepository paymentOrderRepository;
     private final UserProfileRepository userProfileRepository;
+    private final SnowflakeIdGenerator snowflakeIdGenerator;
     private final UserOutboxEventRepository outboxEventRepository;
     private final OutboxEventPublisherHelper outboxHelper;
     private final ApplicationEventPublisher eventPublisher;
@@ -71,7 +73,7 @@ public class PaymentService {
             throw new BusinessException(ErrorCode.ALREADY_VERIFIED);
         }
 
-        long orderCode = System.currentTimeMillis();
+        long orderCode = snowflakeIdGenerator.nextId();
 
         PaymentOrder order = PaymentOrder.builder()
                 .userId(userId)
@@ -236,7 +238,7 @@ public class PaymentService {
             throw new BusinessException(ErrorCode.ALREADY_VERIFIED);
         }
 
-        long orderCode = System.currentTimeMillis();
+        long orderCode = snowflakeIdGenerator.nextId();
         String mockTxn = "MOCK-" + orderCode;
 
         PaymentOrder order = PaymentOrder.builder()

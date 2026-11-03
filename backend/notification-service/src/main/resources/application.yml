@@ -46,3 +46,7 @@ application:
       access-token-expiration: ${JWT_ACCESS_TOKEN_EXPIRATION:900000} # 15 phút
       refresh-token-expiration: ${JWT_REFRESH_TOKEN_EXPIRATION:604800000} # 7 ngày
       expiration: ${JWT_EXPIRATION:86400000} # 24 giờ (tính bằng milliseconds)
+
+services:
+  friendship-service:
+    url: ${FRIENDSHIP_SERVICE_URL:http://localhost:8083}

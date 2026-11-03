@@ -15,9 +15,7 @@ import org.springframework.data.elasticsearch.core.query.Criteria;
 import org.springframework.data.elasticsearch.core.query.CriteriaQuery;
 import org.springframework.stereotype.Service;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 @Service
@@ -48,15 +46,8 @@ public class UserSearchService {
         CriteriaQuery criteriaQuery = new CriteriaQuery(criteria).setPageable(pageable);
         SearchHits<UserDocument> searchHits = elasticsearchOperations.search(criteriaQuery, UserDocument.class);
 
-        Set<String> seenIdentifiers = new HashSet<>();
         List<UserDocument> content = searchHits.getSearchHits().stream()
                 .map(SearchHit::getContent)
-                .filter(u -> {
-                    String key = (u.getUsername() != null && !u.getUsername().isBlank())
-                            ? u.getUsername().trim().toLowerCase(Locale.ROOT)
-                            : u.getUserId();
-                    return key == null || seenIdentifiers.add(key);
-                })
                 .toList();
 
         Page<UserDocument> pageResult = new PageImpl<>(content, pageable, searchHits.getTotalHits());

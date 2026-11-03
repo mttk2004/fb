@@ -12,6 +12,7 @@ import com.facebookmini.notification.chat.entity.DirectMessage;
 import com.facebookmini.notification.chat.redis.RedisChatPublisher;
 import com.facebookmini.notification.chat.repository.ConversationClearedWatermarkRepository;
 import com.facebookmini.notification.chat.repository.DirectMessageRepository;
+import com.facebookmini.notification.client.FriendshipClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -42,17 +43,21 @@ class ChatServiceTest {
     @Mock
     private RedisChatPublisher redisChatPublisher;
 
+    @Mock
+    private FriendshipClient friendshipClient;
+
     private ChatService chatService;
 
     @BeforeEach
     void setUp() {
-        chatService = new ChatService(directMessageRepository, watermarkRepository, redisChatPublisher);
+        chatService = new ChatService(directMessageRepository, watermarkRepository, redisChatPublisher, friendshipClient);
     }
 
     @Test
     @DisplayName("sendMessage should save message and publish to Redis Pub/Sub")
     void testSendMessage_success() {
         SendMessageRequest request = new SendMessageRequest("user-2", "Xin chào bạn!");
+        when(friendshipClient.isBlocked("user-1", "user-2")).thenReturn(false);
 
         DirectMessage savedMessage = DirectMessage.builder()
                 .id("msg-1")
@@ -88,6 +93,20 @@ class ChatServiceTest {
                 () -> chatService.sendMessage("user-1", request));
 
         assertEquals(ErrorCode.INVALID_REQUEST_BODY, ex.getErrorCode());
+        verify(directMessageRepository, never()).save(any());
+        verify(redisChatPublisher, never()).publish(any());
+    }
+
+    @Test
+    @DisplayName("sendMessage should throw USER_IS_BLOCKED when sender or recipient is blocked")
+    void testSendMessage_whenBlocked_throwsException() {
+        SendMessageRequest request = new SendMessageRequest("user-2", "Tin nhắn từ người bị chặn");
+        when(friendshipClient.isBlocked("user-1", "user-2")).thenReturn(true);
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> chatService.sendMessage("user-1", request));
+
+        assertEquals(ErrorCode.USER_IS_BLOCKED, ex.getErrorCode());
         verify(directMessageRepository, never()).save(any());
         verify(redisChatPublisher, never()).publish(any());
     }
