@@ -100,7 +100,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
           Spring Boot Microservices v2
         </div>
         <p>API Gateway · Auth · User · Friend · Post · Media · Notif · Search</p>
-        <p>© 2026 Facebook Mini · Clean Code MVP</p>
+        <p>© 2026 Facebook Mini · Mai Trần Tuấn Kiệt</p>
       </div>
     </aside>
   );

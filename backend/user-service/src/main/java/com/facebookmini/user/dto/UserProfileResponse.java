@@ -3,6 +3,7 @@ package com.facebookmini.user.dto;
 import com.facebookmini.common.constant.CommonConstants;
 import com.facebookmini.user.entity.UserProfile;
 
+import java.time.Instant;
 import java.time.LocalDate;
 
 public record UserProfileResponse(
@@ -19,7 +20,8 @@ public record UserProfileResponse(
         String bio,
         Boolean isVerified,
         String role,
-        Boolean isActive
+        Boolean isActive,
+        Instant createdAt
 ) {
     public static UserProfileResponse from(UserProfile profile) {
         String full = profile.getFullName();
@@ -46,7 +48,8 @@ public record UserProfileResponse(
                 profile.getBio(),
                 Boolean.TRUE.equals(profile.getIsVerified()),
                 profile.getRole() != null ? profile.getRole() : "ROLE_USER",
-                Boolean.TRUE.equals(profile.getIsActive())
+                Boolean.TRUE.equals(profile.getIsActive()),
+                profile.getCreatedAt()
         );
     }
 
@@ -65,7 +68,8 @@ public record UserProfileResponse(
                 this.bio(),
                 this.isVerified(),
                 this.role(),
-                this.isActive()
+                this.isActive(),
+                this.createdAt()
         );
     }
 }

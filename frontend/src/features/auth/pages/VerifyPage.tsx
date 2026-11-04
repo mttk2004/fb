@@ -1,10 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
-import { MailCheck, ArrowLeft } from 'lucide-react';
+import { MailCheck, ArrowLeft, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { authApi } from '@/features/auth/api/authApi';
-import { toast } from 'sonner';
 
 export const VerifyPage: React.FC = () => {
   const navigate = useNavigate();
@@ -14,8 +13,22 @@ export const VerifyPage: React.FC = () => {
   const [email, setEmail] = useState(initialEmail);
   const [otp, setOtp] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [generalError, setGeneralError] = useState<string | null>(null);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [countdown, setCountdown] = useState(3);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    if (isSuccess && countdown > 0) {
+      timer = setTimeout(() => setCountdown((c) => c - 1), 1000);
+    } else if (isSuccess && countdown === 0) {
+      navigate('/login');
+    }
+    return () => clearTimeout(timer);
+  }, [isSuccess, countdown, navigate]);
 
   const clearFieldError = (field: string) => {
+    setGeneralError(null);
     setFieldErrors((prev) => {
       if (!prev[field]) return prev;
       const next = { ...prev };
@@ -27,8 +40,7 @@ export const VerifyPage: React.FC = () => {
   const verifyMutation = useMutation({
     mutationFn: () => authApi.verifyEmail({ email: email.trim(), otp: otp.trim() }),
     onSuccess: () => {
-      toast.success('Kích hoạt tài khoản thành công! Vui lòng đăng nhập để tiếp tục.');
-      navigate('/login');
+      setIsSuccess(true);
     },
     onError: (err: any) => {
       const data = err.response?.data;
@@ -45,12 +57,13 @@ export const VerifyPage: React.FC = () => {
         }
       }
 
-      toast.error(data?.message || 'Mã OTP không đúng hoặc đã hết hạn.');
+      setGeneralError(data?.message || 'Mã OTP không đúng hoặc đã hết hạn.');
     },
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setGeneralError(null);
     const errors: Record<string, string> = {};
 
     if (!email.trim()) {
@@ -74,6 +87,39 @@ export const VerifyPage: React.FC = () => {
   const isFormComplete = Boolean(email.trim() && otp.trim().length === 6);
   const isSubmitDisabled = !isFormComplete || verifyMutation.isPending;
 
+  if (isSuccess) {
+    return (
+      <div className="space-y-5 text-center py-4 animate-fade-in">
+        <div className="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto border-2 border-emerald-200 dark:border-emerald-800">
+          <CheckCircle2 className="w-9 h-9" />
+        </div>
+
+        <div className="space-y-2">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+            Kích hoạt tài khoản thành công!
+          </h2>
+          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Tài khoản của bạn đã được xác thực an toàn. Bạn có thể đăng nhập và trải nghiệm Facebook Mini ngay bây giờ.
+          </p>
+        </div>
+
+        <div className="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-200 text-xs font-semibold">
+          Tự động chuyển về trang Đăng nhập trong {countdown} giây...
+        </div>
+
+        <Button
+          type="button"
+          variant="primary"
+          size="lg"
+          onClick={() => navigate('/login')}
+          className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+        >
+          Đăng nhập ngay
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5">
       <div className="text-center space-y-1">
@@ -84,6 +130,13 @@ export const VerifyPage: React.FC = () => {
           Nhập mã OTP 6 chữ số được gửi đến hòm thư của bạn
         </p>
       </div>
+
+      {generalError && (
+        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 text-xs animate-shake">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+          <div className="flex-1 font-medium">{generalError}</div>
+        </div>
+      )}
 
       <div className="p-3 bg-blue-50 dark:bg-blue-950/30 rounded-xl border border-blue-200 dark:border-blue-900 flex items-start gap-2.5 text-blue-800 dark:text-blue-200">
         <MailCheck className="w-5 h-5 text-fb-primary shrink-0 mt-0.5" />

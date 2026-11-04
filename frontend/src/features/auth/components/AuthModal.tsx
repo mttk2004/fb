@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
-import { Sparkles, ArrowLeft, MailCheck, Eye, EyeOff, RotateCw, ShieldCheck } from 'lucide-react';
+import { Sparkles, ArrowLeft, MailCheck, Eye, EyeOff, RotateCw, ShieldCheck, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { authApi } from '@/features/auth/api/authApi';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
-import { toast } from 'sonner';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -25,6 +24,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   const [otp, setOtp] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [generalError, setGeneralError] = useState<string | null>(null);
+  const [generalSuccess, setGeneralSuccess] = useState<string | null>(null);
   const [resendCooldown, setResendCooldown] = useState(0);
 
   useEffect(() => {
@@ -36,6 +37,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   }, [resendCooldown]);
 
   const clearFieldError = (...fields: string[]) => {
+    setGeneralError(null);
     setFieldErrors((prev) => {
       let hasChange = false;
       const next = { ...prev };
@@ -52,6 +54,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   const switchMode = (newMode: 'login' | 'register' | 'verify' | 'forgot' | 'reset') => {
     setMode(newMode);
     setFieldErrors({});
+    setGeneralError(null);
+    setGeneralSuccess(null);
     setShowPassword(false);
   };
 
@@ -63,7 +67,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
       const newErrors: Record<string, string> = {};
       errorsList.forEach((e) => {
         if (e.field && e.reason) {
-          // Chuẩn hóa tên trường giữa backend DTO và state của frontend
           let fieldKey = e.field;
           if (fieldKey === 'newPassword') fieldKey = 'password';
           newErrors[fieldKey] = e.reason;
@@ -71,20 +74,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
       });
       if (Object.keys(newErrors).length > 0) {
         setFieldErrors(newErrors);
-        // Hiển thị trực tiếp lỗi dưới từng ô input - Không bắn toast phiền toái
         return;
       }
     }
 
     const msg = data?.message || defaultMessage;
-    toast.error(msg);
+    setGeneralError(msg);
   };
 
   const loginMutation = useMutation({
     mutationFn: (credentials: { username: string; password: string }) => authApi.login(credentials),
     onSuccess: (data) => {
       loginSuccess(data.tokens, data.profile);
-      toast.success(`Chào mừng trở lại, ${data.profile.fullName || data.profile.username}!`);
       onClose();
       if (data.profile.role === 'ROLE_ADMIN') {
         navigate('/admin');
@@ -97,10 +98,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
   const registerMutation = useMutation({
     mutationFn: () => authApi.register({ email: email.trim(), password, username: username.trim(), fullName: fullName.trim() }),
-    onSuccess: (data) => {
-      toast.success(data.message || 'Đăng ký thành công! Vui lòng nhập mã OTP.');
+    onSuccess: () => {
       switchMode('verify');
       setResendCooldown(60);
+      setGeneralSuccess('Đăng ký thành công! Vui lòng nhập mã OTP được gửi tới email để kích hoạt tài khoản.');
     },
     onError: (err: any) => {
       handleApiError(err, 'Đăng ký không thành công. Vui lòng kiểm tra lại thông tin.');
@@ -109,9 +110,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
   const resendVerificationMutation = useMutation({
     mutationFn: () => authApi.resendVerification((email || usernameOrEmail).trim()),
-    onSuccess: (data) => {
-      toast.success(data.message || 'Mã OTP mới đã được gửi đến email của bạn.');
+    onSuccess: () => {
       setResendCooldown(60);
+      setGeneralSuccess('Mã OTP mới đã được gửi đến email của bạn.');
     },
     onError: (err: any) => {
       handleApiError(err, 'Không thể gửi lại mã OTP. Vui lòng thử lại sau.');
@@ -121,7 +122,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   const verifyMutation = useMutation({
     mutationFn: () => authApi.verifyEmail({ email: (email || usernameOrEmail).trim(), otp: otp.trim() }),
     onSuccess: () => {
-      toast.success('Kích hoạt tài khoản thành công! Đang tự động đăng nhập...');
+      setGeneralSuccess('Kích hoạt tài khoản thành công! Đang tự động đăng nhập...');
       loginMutation.mutate({
         username: (email || username).trim(),
         password,
@@ -134,10 +135,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
   const forgotPasswordMutation = useMutation({
     mutationFn: () => authApi.forgotPassword((email || usernameOrEmail).trim()),
-    onSuccess: (data) => {
-      toast.success(data.message || 'Mã OTP đã được gửi đến email của bạn.');
+    onSuccess: () => {
       switchMode('reset');
       setResendCooldown(60);
+      setGeneralSuccess('Nếu email tồn tại trong hệ thống, chúng tôi sẽ gửi mã OTP xác nhận tới hộp thư của bạn.');
     },
     onError: (err: any) => {
       handleApiError(err, 'Không thể gửi mã khôi phục mật khẩu.');
@@ -151,9 +152,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
         otp: otp.trim(),
         newPassword: password,
       }),
-    onSuccess: (data) => {
-      toast.success(data.message || 'Đặt lại mật khẩu thành công! Vui lòng đăng nhập.');
+    onSuccess: () => {
       switchMode('login');
+      setGeneralSuccess('Đặt lại mật khẩu thành công! Vui lòng đăng nhập bằng mật khẩu mới.');
     },
     onError: (err: any) => {
       handleApiError(err, 'Đặt lại mật khẩu thất bại. Vui lòng kiểm tra lại mã OTP.');
@@ -165,7 +166,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
     if (mode === 'login') {
       if (!usernameOrEmail.trim()) {
-        errors.usernameOrEmail = 'Vui lòng nhập email hoặc tên đăng nhập';
+        errors.usernameOrEmail = 'Vui lòng nhập tên người dùng hoặc email';
       }
       if (!password) {
         errors.password = 'Vui lòng nhập mật khẩu';
@@ -173,19 +174,24 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
     } else if (mode === 'register') {
       if (!fullName.trim()) {
         errors.fullName = 'Họ và tên không được để trống';
+      } else if (fullName.trim().length > 100) {
+        errors.fullName = 'Họ và tên không được vượt quá 100 ký tự';
       }
+
       if (!username.trim()) {
-        errors.username = 'Tên đăng nhập không được để trống';
-      } else if (username.trim().length < 4) {
-        errors.username = 'Tên đăng nhập phải có ít nhất 4 ký tự';
-      } else if (!/^[a-zA-Z0-9_]+$/.test(username.trim())) {
-        errors.username = 'Tên đăng nhập chỉ được chứa chữ cái, chữ số và dấu gạch dưới';
+        errors.username = 'Tên người dùng không được để trống';
+      } else if (username.trim().length < 4 || username.trim().length > 30) {
+        errors.username = 'Tên người dùng phải từ 4 đến 30 ký tự';
+      } else if (!/^[a-zA-Z0-9._]+$/.test(username.trim())) {
+        errors.username = 'Chỉ chấp nhận chữ cái, chữ số, dấu chấm (.) và gạch dưới (_)';
       }
+
       if (!email.trim()) {
-        errors.email = 'Email không được để trống';
+        errors.email = 'Vui lòng nhập địa chỉ email';
       } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
         errors.email = 'Email không đúng định dạng (ví dụ: name@example.com)';
       }
+
       if (!password) {
         errors.password = 'Mật khẩu không được để trống';
       } else if (password.length < 8) {
@@ -200,13 +206,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
         errors.otp = 'Mã OTP phải gồm đúng 6 chữ số';
       }
     } else if (mode === 'forgot') {
-      const targetEmail = (email || usernameOrEmail).trim();
-      if (!targetEmail) {
+      const emailInput = (email || usernameOrEmail).trim();
+      if (!emailInput) {
         errors.email = 'Vui lòng nhập địa chỉ email';
-      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail)) {
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput)) {
         errors.email = 'Email không đúng định dạng (ví dụ: name@example.com)';
       }
     } else if (mode === 'reset') {
+      const emailInput = (email || usernameOrEmail).trim();
+      if (!emailInput) {
+        errors.email = 'Vui lòng nhập địa chỉ email';
+      }
       if (!otp.trim()) {
         errors.otp = 'Vui lòng nhập mã OTP';
       } else if (!/^\d{6}$/.test(otp.trim())) {
@@ -232,10 +242,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setGeneralError(null);
+    setGeneralSuccess(null);
     if (!validateForm()) return;
 
     if (mode === 'login') {
-      loginMutation.mutate({ username: usernameOrEmail.trim(), password });
+      loginMutation.mutate({
+        username: usernameOrEmail.trim(),
+        password,
+      });
     } else if (mode === 'register') {
       registerMutation.mutate();
     } else if (mode === 'verify') {
@@ -247,24 +262,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
     }
   };
 
-  const isFormComplete = (() => {
-    if (mode === 'login') {
-      return Boolean(usernameOrEmail.trim() && password);
-    }
-    if (mode === 'register') {
-      return Boolean(fullName.trim() && username.trim() && email.trim() && password);
-    }
-    if (mode === 'verify') {
-      return otp.trim().length === 6;
-    }
-    if (mode === 'forgot') {
-      return Boolean((email || usernameOrEmail).trim());
-    }
-    if (mode === 'reset') {
-      return otp.trim().length === 6 && Boolean(password);
-    }
-    return false;
-  })();
+  const isFormComplete =
+    mode === 'login'
+      ? Boolean(usernameOrEmail.trim() && password)
+      : mode === 'register'
+      ? Boolean(fullName.trim() && username.trim() && email.trim() && password)
+      : mode === 'verify'
+      ? Boolean(otp.trim().length === 6)
+      : mode === 'forgot'
+      ? Boolean((email || usernameOrEmail).trim())
+      : Boolean((email || usernameOrEmail).trim() && otp.trim().length === 6 && password);
 
   const isLoading =
     loginMutation.isPending ||
@@ -279,14 +286,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
     setUsernameOrEmail('admin');
     setPassword('Admin@123456');
     setFieldErrors({});
-    toast.info('Đã điền tài khoản Quản trị viên: admin / Admin@123456');
+    setGeneralError(null);
   };
 
   const fillQuickTestAccount = () => {
     setUsernameOrEmail('kiettest');
     setPassword('Password123!');
     setFieldErrors({});
-    toast.info('Đã điền tài khoản kiểm thử: kiettest / Password123!');
+    setGeneralError(null);
   };
 
   return (
@@ -306,6 +313,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
       }
     >
       <form onSubmit={handleSubmit} noValidate className="p-4 space-y-3.5 text-xs">
+        {generalError && (
+          <div className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2 animate-shake">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{generalError}</span>
+          </div>
+        )}
+
+        {generalSuccess && (
+          <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-emerald-700 dark:text-emerald-400 text-xs flex items-center gap-2 animate-scale-in">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>{generalSuccess}</span>
+          </div>
+        )}
+
         {mode === 'verify' && (
           <div className="space-y-3">
             <div className="p-3 bg-blue-50 dark:bg-blue-950/30 rounded-xl border border-blue-200 dark:border-blue-900 flex items-start gap-2.5 text-blue-800 dark:text-blue-200">
@@ -680,23 +701,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
         </Button>
 
         {mode === 'login' && (
-          <div className="space-y-2 pt-1">
-            <button
-              type="button"
-              onClick={fillQuickAdminAccount}
-              className="w-full py-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <ShieldCheck className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-              Dùng thử tài khoản Quản trị (admin)
-            </button>
-            <button
-              type="button"
-              onClick={fillQuickTestAccount}
-              className="w-full py-2 rounded-lg bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <Sparkles className="w-4 h-4 text-amber-500" />
-              Dùng thử nhanh tài khoản thành viên (kiettest)
-            </button>
+          <div className="pt-2">
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={fillQuickTestAccount}
+                className="py-1.5 px-2 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-transparent hover:border-slate-300 dark:hover:border-slate-600"
+              >
+                <Sparkles className="w-3 h-3 text-amber-500/80" />
+                <span>Test (kiettest)</span>
+              </button>
+              <button
+                type="button"
+                onClick={fillQuickAdminAccount}
+                className="py-1.5 px-2 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-transparent hover:border-slate-300 dark:hover:border-slate-600"
+              >
+                <ShieldCheck className="w-3 h-3 text-indigo-500/80" />
+                <span>Admin (admin)</span>
+              </button>
+            </div>
           </div>
         )}
 

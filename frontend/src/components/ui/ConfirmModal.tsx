@@ -13,6 +13,7 @@ interface ConfirmModalProps {
   cancelText?: string;
   variant?: 'danger' | 'primary';
   isLoading?: boolean;
+  icon?: React.ReactNode;
 }
 
 export const ConfirmModal: React.FC<ConfirmModalProps> = ({
@@ -25,6 +26,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   cancelText = 'Hủy',
   variant = 'danger',
   isLoading = false,
+  icon,
 }) => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -66,8 +68,14 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
         </button>
 
         <div className="flex items-start gap-4">
-          <div className="w-11 h-11 rounded-full bg-rose-100 dark:bg-rose-950/40 text-rose-600 flex items-center justify-center shrink-0">
-            <Trash2 className="w-5 h-5" />
+          <div
+            className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${
+              variant === 'danger'
+                ? 'bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400'
+                : 'bg-indigo-100 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400'
+            }`}
+          >
+            {icon || <Trash2 className="w-5 h-5" />}
           </div>
 
           <div className="flex-1 pt-0.5">

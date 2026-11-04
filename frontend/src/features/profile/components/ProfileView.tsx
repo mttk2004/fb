@@ -60,6 +60,15 @@ const formatDob = (dobString?: string | null) => {
   return `${day} tháng ${month}, ${year}`;
 };
 
+const formatJoinDate = (dateStr?: string | null) => {
+  if (!dateStr) return '';
+  const date = new Date(dateStr);
+  if (isNaN(date.getTime())) return '';
+  const month = date.getMonth() + 1;
+  const year = date.getFullYear();
+  return `tháng ${month}, ${year}`;
+};
+
 export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
   const { usernameOrId } = useParams<{ usernameOrId?: string }>();
   const navigate = useNavigate();
@@ -426,14 +435,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
 
           {/* User Bio & Meta */}
           <div className="mt-3 text-center sm:text-left space-y-1.5">
-            <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
-              <div className="flex items-center justify-center sm:justify-start gap-2">
+            <div>
+              <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
                 <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                   <span>{profile?.fullName}</span>
                   {profile?.isVerified && <VerifiedBadge size="lg" />}
                 </h1>
               </div>
-              <p className="text-xs text-slate-400 font-medium">@{profile?.username}</p>
+              <p className="text-xs text-slate-400 font-medium mt-0.5">@{profile?.username}</p>
             </div>
 
             {profile?.isVerified && (
@@ -459,6 +468,17 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
             )}
 
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs text-slate-500 pt-2">
+              {profile?.createdAt && (
+                <div className="flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                  <span>
+                    Gia nhập vào{' '}
+                    <strong className="font-semibold text-slate-700 dark:text-slate-300">
+                      {formatJoinDate(profile.createdAt)}
+                    </strong>
+                  </span>
+                </div>
+              )}
               {profile?.location && (
                 <div className="flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-slate-400" />

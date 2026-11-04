@@ -1,16 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
-import { GoogleLogin, CredentialResponse } from '@react-oauth/google';
-import { Eye, EyeOff, ArrowLeft } from 'lucide-react';
+import { Eye, EyeOff, ArrowLeft, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { authApi } from '@/features/auth/api/authApi';
-import { useAuthStore } from '@/features/auth/stores/useAuthStore';
-import { toast } from 'sonner';
 
 export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
-  const { loginSuccess } = useAuthStore();
 
   const [fullName, setFullName] = useState('');
   const [username, setUsername] = useState('');
@@ -18,8 +14,10 @@ export const RegisterPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [generalError, setGeneralError] = useState<string | null>(null);
 
   const clearFieldError = (...fields: string[]) => {
+    setGeneralError(null);
     setFieldErrors((prev) => {
       let hasChange = false;
       const next = { ...prev };
@@ -41,8 +39,7 @@ export const RegisterPage: React.FC = () => {
         username: username.trim(),
         fullName: fullName.trim(),
       }),
-    onSuccess: (data) => {
-      toast.success(data.message || 'Đăng ký thành công! Vui lòng nhập mã OTP để kích hoạt tài khoản.');
+    onSuccess: () => {
       navigate(`/verify?email=${encodeURIComponent(email.trim())}`);
     },
     onError: (err: any) => {
@@ -62,33 +59,13 @@ export const RegisterPage: React.FC = () => {
         }
       }
 
-      toast.error(data?.message || 'Đăng ký không thành công. Vui lòng kiểm tra lại thông tin.');
+      setGeneralError(data?.message || 'Đăng ký không thành công. Vui lòng kiểm tra lại thông tin.');
     },
   });
-
-  const googleLoginMutation = useMutation({
-    mutationFn: (idToken: string) => authApi.loginWithGoogle(idToken),
-    onSuccess: (data) => {
-      loginSuccess(data.tokens, data.profile);
-      toast.success(`Chào mừng ${data.profile.fullName || data.profile.username}!`);
-      navigate('/', { replace: true });
-    },
-    onError: (err: any) => {
-      const data = err.response?.data;
-      toast.error(data?.message || 'Đăng ký qua Google thất bại. Vui lòng thử lại.');
-    },
-  });
-
-  const handleGoogleSuccess = (credentialResponse: CredentialResponse) => {
-    if (credentialResponse.credential) {
-      googleLoginMutation.mutate(credentialResponse.credential);
-    } else {
-      toast.error('Không nhận được thông tin xác thực từ Google');
-    }
-  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setGeneralError(null);
     const errors: Record<string, string> = {};
 
     if (!fullName.trim()) {
@@ -138,6 +115,13 @@ export const RegisterPage: React.FC = () => {
           Nhanh chóng và dễ dàng kết nối với bạn bè
         </p>
       </div>
+
+      {generalError && (
+        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 text-xs animate-shake">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+          <div className="flex-1 font-medium">{generalError}</div>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} noValidate className="space-y-3">
         <div>
@@ -259,33 +243,12 @@ export const RegisterPage: React.FC = () => {
           variant="primary"
           size="lg"
           disabled={isSubmitDisabled}
-          isLoading={registerMutation.isPending || googleLoginMutation.isPending}
+          isLoading={registerMutation.isPending}
           loadingText="Đang tạo tài khoản..."
           className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold mt-2"
         >
           Đăng ký
         </Button>
-
-        {/* Hoặc tiếp tục với Google */}
-        <div className="relative flex py-1.5 items-center">
-          <div className="flex-grow border-t border-divider-light/80 dark:border-divider-dark"></div>
-          <span className="flex-shrink mx-3 text-caption text-slate-400 font-medium uppercase tracking-wider">
-            hoặc
-          </span>
-          <div className="flex-grow border-t border-divider-light/80 dark:border-divider-dark"></div>
-        </div>
-
-        <div className="w-full flex justify-center">
-          <GoogleLogin
-            onSuccess={handleGoogleSuccess}
-            onError={() => toast.error('Đăng ký bằng Google thất bại. Vui lòng thử lại')}
-            theme="outline"
-            size="large"
-            text="signup_with"
-            shape="rectangular"
-            width="384"
-          />
-        </div>
       </form>
 
       <div className="pt-4 border-t border-divider-light/80 dark:border-divider-dark text-center">

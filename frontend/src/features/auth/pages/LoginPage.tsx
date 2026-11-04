@@ -2,11 +2,10 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { GoogleLogin, CredentialResponse } from '@react-oauth/google';
-import { Sparkles, Eye, EyeOff, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { Sparkles, Eye, EyeOff, ShieldCheck, AlertTriangle, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { authApi } from '@/features/auth/api/authApi';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
-import { toast } from 'sonner';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
@@ -19,8 +18,10 @@ export const LoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [generalError, setGeneralError] = useState<string | null>(null);
 
   const clearFieldError = (...fields: string[]) => {
+    setGeneralError(null);
     setFieldErrors((prev) => {
       let hasChange = false;
       const next = { ...prev };
@@ -38,7 +39,6 @@ export const LoginPage: React.FC = () => {
     mutationFn: (credentials: { username: string; password: string }) => authApi.login(credentials),
     onSuccess: (data) => {
       loginSuccess(data.tokens, data.profile);
-      toast.success(`Chào mừng trở lại, ${data.profile.fullName || data.profile.username}!`);
       const targetUrl = data.profile.role === 'ROLE_ADMIN' ? '/admin' : redirectUrl;
       navigate(targetUrl, { replace: true });
     },
@@ -59,7 +59,7 @@ export const LoginPage: React.FC = () => {
         }
       }
 
-      toast.error(data?.message || 'Đăng nhập thất bại. Vui lòng kiểm tra lại tài khoản hoặc mật khẩu.');
+      setGeneralError(data?.message || 'Đăng nhập thất bại. Vui lòng kiểm tra lại tài khoản hoặc mật khẩu.');
     },
   });
 
@@ -67,13 +67,12 @@ export const LoginPage: React.FC = () => {
     mutationFn: (idToken: string) => authApi.loginWithGoogle(idToken),
     onSuccess: (data) => {
       loginSuccess(data.tokens, data.profile);
-      toast.success(`Chào mừng trở lại, ${data.profile.fullName || data.profile.username}!`);
       const targetUrl = data.profile.role === 'ROLE_ADMIN' ? '/admin' : redirectUrl;
       navigate(targetUrl, { replace: true });
     },
     onError: (err: any) => {
       const data = err.response?.data;
-      toast.error(data?.message || 'Đăng nhập bằng Google thất bại. Vui lòng thử lại.');
+      setGeneralError(data?.message || 'Đăng nhập bằng Google thất bại. Vui lòng thử lại.');
     },
   });
 
@@ -81,12 +80,13 @@ export const LoginPage: React.FC = () => {
     if (credentialResponse.credential) {
       googleLoginMutation.mutate(credentialResponse.credential);
     } else {
-      toast.error('Không nhận được thông tin xác thực từ Google');
+      setGeneralError('Không nhận được thông tin xác thực từ Google');
     }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setGeneralError(null);
     const errors: Record<string, string> = {};
 
     if (!usernameOrEmail.trim()) {
@@ -112,14 +112,14 @@ export const LoginPage: React.FC = () => {
     setUsernameOrEmail('admin');
     setPassword('Admin@123456');
     setFieldErrors({});
-    toast.info('Đã điền tài khoản Quản trị viên: admin / Admin@123456');
+    setGeneralError(null);
   };
 
   const fillQuickTestAccount = () => {
     setUsernameOrEmail('kiettest');
     setPassword('Password123!');
     setFieldErrors({});
-    toast.info('Đã điền tài khoản kiểm thử: kiettest / Password123!');
+    setGeneralError(null);
   };
 
   return (
@@ -142,6 +142,13 @@ export const LoginPage: React.FC = () => {
               Tài khoản này đã bị Quản trị viên vô hiệu hóa do vi phạm chính sách hoặc tiêu chuẩn cộng đồng. Mọi phiên đăng nhập hiện tại đã bị thu hồi.
             </span>
           </div>
+        </div>
+      )}
+
+      {generalError && (
+        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 text-xs animate-shake">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+          <div className="flex-1 font-medium">{generalError}</div>
         </div>
       )}
 
@@ -240,7 +247,7 @@ export const LoginPage: React.FC = () => {
         <div className="w-full flex justify-center">
           <GoogleLogin
             onSuccess={handleGoogleSuccess}
-            onError={() => toast.error('Đăng nhập bằng Google thất bại. Vui lòng thử lại')}
+            onError={() => setGeneralError('Đăng nhập bằng Google thất bại. Vui lòng thử lại')}
             theme="outline"
             size="large"
             text="signin_with"
@@ -249,22 +256,22 @@ export const LoginPage: React.FC = () => {
           />
         </div>
 
-        <div className="space-y-2 pt-1">
-          <button
-            type="button"
-            onClick={fillQuickAdminAccount}
-            className="w-full py-2.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <ShieldCheck className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-            Dùng thử tài khoản Quản trị (admin)
-          </button>
+        <div className="flex items-center gap-2 pt-1">
           <button
             type="button"
             onClick={fillQuickTestAccount}
-            className="w-full py-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            className="flex-1 py-1.5 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
           >
-            <Sparkles className="w-4 h-4 text-amber-500" />
-            Dùng thử nhanh tài khoản thành viên (kiettest)
+            <Sparkles className="w-3 h-3 text-slate-400" />
+            Điền nhanh kiettest
+          </button>
+          <button
+            type="button"
+            onClick={fillQuickAdminAccount}
+            className="flex-1 py-1.5 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <ShieldCheck className="w-3 h-3 text-slate-400" />
+            Điền nhanh admin
           </button>
         </div>
       </form>
