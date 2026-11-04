@@ -135,6 +135,11 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
                           {displayName}
                         </h5>
                         <VerifiedBadge isVerified={profile?.isVerified} size="sm" />
+                        {profile?.isActive === false && (
+                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400 font-medium shrink-0">
+                            Bị khóa
+                          </span>
+                        )}
                       </div>
                       <span className="text-micro text-slate-400 shrink-0">
                         {formatRelativeTime(conv.lastMessageAt)}

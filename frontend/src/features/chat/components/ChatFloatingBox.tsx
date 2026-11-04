@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { X, Send, Minus, MessageCircle, Trash2 } from 'lucide-react';
+import { X, Send, Minus, MessageCircle, Trash2, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import { chatApi } from '@/features/chat/api/chatApi';
 import { profileApi } from '@/features/profile/api/profileApi';
@@ -153,7 +153,14 @@ export const ChatFloatingBox: React.FC = () => {
                   </span>
                 )}
               </div>
-              <span className="text-xs text-emerald-500 font-medium">Trực tuyến</span>
+              {targetProfile?.isActive === false ? (
+                <span className="text-xs text-rose-500 font-medium flex items-center gap-1">
+                  <Lock className="w-3 h-3" />
+                  Tài khoản bị khóa
+                </span>
+              ) : (
+                <span className="text-xs text-emerald-500 font-medium">Trực tuyến</span>
+              )}
             </div>
           </div>
           <div className="flex items-center gap-1 shrink-0">
@@ -220,28 +227,35 @@ export const ChatFloatingBox: React.FC = () => {
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Input bar */}
-            <form
-              onSubmit={handleSend}
-              className="p-2.5 bg-white dark:bg-slate-900 border-t border-divider-light/60 dark:border-divider-dark flex items-center gap-2"
-            >
-              <input
-                type="text"
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                placeholder="Nhập tin nhắn..."
-                maxLength={5000}
-                className="flex-1 text-sm px-3.5 py-2.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-none focus:outline-none focus:ring-1 focus:ring-fb-primary"
-              />
-              <button
-                type="submit"
-                disabled={!content.trim() || sendMutation.isPending}
-                className="p-2.5 rounded-full bg-fb-primary text-white hover:bg-fb-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-all shrink-0 shadow-xs"
-                title="Gửi"
+            {/* Input bar hoặc Banner khóa tài khoản */}
+            {targetProfile?.isActive === false ? (
+              <div className="p-3.5 bg-slate-100 dark:bg-slate-800/90 border-t border-divider-light/60 dark:border-divider-dark text-center text-xs text-slate-500 dark:text-slate-400 font-medium flex items-center justify-center gap-1.5 select-none">
+                <Lock className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                <span>Tài khoản này đã bị khóa. Không thể gửi tin nhắn mới.</span>
+              </div>
+            ) : (
+              <form
+                onSubmit={handleSend}
+                className="p-2.5 bg-white dark:bg-slate-900 border-t border-divider-light/60 dark:border-divider-dark flex items-center gap-2"
               >
-                <Send className="w-4 h-4" />
-              </button>
-            </form>
+                <input
+                  type="text"
+                  value={content}
+                  onChange={(e) => setContent(e.target.value)}
+                  placeholder="Nhập tin nhắn..."
+                  maxLength={5000}
+                  className="flex-1 text-sm px-3.5 py-2.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-none focus:outline-none focus:ring-1 focus:ring-fb-primary"
+                />
+                <button
+                  type="submit"
+                  disabled={!content.trim() || sendMutation.isPending}
+                  className="p-2.5 rounded-full bg-fb-primary text-white hover:bg-fb-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-all shrink-0 shadow-xs"
+                  title="Gửi"
+                >
+                  <Send className="w-4 h-4" />
+                </button>
+              </form>
+            )}
           </>
         )}
       </div>
