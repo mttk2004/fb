@@ -22,6 +22,12 @@ export const useAuthStore = create<AuthState>((set) => {
   try {
     if (storedUserJson) {
       initialUser = JSON.parse(storedUserJson);
+      if (initialUser && initialUser.isActive === false) {
+        localStorage.removeItem('fb_access_token');
+        localStorage.removeItem('fb_refresh_token');
+        localStorage.removeItem('fb_user_profile');
+        initialUser = null;
+      }
     }
   } catch {
     initialUser = null;

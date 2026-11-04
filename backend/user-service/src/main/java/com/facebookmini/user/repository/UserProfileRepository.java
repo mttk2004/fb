@@ -18,4 +18,6 @@ public interface UserProfileRepository extends JpaRepository<UserProfile, String
     boolean existsByUsername(String username);
 
     List<UserProfile> findByUserIdIn(Collection<String> userIds);
+
+    List<UserProfile> findByIsActiveFalse();
 }

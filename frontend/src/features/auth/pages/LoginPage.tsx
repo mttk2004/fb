@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { GoogleLogin, CredentialResponse } from '@react-oauth/google';
-import { Sparkles, Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import { Sparkles, Eye, EyeOff, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { authApi } from '@/features/auth/api/authApi';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
@@ -12,6 +12,7 @@ export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirectUrl = searchParams.get('redirect') || '/';
+  const isLocked = searchParams.get('locked') === 'true';
 
   const { loginSuccess } = useAuthStore();
   const [usernameOrEmail, setUsernameOrEmail] = useState('');
@@ -131,6 +132,18 @@ export const LoginPage: React.FC = () => {
           Nhập thông tin tài khoản để truy cập vào hệ thống
         </p>
       </div>
+
+      {isLocked && (
+        <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2.5">
+          <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" />
+          <div className="space-y-0.5">
+            <span className="font-semibold block">Tài khoản đã bị tạm khóa</span>
+            <span className="text-[11px] text-rose-600/90 dark:text-rose-400/90 leading-relaxed block">
+              Tài khoản này đã bị Quản trị viên vô hiệu hóa do vi phạm chính sách hoặc tiêu chuẩn cộng đồng. Mọi phiên đăng nhập hiện tại đã bị thu hồi.
+            </span>
+          </div>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
         <div>

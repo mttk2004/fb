@@ -138,13 +138,24 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
                             return onError(exchange, ErrorCode.UNAUTHORIZED);
                         }
 
-                        ServerHttpRequest modifiedRequest = requestBuilder
-                                .header(SecurityConstants.USER_ID_HEADER, userId)
-                                .header(SecurityConstants.USER_ROLE_HEADER, role)
-                                .build();
+                        // 2. Kiểm tra tài khoản có bị khóa bởi Quản trị viên không (user:locked:{userId})
+                        return redisTemplate.hasKey(RedisCacheConstants.LOCKED_USER_PREFIX + userId)
+                                .defaultIfEmpty(false)
+                                .onErrorResume(e -> Mono.just(false))
+                                .flatMap(isLocked -> {
+                                    if (Boolean.TRUE.equals(isLocked)) {
+                                        log.warn("Từ chối truy cập: Tài khoản userId={} đã bị khóa bởi quản trị viên trên {} {}", userId, method, path);
+                                        return onError(exchange, ErrorCode.ACCOUNT_LOCKED);
+                                    }
 
-                        log.debug("Xác thực thành công cho userId: {} (role: {}) trên endpoint: {}", userId, role, path);
-                        return chain.filter(exchange.mutate().request(modifiedRequest).build());
+                                    ServerHttpRequest modifiedRequest = requestBuilder
+                                            .header(SecurityConstants.USER_ID_HEADER, userId)
+                                            .header(SecurityConstants.USER_ROLE_HEADER, role)
+                                            .build();
+
+                                    log.debug("Xác thực thành công cho userId: {} (role: {}) trên endpoint: {}", userId, role, path);
+                                    return chain.filter(exchange.mutate().request(modifiedRequest).build());
+                                });
                     });
         } catch (io.jsonwebtoken.ExpiredJwtException e) {
             if (isOptionalAuth) {

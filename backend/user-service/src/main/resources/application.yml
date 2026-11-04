@@ -23,6 +23,10 @@ spring:
     hibernate:
       ddl-auto: validate
     show-sql: false
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     consumer:
@@ -39,6 +43,10 @@ spring:
 services:
   friendship-service:
     url: ${FRIENDSHIP_SERVICE_URL:http://localhost:8083}
+  auth-service:
+    url: ${AUTH_SERVICE_URL:http://localhost:8081}
+  post-service:
+    url: ${POST_SERVICE_URL:http://localhost:8084}
 
 application:
   outbox:

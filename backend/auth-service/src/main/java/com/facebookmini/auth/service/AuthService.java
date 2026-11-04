@@ -187,8 +187,16 @@ public class AuthService {
             throw new BusinessException(ErrorCode.INVALID_CREDENTIALS);
         }
 
-        // 3. Kiểm tra user đã kích hoạt tài khoản qua email chưa
+        // 3. Kiểm tra user đã kích hoạt tài khoản qua email chưa hoặc đã bị khóa
         if (!Boolean.TRUE.equals(user.getIsActive())) {
+            Boolean isLocked = stringRedisTemplate.hasKey(RedisCacheConstants.LOCKED_USER_PREFIX + user.getId());
+            if (Boolean.TRUE.equals(isLocked)) {
+                throw new BusinessException(ErrorCode.ACCOUNT_LOCKED);
+            }
+            String otpKey = RedisCacheConstants.ACCOUNT_VERIFY_OTP_PREFIX + user.getEmail();
+            if (Boolean.FALSE.equals(stringRedisTemplate.hasKey(otpKey))) {
+                throw new BusinessException(ErrorCode.ACCOUNT_LOCKED);
+            }
             throw new BusinessException(ErrorCode.ACCOUNT_NOT_VERIFIED);
         }
 
@@ -692,6 +700,9 @@ public class AuthService {
         userRepository.save(user);
         if (!active) {
             refreshTokenRepository.revokeAllByUserId(userId, Instant.now());
+            stringRedisTemplate.opsForValue().set(RedisCacheConstants.LOCKED_USER_PREFIX + userId, "true");
+        } else {
+            stringRedisTemplate.delete(RedisCacheConstants.LOCKED_USER_PREFIX + userId);
         }
         log.info("Cập nhật trạng thái người dùng nội bộ: userId={}, active={}", userId, active);
     }

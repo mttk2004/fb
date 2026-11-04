@@ -5,7 +5,7 @@ import com.facebookmini.common.dto.ApiResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -22,8 +22,7 @@ public class PostInternalClient {
             @Value("${services.post-service.url:http://localhost:8084}") String postServiceUrl,
             @Value("${application.security.internal-secret:${INTERNAL_GATEWAY_SECRET:}}") String internalSecret
     ) {
-        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(CLIENT_TIMEOUT);
+        JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory();
         requestFactory.setReadTimeout(CLIENT_TIMEOUT);
 
         this.restClient = RestClient.builder()

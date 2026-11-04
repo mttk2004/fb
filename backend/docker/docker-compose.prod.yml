@@ -211,9 +211,15 @@ services:
       POSTGRES_USER: kiet
       POSTGRES_PASSWORD: password123
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/facebook_mini_db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       FRIENDSHIP_SERVICE_URL: http://friendship-service:8083
+      AUTH_SERVICE_URL: http://auth-service:8081
+      POST_SERVICE_URL: http://post-service:8084
       INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:?INTERNAL_GATEWAY_SECRET must be provided in production}
       VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-CGXZLS0Z}
       VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-XNBCJFAKAZQSGTARRLGCHVZWCIOIGSHN}
@@ -227,6 +233,8 @@ services:
       start_period: 25s
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
       kafka:
         condition: service_healthy
@@ -370,6 +378,8 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       FRIENDSHIP_SERVICE_URL: http://friendship-service:8083
+      AUTH_SERVICE_URL: http://auth-service:8081
+      POST_SERVICE_URL: http://post-service:8084
       INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:?INTERNAL_GATEWAY_SECRET must be provided in production}
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8087/actuator/health || exit 1"]

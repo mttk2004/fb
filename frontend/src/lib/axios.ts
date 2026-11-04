@@ -54,6 +54,23 @@ apiClient.interceptors.response.use(
       return Promise.reject(error);
     }
 
+    const resData = error.response.data as any;
+    const errorCode = resData?.code;
+    const isLocked =
+      (error.response.status === 403 && errorCode === 1104) ||
+      (error.response.status === 401 && errorCode === 1104) ||
+      (typeof resData?.message === 'string' &&
+        (resData.message.toLowerCase().includes('bị khóa') ||
+          resData.message.toLowerCase().includes('tài khoản đã bị khóa')));
+
+    if (isLocked) {
+      useAuthStore.getState().logout();
+      if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/login')) {
+        window.location.href = '/login?locked=true';
+      }
+      return Promise.reject(error);
+    }
+
     // 401 Unauthorized handling
     if (error.response.status === 401 && !originalRequest._retry) {
       if (isRefreshing) {

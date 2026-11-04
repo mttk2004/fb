@@ -1,6 +1,7 @@
 package com.facebookmini.user.controller;
 
 import com.facebookmini.common.constant.KafkaTopicConstants;
+import com.facebookmini.common.constant.RedisCacheConstants;
 import com.facebookmini.common.dto.ApiResponse;
 import com.facebookmini.common.dto.PagedResponse;
 import com.facebookmini.common.event.NotificationEvent;
@@ -23,6 +24,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,6 +47,22 @@ public class AdminController {
     private final PostInternalClient postInternalClient;
     private final AuthInternalClient authInternalClient;
     private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final StringRedisTemplate stringRedisTemplate;
+
+    @org.springframework.context.event.EventListener(org.springframework.boot.context.event.ApplicationReadyEvent.class)
+    public void syncLockedUsersToRedisOnStartup() {
+        try {
+            List<UserProfile> lockedProfiles = userProfileRepository.findByIsActiveFalse();
+            for (UserProfile p : lockedProfiles) {
+                stringRedisTemplate.opsForValue().set(RedisCacheConstants.LOCKED_USER_PREFIX + p.getUserId(), "true");
+            }
+            if (!lockedProfiles.isEmpty()) {
+                log.info("Đã đồng bộ {} tài khoản bị khóa từ DB vào Redis", lockedProfiles.size());
+            }
+        } catch (Exception e) {
+            log.error("Không thể đồng bộ danh sách tài khoản bị khóa vào Redis: {}", e.getMessage());
+        }
+    }
 
     @GetMapping("/stats")
     public ResponseEntity<ApiResponse<AdminStatsResponse>> getStats() {
@@ -82,6 +100,13 @@ public class AdminController {
 
         // Đồng bộ trạng thái khóa/mở khóa sang auth-service
         authInternalClient.updateUserStatus(userId, active);
+
+        // Cập nhật trạng thái khóa tức thì vào Redis để API Gateway chặn truy cập
+        if (!active) {
+            stringRedisTemplate.opsForValue().set(RedisCacheConstants.LOCKED_USER_PREFIX + userId, "true");
+        } else {
+            stringRedisTemplate.delete(RedisCacheConstants.LOCKED_USER_PREFIX + userId);
+        }
 
         log.info("Admin đã cập nhật trạng thái người dùng {}: active={}", userId, active);
         return ResponseEntity.ok(ApiResponse.success(null));

@@ -30,4 +30,7 @@ public final class RedisCacheConstants {
 
     // 7. Pending Registration Full Name (lưu tạm chờ kích hoạt OTP)
     public static final String PENDING_REGISTRATION_NAME_PREFIX = "auth:pending_name:";
+
+    // 8. Locked / Suspended Users (Vô hiệu hóa truy cập tức thì tại API Gateway)
+    public static final String LOCKED_USER_PREFIX = "user:locked:";
 }

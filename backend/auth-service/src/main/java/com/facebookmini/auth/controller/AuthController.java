@@ -116,7 +116,7 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.success("Đăng xuất thành công"));
     }
 
-    @PatchMapping("/internal/users/{userId}/status")
+    @PutMapping("/internal/users/{userId}/status")
     public ResponseEntity<ApiResponse<Void>> updateUserStatus(
             @PathVariable String userId,
             @RequestParam boolean active

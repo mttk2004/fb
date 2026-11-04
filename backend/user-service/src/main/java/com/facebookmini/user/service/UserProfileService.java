@@ -3,6 +3,7 @@ package com.facebookmini.user.service;
 
 import com.facebookmini.common.constant.AggregateTypeConstants;
 import com.facebookmini.common.constant.CommonConstants;
+import com.facebookmini.common.constant.RedisCacheConstants;
 import com.facebookmini.common.event.UserProfileUpdatedEvent;
 import com.facebookmini.common.exception.BusinessException;
 import com.facebookmini.common.exception.ErrorCode;
@@ -21,6 +22,7 @@ import com.facebookmini.user.repository.UserOutboxEventRepository;
 import com.facebookmini.user.repository.UserProfileRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,6 +41,9 @@ public class UserProfileService {
     private final ApplicationEventPublisher eventPublisher;
     private final FriendshipClient friendshipClient;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private StringRedisTemplate stringRedisTemplate;
+
     private void saveOutboxEvent(String aggregateId, OutboxEventType eventType, Object payload) {
         UserOutboxEvent event = outboxHelper.buildEvent(
                 new UserOutboxEvent(),
@@ -55,6 +60,13 @@ public class UserProfileService {
     public UserProfileResponse getProfile(String targetUserId, String currentUserId) {
         UserProfile profile = userProfileRepository.findByUserId(targetUserId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+
+        if (targetUserId.equals(currentUserId) && Boolean.FALSE.equals(profile.getIsActive())) {
+            if (stringRedisTemplate != null) {
+                stringRedisTemplate.opsForValue().set(RedisCacheConstants.LOCKED_USER_PREFIX + targetUserId, "true");
+            }
+            throw new BusinessException(ErrorCode.ACCOUNT_LOCKED);
+        }
 
         return buildProfileResponse(profile, currentUserId);
     }

@@ -78,15 +78,30 @@ export const App: React.FC = () => {
       authApi
         .getMe()
         .then((profile: UserProfile) => {
+          if (profile && profile.isActive === false) {
+            logout();
+            toast.error('Tài khoản của bạn đã bị khóa do vi phạm chính sách của hệ thống.');
+            navigate('/login?locked=true');
+            return;
+          }
           useAuthStore.getState().setCurrentUser(profile);
         })
         .catch((err: any) => {
-          if (err.response?.status === 401) {
+          const isLocked =
+            err.response?.status === 403 ||
+            err.response?.data?.code === 1104 ||
+            (typeof err.response?.data?.message === 'string' &&
+              err.response.data.message.toLowerCase().includes('khóa'));
+          if (isLocked) {
+            logout();
+            toast.error('Tài khoản của bạn đã bị khóa do vi phạm chính sách của hệ thống.');
+            navigate('/login?locked=true');
+          } else if (err.response?.status === 401) {
             logout();
           }
         });
     }
-  }, [isAuthenticated, logout]);
+  }, [isAuthenticated, logout, navigate]);
 
   // STOMP WebSocket Connection for Realtime Notifications & Chat (chỉ dành cho người dùng thường)
   useEffect(() => {

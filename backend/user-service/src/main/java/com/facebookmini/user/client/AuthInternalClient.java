@@ -3,7 +3,7 @@ package com.facebookmini.user.client;
 import com.facebookmini.common.constant.SecurityConstants;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -20,8 +20,7 @@ public class AuthInternalClient {
             @Value("${services.auth-service.url:http://localhost:8081}") String authServiceUrl,
             @Value("${application.security.internal-secret:${INTERNAL_GATEWAY_SECRET:}}") String internalSecret
     ) {
-        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(CLIENT_TIMEOUT);
+        JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory();
         requestFactory.setReadTimeout(CLIENT_TIMEOUT);
 
         this.restClient = RestClient.builder()
@@ -33,7 +32,7 @@ public class AuthInternalClient {
 
     public void updateUserStatus(String userId, boolean active) {
         try {
-            restClient.patch()
+            restClient.put()
                     .uri(uriBuilder -> uriBuilder
                             .path("/api/v1/auth/internal/users/{userId}/status")
                             .queryParam("active", active)
