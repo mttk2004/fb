@@ -54,11 +54,10 @@ export const adminApi = {
     await apiClient.delete(`/api/v1/admin/posts/${postId}`);
   },
 
-  getPostComments: async (postId: string, page = 0, size = 20): Promise<PagedResponse<CommentResponse>> => {
-    const response = await apiClient.get(`/api/v1/posts/${postId}/comments`, {
-      params: { page, size },
-    });
-    return response.data?.data || response.data;
+  getPostComments: async (postId: string): Promise<CommentResponse[]> => {
+    const response = await apiClient.get(`/api/v1/admin/posts/${postId}/comments`);
+    const data = response.data?.data || response.data;
+    return Array.isArray(data) ? data : (Array.isArray(data?.content) ? data.content : []);
   },
 
   deleteComment: async (postId: string, commentId: string): Promise<void> => {

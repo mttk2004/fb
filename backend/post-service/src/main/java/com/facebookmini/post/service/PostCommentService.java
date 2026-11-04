@@ -9,6 +9,7 @@ import com.facebookmini.common.exception.BusinessException;
 import com.facebookmini.common.exception.ErrorCode;
 import com.facebookmini.common.outbox.OutboxEventType;
 import com.facebookmini.common.util.Pageables;
+import com.facebookmini.post.dto.AdminCommentResponse;
 import com.facebookmini.post.dto.AuthorSummary;
 import com.facebookmini.post.dto.CommentCountProjection;
 import com.facebookmini.post.dto.CommentResponse;
@@ -219,6 +220,59 @@ public class PostCommentService {
         redisTemplate.opsForValue().increment(FEED_VERSION_PREFIX + comment.getUserId());
         redisTemplate.opsForValue().increment(FEED_VERSION_PREFIX + post.getUserId());
         log.info("Admin {} đã xóa bình luận vi phạm: postId={}, commentId={}", adminId, postId, commentId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<AdminCommentResponse> getAllCommentsForAdmin(String postId) {
+        if (!postRepository.existsById(postId)) {
+            throw new BusinessException(ErrorCode.POST_NOT_FOUND);
+        }
+
+        Page<PostComment> commentPage = postCommentRepository
+                .findByPostIdOrderByCreatedAtAsc(postId, org.springframework.data.domain.Pageable.unpaged());
+
+        List<PostComment> allComments = commentPage.getContent();
+        if (allComments.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        Set<String> userIds = allComments.stream()
+                .map(PostComment::getUserId)
+                .collect(Collectors.toSet());
+        Map<String, AuthorSummary> authorMap = postSupportService.resolveAuthorMap(userIds);
+
+        Map<String, AdminCommentResponse> responseMap = new LinkedHashMap<>();
+        for (PostComment c : allComments) {
+            AuthorSummary author = authorMap.getOrDefault(c.getUserId(), AuthorSummary.defaultFor(c.getUserId()));
+            responseMap.put(c.getId(), new AdminCommentResponse(
+                    c.getId(),
+                    c.getPostId(),
+                    c.getUserId(),
+                    c.getParentId(),
+                    author,
+                    c.getContent(),
+                    0L,
+                    c.getCreatedAt(),
+                    new ArrayList<>()
+            ));
+        }
+
+        List<AdminCommentResponse> roots = new ArrayList<>();
+        for (PostComment c : allComments) {
+            AdminCommentResponse resp = responseMap.get(c.getId());
+            if (c.getParentId() == null) {
+                roots.add(resp);
+            } else {
+                AdminCommentResponse parent = responseMap.get(c.getParentId());
+                if (parent != null) {
+                    parent.replies().add(resp);
+                } else {
+                    roots.add(resp);
+                }
+            }
+        }
+
+        return roots;
     }
 
     @Transactional(readOnly = true)

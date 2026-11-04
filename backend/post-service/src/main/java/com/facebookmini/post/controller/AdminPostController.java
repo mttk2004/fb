@@ -3,6 +3,7 @@ package com.facebookmini.post.controller;
 import com.facebookmini.common.annotation.CurrentUserId;
 import com.facebookmini.common.dto.ApiResponse;
 import com.facebookmini.common.dto.PagedResponse;
+import com.facebookmini.post.dto.AdminCommentResponse;
 import com.facebookmini.post.dto.PostResponse;
 import com.facebookmini.post.repository.PostRepository;
 import com.facebookmini.post.service.PostCommentService;
@@ -11,6 +12,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/admin/posts")
@@ -43,6 +46,14 @@ public class AdminPostController {
     ) {
         PostResponse post = postService.getPostByIdForAdmin(postId);
         return ResponseEntity.ok(ApiResponse.success(post));
+    }
+
+    @GetMapping("/{postId}/comments")
+    public ResponseEntity<ApiResponse<List<AdminCommentResponse>>> getPostCommentsForAdmin(
+            @PathVariable String postId
+    ) {
+        List<AdminCommentResponse> comments = postCommentService.getAllCommentsForAdmin(postId);
+        return ResponseEntity.ok(ApiResponse.success(comments));
     }
 
     @DeleteMapping("/{postId}")

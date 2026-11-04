@@ -20,13 +20,14 @@ import {
   X,
   User as UserIcon,
   Calendar,
+  CornerDownRight,
 } from 'lucide-react';
 import { adminApi } from '../api/adminApi';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
-import { AdminPaymentOrder, AdminUserItem, PostResponse } from '@/types';
+import { AdminPaymentOrder, AdminUserItem, CommentResponse, PostResponse } from '@/types';
 import { toast } from 'sonner';
 
 type ActiveTab = 'overview' | 'users' | 'posts' | 'payments';
@@ -82,9 +83,18 @@ export const AdminDashboardPage: React.FC = () => {
     refetch: refetchPostComments,
   } = useQuery({
     queryKey: ['admin', 'comments', selectedPostForComments?.id],
-    queryFn: () => adminApi.getPostComments(selectedPostForComments!.id, 0, 50),
+    queryFn: () => adminApi.getPostComments(selectedPostForComments!.id),
     enabled: !!selectedPostForComments,
   });
+
+  const commentsList: CommentResponse[] = Array.isArray(postCommentsData)
+    ? postCommentsData
+    : ((postCommentsData as any)?.content || []);
+
+  const totalCommentsCount = commentsList.reduce(
+    (acc: number, c: CommentResponse) => acc + 1 + (c.replies?.length || 0),
+    0
+  );
 
   // Mutation: Khóa / Mở khóa tài khoản
   const statusMutation = useMutation({
@@ -1047,80 +1057,155 @@ export const AdminDashboardPage: React.FC = () => {
                 <div className="flex items-center justify-between">
                   <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                     <MessageSquare className="w-4 h-4 text-indigo-500" />
-                    Bình luận ({postCommentsData?.content?.length || 0})
+                    Bình luận ({totalCommentsCount})
                   </h4>
-                  <span className="text-xs text-slate-400">Kiểm duyệt và gỡ bỏ bình luận độc hại</span>
+                  <span className="text-xs text-slate-400">Gồm bình luận gốc và các phản hồi con</span>
                 </div>
 
                 {postCommentsLoading ? (
                   <div className="p-8 text-center text-xs text-slate-500">Đang tải bình luận...</div>
-                ) : !postCommentsData?.content || postCommentsData.content.length === 0 ? (
+                ) : commentsList.length === 0 ? (
                   <div className="p-8 text-center text-xs text-slate-400 bg-slate-50 dark:bg-slate-800/20 rounded-xl">
                     Chưa có bình luận nào trên bài viết này.
                   </div>
                 ) : (
-                  <div className="space-y-2.5">
-                    {postCommentsData.content.map((cmt) => (
-                      <div
-                        key={cmt.id}
-                        className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/50 dark:border-slate-700/50 flex items-start justify-between gap-3"
-                      >
-                        <div className="flex items-start gap-2.5 flex-1 min-w-0">
-                          <Avatar
-                            src={cmt.author?.avatarUrl || undefined}
-                            name={cmt.author?.displayName || 'Người dùng'}
-                            size="sm"
-                            className="w-8 h-8 rounded-full flex-shrink-0"
-                          />
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="text-xs font-semibold text-slate-900 dark:text-white">
-                                {cmt.author?.displayName || cmt.author?.fullName || 'Người dùng'}
-                              </span>
-                              {cmt.author?.isVerified && <VerifiedBadge size="sm" />}
-                              <span className="text-[11px] text-slate-400">@{cmt.author?.username}</span>
-                              <span className="text-slate-300 dark:text-slate-700">•</span>
-                              <span className="text-[10px] text-slate-400">
-                                {new Date(cmt.createdAt).toLocaleString('vi-VN')}
-                              </span>
+                  <div className="space-y-3">
+                    {commentsList.map((cmt) => (
+                      <div key={cmt.id} className="space-y-2">
+                        {/* Bình luận gốc (Cha) */}
+                        <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/50 dark:border-slate-700/50 flex items-start justify-between gap-3">
+                          <div className="flex items-start gap-2.5 flex-1 min-w-0">
+                            <Avatar
+                              src={cmt.author?.avatarUrl || undefined}
+                              name={cmt.author?.displayName || 'Người dùng'}
+                              size="sm"
+                              className="w-8 h-8 rounded-full flex-shrink-0"
+                            />
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="text-xs font-semibold text-slate-900 dark:text-white">
+                                  {cmt.author?.displayName || cmt.author?.fullName || 'Người dùng'}
+                                </span>
+                                {cmt.author?.isVerified && <VerifiedBadge size="sm" />}
+                                <span className="text-[11px] text-slate-400">@{cmt.author?.username}</span>
+                                <span className="text-slate-300 dark:text-slate-700">•</span>
+                                <span className="text-[10px] text-slate-400">
+                                  {new Date(cmt.createdAt).toLocaleString('vi-VN')}
+                                </span>
+                                {cmt.replies && cmt.replies.length > 0 && (
+                                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 font-semibold border border-indigo-200 dark:border-indigo-800">
+                                    {cmt.replies.length} phản hồi
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-xs text-slate-700 dark:text-slate-300 mt-1 whitespace-pre-wrap">
+                                {cmt.content}
+                              </p>
                             </div>
-                            <p className="text-xs text-slate-700 dark:text-slate-300 mt-1 whitespace-pre-wrap">
-                              {cmt.content}
-                            </p>
+                          </div>
+
+                          {/* Thao tác bình luận cha */}
+                          <div className="flex items-center gap-1 flex-shrink-0">
+                            <button
+                              onClick={() =>
+                                handleOpenWarning({
+                                  userId: cmt.author?.userId || cmt.author?.id || cmt.authorId || cmt.userId || '',
+                                  username: cmt.author?.username || 'user',
+                                  fullName: cmt.author?.displayName || cmt.author?.fullName || 'Người dùng',
+                                })
+                              }
+                              title="Cảnh báo người bình luận"
+                              className="p-1.5 text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-lg transition-colors cursor-pointer"
+                            >
+                              <AlertTriangle className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              onClick={() => {
+                                if (window.confirm('Bạn có chắc muốn xóa bình luận này (và các phản hồi con nếu có) không?')) {
+                                  deleteCommentMutation.mutate({
+                                    postId: selectedPostForComments.id,
+                                    commentId: cmt.id,
+                                  });
+                                }
+                              }}
+                              title="Xóa bình luận"
+                              disabled={deleteCommentMutation.isPending}
+                              className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
                           </div>
                         </div>
 
-                        {/* Thao tác bình luận */}
-                        <div className="flex items-center gap-1 flex-shrink-0">
-                          <button
-                            onClick={() =>
-                              handleOpenWarning({
-                                userId: cmt.author?.userId || cmt.author?.id || cmt.authorId || cmt.userId || '',
-                                username: cmt.author?.username || 'user',
-                                fullName: cmt.author?.displayName || cmt.author?.fullName || 'Người dùng',
-                              })
-                            }
-                            title="Cảnh báo người bình luận"
-                            className="p-1.5 text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-lg transition-colors cursor-pointer"
-                          >
-                            <AlertTriangle className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            onClick={() => {
-                              if (window.confirm('Bạn có chắc muốn xóa bình luận này không?')) {
-                                deleteCommentMutation.mutate({
-                                  postId: selectedPostForComments.id,
-                                  commentId: cmt.id,
-                                });
-                              }
-                            }}
-                            title="Xóa bình luận"
-                            disabled={deleteCommentMutation.isPending}
-                            className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
+                        {/* Danh sách phản hồi con (Replies) */}
+                        {cmt.replies && cmt.replies.length > 0 && (
+                          <div className="ml-6 sm:ml-8 pl-3 border-l-2 border-indigo-200 dark:border-indigo-900/60 space-y-2">
+                            {cmt.replies.map((reply) => (
+                              <div
+                                key={reply.id}
+                                className="p-3 rounded-xl bg-slate-100/70 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex items-start justify-between gap-3"
+                              >
+                                <div className="flex items-start gap-2.5 flex-1 min-w-0">
+                                  <CornerDownRight className="w-3.5 h-3.5 text-indigo-500 shrink-0 mt-1" />
+                                  <Avatar
+                                    src={reply.author?.avatarUrl || undefined}
+                                    name={reply.author?.displayName || 'Người dùng'}
+                                    size="sm"
+                                    className="w-7 h-7 rounded-full flex-shrink-0"
+                                  />
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                      <span className="text-xs font-semibold text-slate-900 dark:text-white">
+                                        {reply.author?.displayName || reply.author?.fullName || 'Người dùng'}
+                                      </span>
+                                      {reply.author?.isVerified && <VerifiedBadge size="sm" />}
+                                      <span className="text-[11px] text-slate-400">@{reply.author?.username}</span>
+                                      <span className="text-slate-300 dark:text-slate-700">•</span>
+                                      <span className="text-[10px] text-slate-400">
+                                        {new Date(reply.createdAt).toLocaleString('vi-VN')}
+                                      </span>
+                                    </div>
+                                    <p className="text-xs text-slate-700 dark:text-slate-300 mt-1 whitespace-pre-wrap">
+                                      {reply.content}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                {/* Thao tác bình luận con */}
+                                <div className="flex items-center gap-1 flex-shrink-0">
+                                  <button
+                                    onClick={() =>
+                                      handleOpenWarning({
+                                        userId: reply.author?.userId || reply.author?.id || reply.authorId || reply.userId || '',
+                                        username: reply.author?.username || 'user',
+                                        fullName: reply.author?.displayName || reply.author?.fullName || 'Người dùng',
+                                      })
+                                    }
+                                    title="Cảnh báo người trả lời"
+                                    className="p-1.5 text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-lg transition-colors cursor-pointer"
+                                  >
+                                    <AlertTriangle className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    onClick={() => {
+                                      if (window.confirm('Bạn có chắc muốn xóa phản hồi bình luận này không?')) {
+                                        deleteCommentMutation.mutate({
+                                          postId: selectedPostForComments.id,
+                                          commentId: reply.id,
+                                        });
+                                      }
+                                    }}
+                                    title="Xóa phản hồi"
+                                    disabled={deleteCommentMutation.isPending}
+                                    className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors cursor-pointer"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>

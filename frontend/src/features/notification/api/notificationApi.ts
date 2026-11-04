@@ -6,16 +6,35 @@ export const notificationApi = {
     const response = await apiClient.get('/api/v1/notifications', { params: { page, size } });
     const data = response.data?.data || response.data;
     const list = data?.content || (Array.isArray(data) ? data : []);
-    return list.map((item: any) => ({
-      ...item,
-      actor: {
-        id: item.actor?.id || item.actorId || 'actor',
-        username: item.actor?.username || item.actor?.displayName || 'user',
-        fullName: item.actor?.fullName || item.actor?.displayName || 'Ai đó',
-        displayName: item.actor?.displayName || item.actor?.fullName || 'Ai đó',
-        avatarUrl: item.actor?.avatarUrl,
-      },
-    }));
+    return list.map((item: any) => {
+      const isSystemWarning =
+        item.actionType === 'SYSTEM_WARNING' ||
+        item.type === 'SYSTEM_WARNING' ||
+        item.actorId === 'admin-system';
+
+      return {
+        ...item,
+        type: item.type || item.actionType,
+        actor: {
+          id: item.actor?.id || item.actorId || (isSystemWarning ? 'admin-system' : 'actor'),
+          username: isSystemWarning
+            ? ''
+            : (item.actor?.username || (item.actor?.displayName !== 'User' ? item.actor?.displayName : '') || ''),
+          fullName:
+            item.actor?.fullName ||
+            item.actorName ||
+            item.actor?.displayName ||
+            (isSystemWarning ? 'Quản Trị Viên Hệ Thống' : 'Người dùng'),
+          displayName:
+            item.actor?.displayName ||
+            item.actorName ||
+            item.actor?.fullName ||
+            (isSystemWarning ? 'Quản Trị Viên Hệ Thống' : 'Người dùng'),
+          avatarUrl: item.actor?.avatarUrl || item.actorAvatarUrl,
+          isVerified: isSystemWarning ? true : Boolean(item.actor?.isVerified),
+        },
+      };
+    });
   },
 
   getUnreadCount: async (): Promise<number> => {
