@@ -15,12 +15,12 @@ import {
   CheckCircle2,
   XCircle,
   Clock,
-  Send,
   MessageSquare,
   X,
-  User as UserIcon,
-  Calendar,
-  CornerDownRight,
+  ShieldCheck,
+  Sparkles,
+  ArrowRight,
+  RefreshCw,
 } from 'lucide-react';
 import { adminApi } from '../api/adminApi';
 import { Avatar } from '@/components/ui/Avatar';
@@ -29,6 +29,9 @@ import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 import { AdminPaymentOrder, AdminUserItem, CommentResponse, PostResponse } from '@/types';
 import { toast } from 'sonner';
+import { UserDetailDrawer } from '../components/UserDetailDrawer';
+import { PostModerationDrawer } from '../components/PostModerationDrawer';
+import { WarningDialog } from '../components/WarningDialog';
 
 type ActiveTab = 'overview' | 'users' | 'posts' | 'payments';
 
@@ -41,18 +44,21 @@ export const AdminDashboardPage: React.FC = () => {
   const [paymentPage, setPaymentPage] = useState(0);
   const [userSearch, setUserSearch] = useState('');
 
-  // Modals state
+  // Drawers and Dialogs state (No nested modals!)
   const [selectedUserForDetails, setSelectedUserForDetails] = useState<AdminUserItem | null>(null);
-  const [warningTarget, setWarningTarget] = useState<{
+  const [selectedPostForComments, setSelectedPostForComments] = useState<PostResponse | null>(null);
+  const [tableWarningTarget, setTableWarningTarget] = useState<{
     userId: string;
     username: string;
     fullName: string;
   } | null>(null);
-  const [warningReason, setWarningReason] = useState('');
-  const [selectedPostForComments, setSelectedPostForComments] = useState<PostResponse | null>(null);
+
+  // Inline 2-step confirmation states for tables
+  const [confirmingLockUserId, setConfirmingLockUserId] = useState<string | null>(null);
+  const [confirmingDeletePostId, setConfirmingDeletePostId] = useState<string | null>(null);
 
   // 1. Query KPI Stats
-  const { data: stats, isLoading: statsLoading } = useQuery({
+  const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useQuery({
     queryKey: ['admin', 'stats'],
     queryFn: () => adminApi.getStats(),
   });
@@ -69,14 +75,14 @@ export const AdminDashboardPage: React.FC = () => {
     queryFn: () => adminApi.getPosts(postPage, 10),
   });
 
-  // 4. Query Payments (Lịch sử mua tích xanh)
+  // 4. Query Payments
   const { data: paymentsData, isLoading: paymentsLoading } = useQuery({
     queryKey: ['admin', 'payments', paymentPage],
     queryFn: () => adminApi.getPayments(paymentPage, 10),
     enabled: activeTab === 'payments',
   });
 
-  // 5. Query Comments for Selected Post Modal
+  // 5. Query Comments for Selected Post Drawer
   const {
     data: postCommentsData,
     isLoading: postCommentsLoading,
@@ -91,11 +97,6 @@ export const AdminDashboardPage: React.FC = () => {
     ? postCommentsData
     : ((postCommentsData as any)?.content || []);
 
-  const totalCommentsCount = commentsList.reduce(
-    (acc: number, c: CommentResponse) => acc + 1 + (c.replies?.length || 0),
-    0
-  );
-
   // Mutation: Khóa / Mở khóa tài khoản
   const statusMutation = useMutation({
     mutationFn: ({ userId, active }: { userId: string; active: boolean }) =>
@@ -104,23 +105,24 @@ export const AdminDashboardPage: React.FC = () => {
       toast.success(active ? 'Đã mở khóa tài khoản thành công' : 'Đã khóa tài khoản người dùng thành công');
       queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
       queryClient.invalidateQueries({ queryKey: ['admin', 'stats'] });
+      setConfirmingLockUserId(null);
       if (selectedUserForDetails && selectedUserForDetails.userId === userId) {
         setSelectedUserForDetails({ ...selectedUserForDetails, isActive: active });
       }
     },
     onError: () => {
       toast.error('Có lỗi xảy ra khi cập nhật trạng thái người dùng');
+      setConfirmingLockUserId(null);
     },
   });
 
-  // Mutation: Gửi cảnh báo người dùng
+  // Mutation: Gửi cảnh báo người dùng (dùng chung cho cả Drawer lẫn Dialog)
   const warnUserMutation = useMutation({
     mutationFn: ({ userId, reason }: { userId: string; reason: string }) =>
       adminApi.warnUser(userId, reason),
     onSuccess: () => {
-      toast.success(`Đã gửi thông báo cảnh báo thành công tới @${warningTarget?.username}`);
-      setWarningTarget(null);
-      setWarningReason('');
+      toast.success('Đã gửi thông báo cảnh báo thành công tới người dùng');
+      setTableWarningTarget(null);
     },
     onError: () => {
       toast.error('Không thể gửi cảnh báo. Vui lòng thử lại sau.');
@@ -135,12 +137,14 @@ export const AdminDashboardPage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'posts'] });
       queryClient.invalidateQueries({ queryKey: ['admin', 'stats'] });
       queryClient.invalidateQueries({ queryKey: ['posts'] });
+      setConfirmingDeletePostId(null);
       if (selectedPostForComments) {
         setSelectedPostForComments(null);
       }
     },
     onError: () => {
       toast.error('Không thể xóa bài viết. Vui lòng thử lại sau.');
+      setConfirmingDeletePostId(null);
     },
   });
 
@@ -173,155 +177,304 @@ export const AdminDashboardPage: React.FC = () => {
     );
   });
 
-  const handleOpenWarning = (user: { userId: string; username: string; fullName: string }) => {
-    setWarningTarget(user);
-    setWarningReason('');
-  };
-
-  const handleSendWarning = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!warningTarget || !warningReason.trim()) {
-      toast.error('Vui lòng nhập lý do cảnh báo');
-      return;
-    }
-    warnUserMutation.mutate({ userId: warningTarget.userId, reason: warningReason.trim() });
-  };
-
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-slate-50/70 dark:bg-slate-950 py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-6">
-        {/* Tab Navigation */}
-        <div className="flex border-b border-slate-200 dark:border-slate-800 space-x-8 overflow-x-auto">
+        {/* Minimalist Page Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400 border border-indigo-200/80 dark:border-indigo-800/80">
+                Admin Control Center
+              </span>
+              <span className="text-slate-300 dark:text-slate-700">•</span>
+              <span className="text-xs text-slate-400">Hệ thống điều phối tập trung</span>
+            </div>
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+              Bảng điều khiển Quản trị viên
+            </h1>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                refetchStats();
+                queryClient.invalidateQueries({ queryKey: ['admin'] });
+                toast.success('Đã cập nhật dữ liệu mới nhất');
+              }}
+              className="text-xs h-8 gap-1.5 text-slate-600 dark:text-slate-300"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              Làm mới
+            </Button>
+          </div>
+        </div>
+
+        {/* Minimalist Tab Navigation Bar */}
+        <div className="bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center gap-1 overflow-x-auto">
           <button
             onClick={() => setActiveTab('overview')}
-            className={`pb-4 px-1 text-sm font-semibold transition-colors flex items-center gap-2 border-b-2 whitespace-nowrap ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
               activeTab === 'overview'
-                ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 dark:border-indigo-400'
-                : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/20'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60'
             }`}
           >
             <TrendingUp className="w-4 h-4" />
-            Tổng quan hệ thống
+            Tổng quan
           </button>
+
           <button
             onClick={() => setActiveTab('users')}
-            className={`pb-4 px-1 text-sm font-semibold transition-colors flex items-center gap-2 border-b-2 whitespace-nowrap ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
               activeTab === 'users'
-                ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 dark:border-indigo-400'
-                : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/20'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60'
             }`}
           >
             <Users className="w-4 h-4" />
-            Quản lý người dùng ({usersData?.totalElements ?? '...'})
+            Người dùng
+            <span
+              className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                activeTab === 'users'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+              }`}
+            >
+              {usersData?.totalElements ?? '...'}
+            </span>
           </button>
+
           <button
             onClick={() => setActiveTab('posts')}
-            className={`pb-4 px-1 text-sm font-semibold transition-colors flex items-center gap-2 border-b-2 whitespace-nowrap ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
               activeTab === 'posts'
-                ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 dark:border-indigo-400'
-                : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/20'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60'
             }`}
           >
             <FileText className="w-4 h-4" />
-            Kiểm duyệt bài viết ({postsData?.totalElements ?? '...'})
+            Kiểm duyệt bài viết
+            <span
+              className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                activeTab === 'posts'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+              }`}
+            >
+              {postsData?.totalElements ?? '...'}
+            </span>
           </button>
+
           <button
             onClick={() => setActiveTab('payments')}
-            className={`pb-4 px-1 text-sm font-semibold transition-colors flex items-center gap-2 border-b-2 whitespace-nowrap ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
               activeTab === 'payments'
-                ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 dark:border-indigo-400'
-                : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/20'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60'
             }`}
           >
             <CreditCard className="w-4 h-4" />
-            Lịch sử mua tích xanh ({stats?.totalVipOrders ?? '...'})
+            Lịch sử VIP
+            <span
+              className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                activeTab === 'payments'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+              }`}
+            >
+              {stats?.totalVipOrders ?? '...'}
+            </span>
           </button>
         </div>
 
-        {/* Tab 1: Tổng quan KPIs */}
+        {/* ================= TAB 1: TỔNG QUAN HỆ THỐNG ================= */}
         {activeTab === 'overview' && (
           <div className="space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {/* KPI Cards Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {/* Thẻ 1: Tổng người dùng */}
-              <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-                  <Users className="w-6 h-6" />
-                </div>
-                <div>
-                  <div className="text-sm font-medium text-slate-500 dark:text-slate-400">Tổng người dùng</div>
-                  <div className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
-                    {statsLoading ? '...' : (stats?.totalUsers ?? 0).toLocaleString()}
+              <div
+                onClick={() => setActiveTab('users')}
+                className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-indigo-300 dark:hover:border-indigo-800 transition-all cursor-pointer group"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    Tổng người dùng
+                  </span>
+                  <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-105 transition-transform">
+                    <Users className="w-4 h-4" />
                   </div>
+                </div>
+                <div className="text-2xl font-bold text-slate-900 dark:text-white mt-3">
+                  {statsLoading ? '...' : (stats?.totalUsers ?? 0).toLocaleString()}
+                </div>
+                <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px]">
+                  <span className="text-slate-400">Quản lý tài khoản</span>
+                  <span className="text-indigo-600 dark:text-indigo-400 font-semibold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                    Xem danh sách <ArrowRight className="w-3 h-3" />
+                  </span>
                 </div>
               </div>
 
               {/* Thẻ 2: Tổng bài viết */}
-              <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                  <FileText className="w-6 h-6" />
-                </div>
-                <div>
-                  <div className="text-sm font-medium text-slate-500 dark:text-slate-400">Tổng bài viết</div>
-                  <div className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
-                    {statsLoading ? '...' : (stats?.totalPosts ?? 0).toLocaleString()}
+              <div
+                onClick={() => setActiveTab('posts')}
+                className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-emerald-300 dark:hover:border-emerald-800 transition-all cursor-pointer group"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    Tổng bài viết
+                  </span>
+                  <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-105 transition-transform">
+                    <FileText className="w-4 h-4" />
                   </div>
+                </div>
+                <div className="text-2xl font-bold text-slate-900 dark:text-white mt-3">
+                  {statsLoading ? '...' : (stats?.totalPosts ?? 0).toLocaleString()}
+                </div>
+                <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px]">
+                  <span className="text-slate-400">Kiểm duyệt nội dung</span>
+                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                    Kiểm duyệt <ArrowRight className="w-3 h-3" />
+                  </span>
                 </div>
               </div>
 
               {/* Thẻ 3: Đơn hàng VIP */}
-              <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 flex items-center justify-center">
-                  <CreditCard className="w-6 h-6" />
-                </div>
-                <div>
-                  <div className="text-sm font-medium text-slate-500 dark:text-slate-400">Giao dịch VIP</div>
-                  <div className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
-                    {statsLoading ? '...' : (stats?.totalVipOrders ?? 0).toLocaleString()}
+              <div
+                onClick={() => setActiveTab('payments')}
+                className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-purple-300 dark:hover:border-purple-800 transition-all cursor-pointer group"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    Giao dịch tích xanh
+                  </span>
+                  <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center group-hover:scale-105 transition-transform">
+                    <CreditCard className="w-4 h-4" />
                   </div>
+                </div>
+                <div className="text-2xl font-bold text-slate-900 dark:text-white mt-3">
+                  {statsLoading ? '...' : (stats?.totalVipOrders ?? 0).toLocaleString()}
+                </div>
+                <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px]">
+                  <span className="text-slate-400">Gói VIP 30 ngày</span>
+                  <span className="text-purple-600 dark:text-purple-400 font-semibold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                    Lịch sử <ArrowRight className="w-3 h-3" />
+                  </span>
                 </div>
               </div>
 
-              {/* Thẻ 4: Tổng doanh thu */}
-              <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                  <TrendingUp className="w-6 h-6" />
-                </div>
-                <div>
-                  <div className="text-sm font-medium text-slate-500 dark:text-slate-400">Doanh thu VNPay</div>
-                  <div className="text-xl font-bold text-amber-600 dark:text-amber-400 mt-1">
-                    {statsLoading ? '...' : formatVnd(stats?.totalRevenue ?? 0)}
+              {/* Thẻ 4: Doanh thu VNPay */}
+              <div
+                onClick={() => setActiveTab('payments')}
+                className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-amber-300 dark:hover:border-amber-800 transition-all cursor-pointer group"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    Doanh thu thanh toán
+                  </span>
+                  <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-105 transition-transform">
+                    <TrendingUp className="w-4 h-4" />
                   </div>
                 </div>
+                <div className="text-xl font-bold text-amber-600 dark:text-amber-400 mt-3 truncate">
+                  {statsLoading ? '...' : formatVnd(stats?.totalRevenue ?? 0)}
+                </div>
+                <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px]">
+                  <span className="text-slate-400">Cổng VNPay Sandbox</span>
+                  <span className="text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                    Chi tiết <ArrowRight className="w-3 h-3" />
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Status Strip */}
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    Trạng thái Hệ thống & Hạ tầng Microservices
+                  </h3>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Hệ sinh thái dịch vụ phân tán kết nối qua Kafka Message Broker & Redis In-Memory Cache
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  Hạ tầng hoạt động bình thường
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 text-xs">
+                {[
+                  { name: 'API Gateway', port: '8080', status: 'Sẵn sàng' },
+                  { name: 'Auth Service', port: '8081', status: 'Sẵn sàng' },
+                  { name: 'User Service', port: '8082', status: 'Sẵn sàng' },
+                  { name: 'Post Service', port: '8084', status: 'Sẵn sàng' },
+                  { name: 'Friendship Service', port: '8083', status: 'Sẵn sàng' },
+                  { name: 'Notification Service', port: '8086', status: 'Sẵn sàng' },
+                  { name: 'Kafka Broker', port: '9092', status: 'Đang kết nối' },
+                  { name: 'Redis Cache', port: '6379', status: 'Đang kết nối' },
+                ].map((s) => (
+                  <div
+                    key={s.name}
+                    className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800/80 flex items-center justify-between"
+                  >
+                    <div>
+                      <div className="font-semibold text-slate-800 dark:text-slate-200">{s.name}</div>
+                      <div className="text-[10px] text-slate-400 font-mono">Port :{s.port}</div>
+                    </div>
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         )}
 
-        {/* Tab 2: Quản lý Người dùng */}
+        {/* ================= TAB 2: QUẢN LÝ NGƯỜI DÙNG ================= */}
         {activeTab === 'users' && (
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-            <div className="p-4 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+            {/* Table Header & Search */}
+            <div className="p-5 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/40 dark:bg-slate-900/40">
               <div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Danh sách Người dùng</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Quản lý quyền hạn và khóa/mở khóa tài khoản người dùng vi phạm quy tắc.
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Danh sách Người dùng ({usersData?.totalElements ?? 0})
+                </h3>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Quản lý quyền hạn, xem chi tiết hồ sơ và khóa/mở khóa tài khoản theo thời gian thực.
                 </p>
               </div>
+
+              {/* Search bar with instant clear */}
               <div className="relative w-full sm:w-72">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
-                  placeholder="Tìm tên, username hoặc ID..."
+                  placeholder="Tìm tên, @username hoặc ID..."
                   value={userSearch}
                   onChange={(e) => setUserSearch(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-colors"
                 />
+                {userSearch && (
+                  <button
+                    onClick={() => setUserSearch('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
             </div>
 
+            {/* Users Table */}
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                <thead className="bg-slate-50/70 dark:bg-slate-800/50 border-b border-slate-200/80 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   <tr>
                     <th className="px-6 py-3.5">Người dùng</th>
                     <th className="px-6 py-3.5">Username</th>
@@ -330,17 +483,17 @@ export const AdminDashboardPage: React.FC = () => {
                     <th className="px-6 py-3.5 text-right">Thao tác</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {usersLoading ? (
                     <tr>
-                      <td colSpan={5} className="px-6 py-12 text-center text-slate-500">
+                      <td colSpan={5} className="px-6 py-12 text-center text-xs text-slate-400">
                         Đang tải danh sách người dùng...
                       </td>
                     </tr>
                   ) : filteredUsers.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-6 py-12 text-center text-slate-500">
-                        Không tìm thấy người dùng nào phù hợp
+                      <td colSpan={5} className="px-6 py-12 text-center text-xs text-slate-400">
+                        Không tìm thấy người dùng nào phù hợp với tìm kiếm
                       </td>
                     </tr>
                   ) : (
@@ -348,81 +501,95 @@ export const AdminDashboardPage: React.FC = () => {
                       const isMe = currentUser?.userId === u.userId;
                       const isAdmin = u.role === 'ROLE_ADMIN';
                       const isActive = u.isActive ?? true;
+                      const isConfirmingLock = confirmingLockUserId === u.userId;
 
                       return (
-                        <tr key={u.id || u.userId} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors">
-                          <td className="px-6 py-4 whitespace-nowrap">
+                        <tr
+                          key={u.id || u.userId}
+                          className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+                        >
+                          <td className="px-6 py-3.5 whitespace-nowrap">
                             <div className="flex items-center gap-3">
                               <Avatar
                                 src={u.avatarUrl || undefined}
                                 name={u.fullName}
-                                size="md"
-                                className="w-10 h-10 rounded-full"
+                                size="sm"
+                                className="w-9 h-9 rounded-full ring-2 ring-slate-100 dark:ring-slate-800 shrink-0"
                               />
                               <div>
-                                <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+                                <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5 text-xs">
                                   {u.fullName || 'Người dùng'}
                                   {u.isVerified && <VerifiedBadge size="sm" />}
                                   {isMe && (
-                                    <span className="text-[10px] px-1.5 py-0.2 bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 rounded font-normal">
+                                    <span className="text-[10px] px-1.5 py-0.2 bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400 rounded-md font-semibold">
                                       Bạn
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-xs text-slate-400 font-mono">
+                                <div className="text-[11px] text-slate-400 font-mono">
                                   ID: {u.userId.slice(0, 8)}...
                                 </div>
                               </div>
                             </div>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-slate-600 dark:text-slate-300 font-medium">
+
+                          <td className="px-6 py-3.5 whitespace-nowrap text-xs text-slate-600 dark:text-slate-300 font-medium">
                             @{u.username || 'unknown'}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
+
+                          <td className="px-6 py-3.5 whitespace-nowrap">
                             {isAdmin ? (
-                              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800">
+                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400 border border-indigo-200/80 dark:border-indigo-800/80">
                                 Quản trị viên
                               </span>
                             ) : (
-                              <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                                 Người dùng
                               </span>
                             )}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
+
+                          <td className="px-6 py-3.5 whitespace-nowrap">
                             {isActive ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                                 Hoạt động
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-400 border border-rose-200 dark:border-rose-800">
-                                <Lock className="w-3 h-3" />
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-400 border border-rose-200 dark:border-rose-800">
+                                <Lock className="w-3 h-3 text-rose-500" />
                                 Đã bị khóa
                               </span>
                             )}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-right">
-                            <div className="flex items-center justify-end gap-2">
-                              {/* Nút Xem thông tin tài khoản */}
+
+                          <td className="px-6 py-3.5 whitespace-nowrap text-right">
+                            <div className="flex items-center justify-end gap-1.5">
+                              {/* Nút Xem thông tin -> Mở Slide-over Drawer */}
                               <Button
                                 variant="outline"
                                 size="sm"
                                 onClick={() => setSelectedUserForDetails(u)}
-                                className="gap-1.5 text-xs text-slate-700 dark:text-slate-200"
-                                title="Xem thông tin chi tiết tài khoản"
+                                className="h-7 text-xs px-2.5 gap-1 text-slate-700 dark:text-slate-200"
+                                title="Xem chi tiết hồ sơ tài khoản"
                               >
                                 <Eye className="w-3.5 h-3.5 text-indigo-500" />
-                                Thông tin
+                                Chi tiết
                               </Button>
 
-                              {/* Nút Gửi cảnh báo */}
+                              {/* Nút Cảnh báo -> Mở WarningDialog */}
                               {!isMe && (
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  onClick={() => handleOpenWarning(u)}
-                                  className="gap-1.5 text-xs text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800 hover:bg-amber-50 dark:hover:bg-amber-950/30"
+                                  onClick={() =>
+                                    setTableWarningTarget({
+                                      userId: u.userId,
+                                      username: u.username,
+                                      fullName: u.fullName,
+                                    })
+                                  }
+                                  className="h-7 text-xs px-2.5 gap-1 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800/80 hover:bg-amber-50 dark:hover:bg-amber-950/30"
                                   title="Gửi cảnh báo tới người dùng"
                                 >
                                   <AlertTriangle className="w-3.5 h-3.5" />
@@ -430,36 +597,50 @@ export const AdminDashboardPage: React.FC = () => {
                                 </Button>
                               )}
 
-                              {/* Nút Khóa / Mở khóa */}
-                              {isMe ? (
-                                <span className="text-xs text-slate-400 italic">Không thể tự khóa</span>
-                              ) : (
-                                <Button
-                                  variant={isActive ? 'danger' : 'primary'}
-                                  size="sm"
-                                  disabled={statusMutation.isPending}
-                                  onClick={() => {
-                                    const confirmMsg = isActive
-                                      ? `Bạn có chắc chắn muốn KHÓA tài khoản "${u.fullName}" (@${u.username}) không?`
-                                      : `Bạn có muốn MỞ KHÓA tài khoản "${u.fullName}" không?`;
-                                    if (window.confirm(confirmMsg)) {
-                                      statusMutation.mutate({ userId: u.userId, active: !isActive });
-                                    }
-                                  }}
-                                  className="gap-1.5 text-xs"
-                                >
-                                  {isActive ? (
-                                    <>
-                                      <Lock className="w-3.5 h-3.5" />
-                                      Khóa
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Unlock className="w-3.5 h-3.5" />
-                                      Mở khóa
-                                    </>
-                                  )}
-                                </Button>
+                              {/* Nút Khóa / Mở khóa với Inline 2-Step Confirmation */}
+                              {!isMe && (
+                                isConfirmingLock ? (
+                                  <div className="flex items-center gap-1 animate-scale-in">
+                                    <Button
+                                      variant={isActive ? 'danger' : 'primary'}
+                                      size="sm"
+                                      disabled={statusMutation.isPending}
+                                      onClick={() => {
+                                        statusMutation.mutate({ userId: u.userId, active: !isActive });
+                                      }}
+                                      className="h-7 text-xs px-2"
+                                    >
+                                      {isActive ? 'Khóa ngay?' : 'Mở ngay?'}
+                                    </Button>
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() => setConfirmingLockUserId(null)}
+                                      className="h-7 text-xs px-2"
+                                    >
+                                      Hủy
+                                    </Button>
+                                  </div>
+                                ) : (
+                                  <Button
+                                    variant={isActive ? 'danger' : 'primary'}
+                                    size="sm"
+                                    onClick={() => setConfirmingLockUserId(u.userId)}
+                                    className="h-7 text-xs px-2.5 gap-1"
+                                  >
+                                    {isActive ? (
+                                      <>
+                                        <Lock className="w-3.5 h-3.5" />
+                                        Khóa
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Unlock className="w-3.5 h-3.5" />
+                                        Mở khóa
+                                      </>
+                                    )}
+                                  </Button>
+                                )
                               )}
                             </div>
                           </td>
@@ -473,16 +654,17 @@ export const AdminDashboardPage: React.FC = () => {
 
             {/* Phân trang Users */}
             {usersData && usersData.totalPages > 1 && (
-              <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-sm">
-                <div className="text-slate-500">
+              <div className="p-4 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+                <div>
                   Trang {userPage + 1} / {usersData.totalPages} ({usersData.totalElements} người dùng)
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-1.5">
                   <Button
                     variant="outline"
                     size="sm"
                     disabled={userPage <= 0}
                     onClick={() => setUserPage((p) => Math.max(0, p - 1))}
+                    className="h-7 text-xs px-3"
                   >
                     Trang trước
                   </Button>
@@ -491,6 +673,7 @@ export const AdminDashboardPage: React.FC = () => {
                     size="sm"
                     disabled={usersData.last}
                     onClick={() => setUserPage((p) => p + 1)}
+                    className="h-7 text-xs px-3"
                   >
                     Trang sau
                   </Button>
@@ -500,64 +683,71 @@ export const AdminDashboardPage: React.FC = () => {
           </div>
         )}
 
-        {/* Tab 3: Kiểm duyệt Bài viết */}
+        {/* ================= TAB 3: KIỂM DUYỆT BÀI VIẾT ================= */}
         {activeTab === 'posts' && (
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-            <div className="p-4 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+            <div className="p-5 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between bg-slate-50/40 dark:bg-slate-900/40">
               <div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Kiểm duyệt Nội dung Bài viết</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Kiểm tra chi tiết nội dung, quản lý bình luận và xóa bỏ bài viết vi phạm tiêu chuẩn cộng đồng.
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Kiểm duyệt Bài viết ({postsData?.totalElements ?? 0})
+                </h3>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Xem chi tiết bài đăng, duyệt cây bình luận phân cấp và xóa bỏ nội dung vi phạm.
                 </p>
               </div>
             </div>
 
-            <div className="divide-y divide-slate-200 dark:divide-slate-800">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
               {postsLoading ? (
-                <div className="p-12 text-center text-slate-500">Đang tải danh sách bài viết...</div>
+                <div className="p-12 text-center text-xs text-slate-400">Đang tải danh sách bài viết...</div>
               ) : !postsData?.content || postsData.content.length === 0 ? (
-                <div className="p-12 text-center text-slate-500">Không có bài viết nào trong hệ thống</div>
+                <div className="p-12 text-center text-xs text-slate-400">Không có bài viết nào trong hệ thống</div>
               ) : (
                 postsData.content.map((post) => {
                   const author = post.author;
+                  const isConfirmingDelete = confirmingDeletePostId === post.id;
+
                   return (
-                    <div key={post.id} className="p-6 hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors">
+                    <div
+                      key={post.id}
+                      className="p-5 hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors"
+                    >
                       <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                         <div className="flex items-start gap-3 flex-1 min-w-0">
                           <Avatar
                             src={author?.avatarUrl || undefined}
                             name={author?.displayName || 'Tác giả'}
                             size="md"
-                            className="w-10 h-10 rounded-full flex-shrink-0"
+                            className="w-10 h-10 rounded-full shrink-0 ring-2 ring-slate-100 dark:ring-slate-800"
                           />
                           <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-semibold text-slate-900 dark:text-white">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="font-semibold text-slate-900 dark:text-white text-xs">
                                 {author?.displayName || author?.fullName || 'Người dùng'}
                               </span>
                               {author?.isVerified && <VerifiedBadge size="sm" />}
-                              <span className="text-xs text-slate-400">@{author?.username || 'user'}</span>
+                              <span className="text-[11px] text-slate-400">@{author?.username || 'user'}</span>
                               <span className="text-slate-300 dark:text-slate-700">•</span>
-                              <span className="text-xs text-slate-400">
+                              <span className="text-[11px] text-slate-400">
                                 {new Date(post.createdAt).toLocaleString('vi-VN')}
                               </span>
                             </div>
 
-                            {/* Nội dung bài viết */}
-                            <p className="text-sm text-slate-800 dark:text-slate-200 mt-2 whitespace-pre-wrap line-clamp-3">
+                            {/* Post Snippet */}
+                            <p className="text-xs text-slate-800 dark:text-slate-200 mt-2 whitespace-pre-wrap line-clamp-3 leading-relaxed">
                               {post.content || <span className="text-slate-400 italic">(Không có nội dung văn bản)</span>}
                             </p>
 
-                            {/* Media đính kèm (nếu có) */}
+                            {/* Media preview */}
                             {post.mediaUrls && post.mediaUrls.length > 0 && (
-                              <div className="flex flex-wrap gap-2 mt-3">
+                              <div className="flex flex-wrap gap-2 mt-2.5">
                                 {post.mediaUrls.map((url, idx) => (
                                   <a
                                     key={idx}
                                     href={url}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="block relative group overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 w-20 h-20"
+                                    className="block relative rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 w-16 h-16 group"
                                   >
                                     <img
                                       src={url}
@@ -565,36 +755,38 @@ export const AdminDashboardPage: React.FC = () => {
                                       className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                                     />
                                     <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white">
-                                      <ExternalLink className="w-4 h-4" />
+                                      <ExternalLink className="w-3.5 h-3.5" />
                                     </div>
                                   </a>
                                 ))}
                               </div>
                             )}
 
-                            {/* Thống kê tương tác */}
-                            <div className="flex items-center gap-4 text-xs text-slate-500 mt-3">
-                              <span>Lượt thích: {post.likesCount || 0}</span>
-                              <span className="font-medium text-indigo-600 dark:text-indigo-400">
-                                Bình luận: {post.commentsCount || 0}
+                            {/* Stats */}
+                            <div className="flex items-center gap-3 text-[11px] text-slate-400 mt-2.5">
+                              <span>{post.likesCount || 0} lượt thích</span>
+                              <span>•</span>
+                              <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                                {post.commentsCount || 0} bình luận
                               </span>
-                              <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[11px]">
+                              <span>•</span>
+                              <span className="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[10px]">
                                 {post.visibility}
                               </span>
                             </div>
                           </div>
                         </div>
 
-                        {/* Các nút thao tác */}
-                        <div className="flex items-center gap-2 flex-shrink-0 self-end md:self-start">
+                        {/* Thao tác bài viết */}
+                        <div className="flex items-center gap-1.5 shrink-0 self-end md:self-start">
                           <Button
                             variant="outline"
                             size="sm"
                             onClick={() => setSelectedPostForComments(post)}
-                            className="gap-1.5 text-xs text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-900/60 hover:bg-indigo-50 dark:hover:bg-indigo-950/30"
+                            className="h-7 text-xs px-2.5 gap-1.5 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-900/60 hover:bg-indigo-50 dark:hover:bg-indigo-950/30"
                           >
                             <MessageSquare className="w-3.5 h-3.5" />
-                            Xem chi tiết & Bình luận
+                            Duyệt bình luận ({post.commentsCount || 0})
                           </Button>
 
                           {author && (
@@ -602,13 +794,13 @@ export const AdminDashboardPage: React.FC = () => {
                               variant="outline"
                               size="sm"
                               onClick={() =>
-                                handleOpenWarning({
+                                setTableWarningTarget({
                                   userId: author.userId || author.id || post.authorId || post.userId || '',
                                   username: author.username || 'user',
-                                  fullName: author.displayName || author.fullName || 'Người dùng',
+                                  fullName: author.displayName || author.fullName || 'Tác giả',
                                 })
                               }
-                              className="gap-1.5 text-xs text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800 hover:bg-amber-50"
+                              className="h-7 text-xs px-2.5 gap-1 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800/80 hover:bg-amber-50"
                               title="Gửi cảnh báo tới tác giả bài viết"
                             >
                               <AlertTriangle className="w-3.5 h-3.5" />
@@ -616,20 +808,40 @@ export const AdminDashboardPage: React.FC = () => {
                             </Button>
                           )}
 
-                          <Button
-                            variant="danger"
-                            size="sm"
-                            disabled={deletePostMutation.isPending}
-                            onClick={() => {
-                              if (window.confirm('Bạn có chắc chắn muốn XÓA bài viết này khỏi hệ thống không? Hành động này không thể hoàn tác.')) {
-                                deletePostMutation.mutate(post.id);
-                              }
-                            }}
-                            className="gap-1.5 text-xs"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            Xóa
-                          </Button>
+                          {isConfirmingDelete ? (
+                            <div className="flex items-center gap-1 animate-scale-in">
+                              <Button
+                                variant="danger"
+                                size="sm"
+                                disabled={deletePostMutation.isPending}
+                                onClick={() => {
+                                  deletePostMutation.mutate(post.id);
+                                }}
+                                className="h-7 text-xs px-2"
+                              >
+                                Xóa ngay?
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setConfirmingDeletePostId(null)}
+                                className="h-7 text-xs px-2"
+                              >
+                                Hủy
+                              </Button>
+                            </div>
+                          ) : (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setConfirmingDeletePostId(post.id)}
+                              className="h-7 text-xs px-2.5 gap-1 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800/80 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                              title="Xóa bài viết"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              Xóa
+                            </Button>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -640,16 +852,17 @@ export const AdminDashboardPage: React.FC = () => {
 
             {/* Phân trang Posts */}
             {postsData && postsData.totalPages > 1 && (
-              <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-sm">
-                <div className="text-slate-500">
+              <div className="p-4 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+                <div>
                   Trang {postPage + 1} / {postsData.totalPages} ({postsData.totalElements} bài viết)
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-1.5">
                   <Button
                     variant="outline"
                     size="sm"
                     disabled={postPage <= 0}
                     onClick={() => setPostPage((p) => Math.max(0, p - 1))}
+                    className="h-7 text-xs px-3"
                   >
                     Trang trước
                   </Button>
@@ -658,6 +871,7 @@ export const AdminDashboardPage: React.FC = () => {
                     size="sm"
                     disabled={postsData.last}
                     onClick={() => setPostPage((p) => p + 1)}
+                    className="h-7 text-xs px-3"
                   >
                     Trang sau
                   </Button>
@@ -667,42 +881,44 @@ export const AdminDashboardPage: React.FC = () => {
           </div>
         )}
 
-        {/* Tab 4: Lịch sử mua tích xanh */}
+        {/* ================= TAB 4: LỊCH SỬ MUA TÍCH XANH ================= */}
         {activeTab === 'payments' && (
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-            <div className="p-4 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+            <div className="p-5 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between bg-slate-50/40 dark:bg-slate-900/40">
               <div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Lịch sử Mua Tích Xanh (VIP)</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Danh sách giao dịch nâng cấp tài khoản tích xanh VIP thanh toán qua VNPay.
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Lịch sử Mua Tích Xanh VIP ({stats?.totalVipOrders ?? 0})
+                </h3>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Nhật ký giao dịch nâng cấp tài khoản tích xanh VIP thanh toán qua VNPay.
                 </p>
               </div>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                <thead className="bg-slate-50/70 dark:bg-slate-800/50 border-b border-slate-200/80 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   <tr>
                     <th className="px-6 py-3.5">Mã đơn hàng</th>
                     <th className="px-6 py-3.5">Người dùng</th>
                     <th className="px-6 py-3.5">Gói VIP</th>
                     <th className="px-6 py-3.5">Số tiền</th>
-                    <th className="px-6 py-3.5">Cổng thanh toán</th>
+                    <th className="px-6 py-3.5">Cổng GD</th>
                     <th className="px-6 py-3.5">Mã GD / Ngân hàng</th>
                     <th className="px-6 py-3.5">Trạng thái</th>
                     <th className="px-6 py-3.5 text-right">Thời gian</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {paymentsLoading ? (
                     <tr>
-                      <td colSpan={8} className="px-6 py-12 text-center text-slate-500">
+                      <td colSpan={8} className="px-6 py-12 text-center text-xs text-slate-400">
                         Đang tải danh sách giao dịch...
                       </td>
                     </tr>
                   ) : !paymentsData?.content || paymentsData.content.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="px-6 py-12 text-center text-slate-500">
+                      <td colSpan={8} className="px-6 py-12 text-center text-xs text-slate-400">
                         Chưa có giao dịch tích xanh nào được ghi nhận
                       </td>
                     </tr>
@@ -712,17 +928,20 @@ export const AdminDashboardPage: React.FC = () => {
                       const isPending = order.status === 'PENDING';
 
                       return (
-                        <tr key={order.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors">
-                          <td className="px-6 py-4 whitespace-nowrap font-mono text-xs font-bold text-slate-800 dark:text-slate-200">
+                        <tr
+                          key={order.id}
+                          className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+                        >
+                          <td className="px-6 py-3.5 whitespace-nowrap font-mono text-xs font-bold text-slate-800 dark:text-slate-200">
                             #{order.orderCode}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="flex items-center gap-2.5">
+                          <td className="px-6 py-3.5 whitespace-nowrap">
+                            <div className="flex items-center gap-2">
                               <Avatar
                                 src={order.avatarUrl || undefined}
                                 name={order.fullName}
                                 size="sm"
-                                className="w-8 h-8 rounded-full"
+                                className="w-7 h-7 rounded-full shrink-0"
                               />
                               <div>
                                 <div className="font-semibold text-slate-900 dark:text-white text-xs">
@@ -732,40 +951,40 @@ export const AdminDashboardPage: React.FC = () => {
                               </div>
                             </div>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-xs text-slate-700 dark:text-slate-300">
+                          <td className="px-6 py-3.5 whitespace-nowrap text-xs text-slate-700 dark:text-slate-300">
                             {order.packageType === 'ONE_MONTH' ? 'Gói 1 tháng (30 ngày)' : order.packageType}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                          <td className="px-6 py-3.5 whitespace-nowrap text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono">
                             {formatVnd(order.amount)}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-xs text-slate-600 dark:text-slate-400 font-medium">
-                            <span className="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 font-semibold text-[11px]">
+                          <td className="px-6 py-3.5 whitespace-nowrap text-xs">
+                            <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 font-semibold text-[11px]">
                               {order.paymentMethod || 'VNPAY'}
                             </span>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-xs text-slate-500 dark:text-slate-400 font-mono">
+                          <td className="px-6 py-3.5 whitespace-nowrap text-xs text-slate-500 font-mono">
                             <div>GD: {order.transactionNo || '—'}</div>
                             <div className="text-[10px] text-slate-400">NH: {order.bankCode || '—'}</div>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
+                          <td className="px-6 py-3.5 whitespace-nowrap">
                             {isSuccess ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-                                <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                                 Thành công
                               </span>
                             ) : isPending ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400 border border-amber-200 dark:border-amber-800">
-                                <Clock className="w-3.5 h-3.5" />
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400 border border-amber-200 dark:border-amber-800">
+                                <Clock className="w-3.5 h-3.5 text-amber-500" />
                                 Chờ xử lý
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-400 border border-rose-200 dark:border-rose-800">
-                                <XCircle className="w-3.5 h-3.5" />
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-400 border border-rose-200 dark:border-rose-800">
+                                <XCircle className="w-3.5 h-3.5 text-rose-500" />
                                 Thất bại
                               </span>
                             )}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-right text-xs text-slate-500 dark:text-slate-400">
+                          <td className="px-6 py-3.5 whitespace-nowrap text-right text-xs text-slate-400">
                             {new Date(order.createdAt).toLocaleString('vi-VN')}
                           </td>
                         </tr>
@@ -778,16 +997,17 @@ export const AdminDashboardPage: React.FC = () => {
 
             {/* Phân trang Payments */}
             {paymentsData && paymentsData.totalPages > 1 && (
-              <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-sm">
-                <div className="text-slate-500">
+              <div className="p-4 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+                <div>
                   Trang {paymentPage + 1} / {paymentsData.totalPages} ({paymentsData.totalElements} giao dịch)
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-1.5">
                   <Button
                     variant="outline"
                     size="sm"
                     disabled={paymentPage <= 0}
                     onClick={() => setPaymentPage((p) => Math.max(0, p - 1))}
+                    className="h-7 text-xs px-3"
                   >
                     Trang trước
                   </Button>
@@ -796,6 +1016,7 @@ export const AdminDashboardPage: React.FC = () => {
                     size="sm"
                     disabled={paymentsData.last}
                     onClick={() => setPaymentPage((p) => p + 1)}
+                    className="h-7 text-xs px-3"
                   >
                     Trang sau
                   </Button>
@@ -806,512 +1027,50 @@ export const AdminDashboardPage: React.FC = () => {
         )}
       </div>
 
-      {/* ================= MODAL 1: THÔNG TIN TÀI KHOẢN NGƯỜI DÙNG ================= */}
-      {selectedUserForDetails && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-scale-in">
-            {/* Modal Header */}
-            <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-800">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <UserIcon className="w-4 h-4 text-indigo-500" />
-                Thông tin Tài khoản Người dùng
-              </h3>
-              <button
-                onClick={() => setSelectedUserForDetails(null)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+      {/* ================= RIGHT SLIDE-OVER DRAWER 1: USER DETAILS ================= */}
+      <UserDetailDrawer
+        user={selectedUserForDetails}
+        currentUserId={currentUser?.userId}
+        isLockPending={statusMutation.isPending}
+        isWarnPending={warnUserMutation.isPending}
+        onClose={() => setSelectedUserForDetails(null)}
+        onToggleStatus={(userId, currentActive) => {
+          statusMutation.mutate({ userId, active: !currentActive });
+        }}
+        onSendWarning={(userId, reason) => {
+          warnUserMutation.mutate({ userId, reason });
+        }}
+      />
 
-            {/* Modal Body */}
-            <div className="p-6 space-y-6">
-              <div className="flex items-center gap-4">
-                <Avatar
-                  src={selectedUserForDetails.avatarUrl || undefined}
-                  name={selectedUserForDetails.fullName}
-                  size="lg"
-                  className="w-16 h-16 rounded-full ring-4 ring-indigo-50 dark:ring-indigo-950/40"
-                />
-                <div>
-                  <div className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                    {selectedUserForDetails.fullName}
-                    {selectedUserForDetails.isVerified && <VerifiedBadge size="sm" />}
-                  </div>
-                  <div className="text-sm text-slate-500">@{selectedUserForDetails.username}</div>
-                  <div className="flex items-center gap-2 mt-2">
-                    <span
-                      className={`text-[11px] px-2 py-0.5 rounded-full font-semibold ${
-                        selectedUserForDetails.role === 'ROLE_ADMIN'
-                          ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400'
-                          : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
-                      }`}
-                    >
-                      {selectedUserForDetails.role === 'ROLE_ADMIN' ? 'Quản trị viên' : 'Người dùng'}
-                    </span>
-                    <span
-                      className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${
-                        selectedUserForDetails.isActive
-                          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400'
-                          : 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-400'
-                      }`}
-                    >
-                      {selectedUserForDetails.isActive ? 'Đang hoạt động' : 'Đã bị khóa'}
-                    </span>
-                  </div>
-                </div>
-              </div>
+      {/* ================= RIGHT SLIDE-OVER DRAWER 2: POST & COMMENTS MODERATION ================= */}
+      <PostModerationDrawer
+        post={selectedPostForComments}
+        comments={commentsList}
+        isLoadingComments={postCommentsLoading}
+        isDeletePostPending={deletePostMutation.isPending}
+        isDeleteCommentPending={deleteCommentMutation.isPending}
+        isWarnPending={warnUserMutation.isPending}
+        onClose={() => setSelectedPostForComments(null)}
+        onDeletePost={(postId) => {
+          deletePostMutation.mutate(postId);
+        }}
+        onDeleteComment={(postId, commentId) => {
+          deleteCommentMutation.mutate({ postId, commentId });
+        }}
+        onSendWarning={(userId, reason) => {
+          warnUserMutation.mutate({ userId, reason });
+        }}
+      />
 
-              <div className="bg-slate-50 dark:bg-slate-800/40 rounded-xl p-4 space-y-3 text-xs">
-                <div className="flex justify-between items-center py-1 border-b border-slate-200/60 dark:border-slate-700/60">
-                  <span className="text-slate-400">User ID:</span>
-                  <span className="font-mono text-slate-800 dark:text-slate-200 font-semibold select-all">
-                    {selectedUserForDetails.userId}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center py-1 border-b border-slate-200/60 dark:border-slate-700/60">
-                  <span className="text-slate-400">Tích xanh VIP:</span>
-                  <span className="font-medium text-slate-800 dark:text-slate-200">
-                    {selectedUserForDetails.isVerified ? 'Đã kích hoạt' : 'Chưa kích hoạt'}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center py-1 border-b border-slate-200/60 dark:border-slate-700/60">
-                  <span className="text-slate-400">Giới tính:</span>
-                  <span className="font-medium text-slate-800 dark:text-slate-200">
-                    {selectedUserForDetails.gender === 'MALE'
-                      ? 'Nam'
-                      : selectedUserForDetails.gender === 'FEMALE'
-                      ? 'Nữ'
-                      : selectedUserForDetails.gender || 'Chưa cập nhật'}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center py-1 border-b border-slate-200/60 dark:border-slate-700/60">
-                  <span className="text-slate-400">Ngày sinh:</span>
-                  <span className="font-medium text-slate-800 dark:text-slate-200">
-                    {selectedUserForDetails.dob || 'Chưa cập nhật'}
-                  </span>
-                </div>
-                <div className="py-1">
-                  <span className="text-slate-400 block mb-1">Tiểu sử (Bio):</span>
-                  <p className="text-slate-700 dark:text-slate-300 italic">
-                    {selectedUserForDetails.bio || 'Chưa có tiểu sử.'}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Modal Actions */}
-            <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  const target = {
-                    userId: selectedUserForDetails.userId,
-                    username: selectedUserForDetails.username,
-                    fullName: selectedUserForDetails.fullName,
-                  };
-                  setSelectedUserForDetails(null);
-                  handleOpenWarning(target);
-                }}
-                className="gap-1.5 text-xs text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800 hover:bg-amber-50"
-              >
-                <AlertTriangle className="w-3.5 h-3.5" />
-                Gửi cảnh báo
-              </Button>
-
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setSelectedUserForDetails(null)}
-                  className="text-xs"
-                >
-                  Đóng
-                </Button>
-                {currentUser?.userId !== selectedUserForDetails.userId && (
-                  <Button
-                    variant={selectedUserForDetails.isActive ? 'danger' : 'primary'}
-                    size="sm"
-                    disabled={statusMutation.isPending}
-                    onClick={() => {
-                      statusMutation.mutate({
-                        userId: selectedUserForDetails.userId,
-                        active: !selectedUserForDetails.isActive,
-                      });
-                    }}
-                    className="text-xs gap-1.5"
-                  >
-                    {selectedUserForDetails.isActive ? (
-                      <>
-                        <Lock className="w-3.5 h-3.5" />
-                        Khóa tài khoản
-                      </>
-                    ) : (
-                      <>
-                        <Unlock className="w-3.5 h-3.5" />
-                        Mở khóa
-                      </>
-                    )}
-                  </Button>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ================= MODAL 2: CHI TIẾT BÀI VIẾT & XÓA BÌNH LUẬN ================= */}
-      {selectedPostForComments && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-scale-in">
-            {/* Header Modal */}
-            <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <FileText className="w-4 h-4 text-indigo-500" />
-                Chi tiết Bài viết & Kiểm duyệt Bình luận
-              </h3>
-              <button
-                onClick={() => setSelectedPostForComments(null)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Content bài viết (Scrollable) */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-6">
-              {/* Tác giả & Thời gian */}
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-700/60">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <Avatar
-                      src={selectedPostForComments.author?.avatarUrl || undefined}
-                      name={selectedPostForComments.author?.displayName || 'Tác giả'}
-                      size="md"
-                      className="w-10 h-10 rounded-full"
-                    />
-                    <div>
-                      <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5 text-sm">
-                        {selectedPostForComments.author?.displayName ||
-                          selectedPostForComments.author?.fullName ||
-                          'Người dùng'}
-                        {selectedPostForComments.author?.isVerified && <VerifiedBadge size="sm" />}
-                      </div>
-                      <div className="text-xs text-slate-400 flex items-center gap-2">
-                        <span>@{selectedPostForComments.author?.username}</span>
-                        <span>•</span>
-                        <span className="flex items-center gap-1">
-                          <Calendar className="w-3 h-3" />
-                          {new Date(selectedPostForComments.createdAt).toLocaleString('vi-VN')}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <Button
-                    variant="danger"
-                    size="sm"
-                    disabled={deletePostMutation.isPending}
-                    onClick={() => {
-                      if (window.confirm('Bạn có chắc chắn muốn XÓA bài viết này khỏi hệ thống không?')) {
-                        deletePostMutation.mutate(selectedPostForComments.id);
-                      }
-                    }}
-                    className="gap-1.5 text-xs flex-shrink-0"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    Xóa bài viết
-                  </Button>
-                </div>
-
-                {/* Nội dung bài viết */}
-                <p className="text-sm text-slate-800 dark:text-slate-200 mt-3 whitespace-pre-wrap">
-                  {selectedPostForComments.content || <span className="italic text-slate-400">(Bài viết chỉ có media)</span>}
-                </p>
-
-                {/* Media bài viết */}
-                {selectedPostForComments.mediaUrls && selectedPostForComments.mediaUrls.length > 0 && (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3">
-                    {selectedPostForComments.mediaUrls.map((url, idx) => (
-                      <a
-                        key={idx}
-                        href={url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="block rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 aspect-video group"
-                      >
-                        <img
-                          src={url}
-                          alt={`Media ${idx + 1}`}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                        />
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Danh sách bình luận */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <MessageSquare className="w-4 h-4 text-indigo-500" />
-                    Bình luận ({totalCommentsCount})
-                  </h4>
-                  <span className="text-xs text-slate-400">Gồm bình luận gốc và các phản hồi con</span>
-                </div>
-
-                {postCommentsLoading ? (
-                  <div className="p-8 text-center text-xs text-slate-500">Đang tải bình luận...</div>
-                ) : commentsList.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-slate-400 bg-slate-50 dark:bg-slate-800/20 rounded-xl">
-                    Chưa có bình luận nào trên bài viết này.
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {commentsList.map((cmt) => (
-                      <div key={cmt.id} className="space-y-2">
-                        {/* Bình luận gốc (Cha) */}
-                        <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/50 dark:border-slate-700/50 flex items-start justify-between gap-3">
-                          <div className="flex items-start gap-2.5 flex-1 min-w-0">
-                            <Avatar
-                              src={cmt.author?.avatarUrl || undefined}
-                              name={cmt.author?.displayName || 'Người dùng'}
-                              size="sm"
-                              className="w-8 h-8 rounded-full flex-shrink-0"
-                            />
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="text-xs font-semibold text-slate-900 dark:text-white">
-                                  {cmt.author?.displayName || cmt.author?.fullName || 'Người dùng'}
-                                </span>
-                                {cmt.author?.isVerified && <VerifiedBadge size="sm" />}
-                                <span className="text-[11px] text-slate-400">@{cmt.author?.username}</span>
-                                <span className="text-slate-300 dark:text-slate-700">•</span>
-                                <span className="text-[10px] text-slate-400">
-                                  {new Date(cmt.createdAt).toLocaleString('vi-VN')}
-                                </span>
-                                {cmt.replies && cmt.replies.length > 0 && (
-                                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 font-semibold border border-indigo-200 dark:border-indigo-800">
-                                    {cmt.replies.length} phản hồi
-                                  </span>
-                                )}
-                              </div>
-                              <p className="text-xs text-slate-700 dark:text-slate-300 mt-1 whitespace-pre-wrap">
-                                {cmt.content}
-                              </p>
-                            </div>
-                          </div>
-
-                          {/* Thao tác bình luận cha */}
-                          <div className="flex items-center gap-1 flex-shrink-0">
-                            <button
-                              onClick={() =>
-                                handleOpenWarning({
-                                  userId: cmt.author?.userId || cmt.author?.id || cmt.authorId || cmt.userId || '',
-                                  username: cmt.author?.username || 'user',
-                                  fullName: cmt.author?.displayName || cmt.author?.fullName || 'Người dùng',
-                                })
-                              }
-                              title="Cảnh báo người bình luận"
-                              className="p-1.5 text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-lg transition-colors cursor-pointer"
-                            >
-                              <AlertTriangle className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              onClick={() => {
-                                if (window.confirm('Bạn có chắc muốn xóa bình luận này (và các phản hồi con nếu có) không?')) {
-                                  deleteCommentMutation.mutate({
-                                    postId: selectedPostForComments.id,
-                                    commentId: cmt.id,
-                                  });
-                                }
-                              }}
-                              title="Xóa bình luận"
-                              disabled={deleteCommentMutation.isPending}
-                              className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Danh sách phản hồi con (Replies) */}
-                        {cmt.replies && cmt.replies.length > 0 && (
-                          <div className="ml-6 sm:ml-8 pl-3 border-l-2 border-indigo-200 dark:border-indigo-900/60 space-y-2">
-                            {cmt.replies.map((reply) => (
-                              <div
-                                key={reply.id}
-                                className="p-3 rounded-xl bg-slate-100/70 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex items-start justify-between gap-3"
-                              >
-                                <div className="flex items-start gap-2.5 flex-1 min-w-0">
-                                  <CornerDownRight className="w-3.5 h-3.5 text-indigo-500 shrink-0 mt-1" />
-                                  <Avatar
-                                    src={reply.author?.avatarUrl || undefined}
-                                    name={reply.author?.displayName || 'Người dùng'}
-                                    size="sm"
-                                    className="w-7 h-7 rounded-full flex-shrink-0"
-                                  />
-                                  <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-1.5 flex-wrap">
-                                      <span className="text-xs font-semibold text-slate-900 dark:text-white">
-                                        {reply.author?.displayName || reply.author?.fullName || 'Người dùng'}
-                                      </span>
-                                      {reply.author?.isVerified && <VerifiedBadge size="sm" />}
-                                      <span className="text-[11px] text-slate-400">@{reply.author?.username}</span>
-                                      <span className="text-slate-300 dark:text-slate-700">•</span>
-                                      <span className="text-[10px] text-slate-400">
-                                        {new Date(reply.createdAt).toLocaleString('vi-VN')}
-                                      </span>
-                                    </div>
-                                    <p className="text-xs text-slate-700 dark:text-slate-300 mt-1 whitespace-pre-wrap">
-                                      {reply.content}
-                                    </p>
-                                  </div>
-                                </div>
-
-                                {/* Thao tác bình luận con */}
-                                <div className="flex items-center gap-1 flex-shrink-0">
-                                  <button
-                                    onClick={() =>
-                                      handleOpenWarning({
-                                        userId: reply.author?.userId || reply.author?.id || reply.authorId || reply.userId || '',
-                                        username: reply.author?.username || 'user',
-                                        fullName: reply.author?.displayName || reply.author?.fullName || 'Người dùng',
-                                      })
-                                    }
-                                    title="Cảnh báo người trả lời"
-                                    className="p-1.5 text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-lg transition-colors cursor-pointer"
-                                  >
-                                    <AlertTriangle className="w-3.5 h-3.5" />
-                                  </button>
-                                  <button
-                                    onClick={() => {
-                                      if (window.confirm('Bạn có chắc muốn xóa phản hồi bình luận này không?')) {
-                                        deleteCommentMutation.mutate({
-                                          postId: selectedPostForComments.id,
-                                          commentId: reply.id,
-                                        });
-                                      }
-                                    }}
-                                    title="Xóa phản hồi"
-                                    disabled={deleteCommentMutation.isPending}
-                                    className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors cursor-pointer"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Modal Footer */}
-            <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-100 dark:border-slate-800 flex justify-end">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setSelectedPostForComments(null)}
-                className="text-xs"
-              >
-                Đóng
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ================= MODAL 3: GỬI CẢNH BÁO TỚI NGƯỜI DÙNG (NẰM TRÊN CÙNG VỚI Z-INDEX CAO) ================= */}
-      {warningTarget && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-scale-in">
-            <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-800">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-500" />
-                Gửi Cảnh báo Vi phạm
-              </h3>
-              <button
-                onClick={() => setWarningTarget(null)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSendWarning} className="p-6 space-y-4">
-              <div className="p-3 bg-amber-50 dark:bg-amber-950/30 rounded-xl border border-amber-200/60 dark:border-amber-800/60 text-xs text-amber-800 dark:text-amber-300">
-                Cảnh báo sẽ được gửi trực tiếp qua hệ thống thông báo thời gian thực đến người dùng{' '}
-                <strong>{warningTarget.fullName}</strong> (@{warningTarget.username}).
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Lý do cảnh báo vi phạm:
-                </label>
-                <textarea
-                  value={warningReason}
-                  onChange={(e) => setWarningReason(e.target.value)}
-                  placeholder="Ví dụ: Bài viết hoặc bình luận của bạn chứa nội dung spam, ngôn từ kích động thù địch vi phạm quy chuẩn cộng đồng..."
-                  rows={4}
-                  required
-                  className="w-full p-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500"
-                />
-              </div>
-
-              {/* Các mẫu lý do nhanh */}
-              <div>
-                <div className="text-[11px] font-semibold text-slate-400 mb-1.5">Mẫu lý do nhanh:</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {[
-                    'Spam hoặc quảng cáo không phép',
-                    'Ngôn từ thù địch, xúc phạm thành viên khác',
-                    'Đăng tải hình ảnh / video không phù hợp',
-                    'Giả mạo danh tính người khác',
-                  ].map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => setWarningReason(preset)}
-                      className="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
-                    >
-                      {preset}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  type="button"
-                  onClick={() => setWarningTarget(null)}
-                  className="text-xs"
-                >
-                  Hủy
-                </Button>
-                <Button
-                  variant="danger"
-                  size="sm"
-                  type="submit"
-                  disabled={warnUserMutation.isPending || !warningReason.trim()}
-                  className="text-xs gap-1.5 bg-amber-600 hover:bg-amber-700 border-none text-white cursor-pointer"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  {warnUserMutation.isPending ? 'Đang gửi...' : 'Gửi cảnh báo'}
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      {/* ================= DIALOG: GỬI CẢNH BÁO TỪ BẢNG (KHI KHÔNG MỞ DRAWER) ================= */}
+      <WarningDialog
+        target={tableWarningTarget}
+        isPending={warnUserMutation.isPending}
+        onClose={() => setTableWarningTarget(null)}
+        onSubmit={(userId, reason) => {
+          warnUserMutation.mutate({ userId, reason });
+        }}
+      />
     </div>
   );
 };
