@@ -14,7 +14,8 @@ import {
   MessageCircle,
   ShieldAlert,
   LogIn,
-  BadgeCheck
+  BadgeCheck,
+  X
 } from 'lucide-react';
 import { useChatStore } from '@/features/chat/stores/useChatStore';
 import { Avatar } from '@/components/ui/Avatar';
@@ -122,6 +123,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
   const [activeTab, setActiveTab] = useState<'posts' | 'friends'>('posts');
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isVerifiedModalOpen, setIsVerifiedModalOpen] = useState(false);
+  const [isVerifiedBannerDismissed, setIsVerifiedBannerDismissed] = useState(() => {
+    return sessionStorage.getItem('dismissed_verified_banner') === 'true';
+  });
   const [fullName, setFullName] = useState(currentUser?.fullName || '');
   const [bio, setBio] = useState(currentUser?.bio || '');
   const [location, setLocation] = useState(currentUser?.location || '');
@@ -524,6 +528,48 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
           </div>
         )}
       </div>
+
+      {/* Call to action (CTA): Khuyến khích đăng ký Tích Xanh chính chủ (Meta Verified) */}
+      {isMyProfile && !profile?.isVerified && !isVerifiedBannerDismissed && (
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-50/90 via-sky-50/80 to-indigo-50/80 dark:from-blue-950/40 dark:via-slate-900/80 dark:to-indigo-950/40 border border-blue-200/80 dark:border-blue-900/60 p-5 sm:p-6 shadow-xs animate-fade-in">
+          <div className="flex items-start justify-between gap-4">
+            <div className="space-y-2 flex-1 pr-6 sm:pr-0">
+              <div className="flex items-center gap-2">
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <span>Bạn chưa kích hoạt dấu tích xanh</span>
+                  <BadgeCheck className="w-5 h-5 fill-fb-primary text-white shrink-0" />
+                </h3>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
+                Nhận tích xanh chính chủ để khẳng định uy tín, mở rộng phạm vi tiếp cận bài viết và trải nghiệm các tính năng độc quyền. Nâng cấp hồ sơ của bạn ngay hôm nay.
+              </p>
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsVerifiedModalOpen(true)}
+                  className="px-5 py-2.5 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white font-bold text-xs sm:text-sm shadow-xs hover:shadow-md transition-all active:scale-95 cursor-pointer inline-flex items-center gap-2"
+                >
+                  <BadgeCheck className="w-4 h-4 fill-white text-fb-primary" />
+                  <span>Nhận tích xanh ngay</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Nút đóng/ẩn banner */}
+            <button
+              type="button"
+              onClick={() => {
+                setIsVerifiedBannerDismissed(true);
+                sessionStorage.setItem('dismissed_verified_banner', 'true');
+              }}
+              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors absolute top-4 right-4 sm:static"
+              title="Ẩn thông báo"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Thông báo trạng thái nếu đang chặn người dùng này */}
       {isBlocked && (
