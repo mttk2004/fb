@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { Sparkles, ArrowLeft, MailCheck, Eye, EyeOff, RotateCw, ShieldCheck } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
@@ -13,6 +14,7 @@ interface AuthModalProps {
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
+  const navigate = useNavigate();
   const { loginSuccess } = useAuthStore();
   const [mode, setMode] = useState<'login' | 'register' | 'verify' | 'forgot' | 'reset'>('login');
   const [usernameOrEmail, setUsernameOrEmail] = useState('');
@@ -84,6 +86,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
       loginSuccess(data.tokens, data.profile);
       toast.success(`Chào mừng trở lại, ${data.profile.fullName || data.profile.username}!`);
       onClose();
+      if (data.profile.role === 'ROLE_ADMIN') {
+        navigate('/admin');
+      }
     },
     onError: (err: any) => {
       handleApiError(err, 'Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.');

@@ -22,6 +22,7 @@ import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { ChangePasswordPage } from '@/features/auth/pages/ChangePasswordPage';
 import { BlockedUsersPage } from '@/features/friendship/pages/BlockedUsersPage';
 import { AdminDashboardPage } from '@/features/admin/pages/AdminDashboardPage';
+import { AdminLayout } from '@/features/admin/components/AdminLayout';
 import { SearchPage } from '@/features/search/pages/SearchPage';
 import { PaymentResultPage } from '@/features/payment/pages/PaymentResultPage';
 import { ChatFloatingBox } from '@/features/chat/components/ChatFloatingBox';
@@ -38,6 +39,7 @@ export const App: React.FC = () => {
   const navigate = useNavigate();
   const { isAuthenticated, currentUser, logout } = useAuthStore();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const isAdmin = isAuthenticated && currentUser?.role === 'ROLE_ADMIN';
 
   // Kiểm tra nếu route hiện tại là một trong các trang Auth chuyên biệt
   const isAuthRoute = [
@@ -86,9 +88,9 @@ export const App: React.FC = () => {
     }
   }, [isAuthenticated, logout]);
 
-  // STOMP WebSocket Connection for Realtime Notifications & Chat
+  // STOMP WebSocket Connection for Realtime Notifications & Chat (chỉ dành cho người dùng thường)
   useEffect(() => {
-    if (!isAuthenticated || !currentUser) return;
+    if (!isAuthenticated || !currentUser || isAdmin) return;
 
     const stompClient = createNotificationSocket(
       (notif: NotificationResponse) => {
@@ -120,7 +122,7 @@ export const App: React.FC = () => {
     queryFn: ({ pageParam }) => postApi.getFeed({ cursor: pageParam, size: 10 }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.nextCursor : undefined),
-    enabled: activeTab === 'feed' && isAuthenticated,
+    enabled: activeTab === 'feed' && isAuthenticated && !isAdmin,
   });
 
   const posts = feedData?.pages.flatMap((page) => page.content) || [];
@@ -142,6 +144,27 @@ export const App: React.FC = () => {
           </Route>
         </Routes>
       </div>
+    );
+  }
+
+  // Nếu là Quản trị viên (ROLE_ADMIN): Áp dụng giao diện Admin chuyên biệt, ẩn sạch toàn bộ layout & tính năng của người dùng thường
+  if (isAdmin) {
+    return (
+      <AdminLayout>
+        <Routes>
+          {/* Admin Control Center Route */}
+          <Route path="/admin" element={<AdminDashboardPage />} />
+
+          {/* User Profile View (hỗ trợ Admin tra cứu hồ sơ người dùng vi phạm) */}
+          <Route path="/profile/:usernameOrId" element={<ProfileView />} />
+
+          {/* Post Detail View (hỗ trợ Admin kiểm tra nội dung bài viết vi phạm) */}
+          <Route path="/posts/:postId" element={<PostDetailView />} />
+
+          {/* Mọi route người dùng thường khác đều tự động chuyển hướng về trang Admin */}
+          <Route path="*" element={<Navigate to="/admin" replace />} />
+        </Routes>
+      </AdminLayout>
     );
   }
 
@@ -302,17 +325,8 @@ export const App: React.FC = () => {
               element={<Navigate to="/settings/blocking" replace />}
             />
 
-            {/* Admin Control Center Route */}
-            <Route
-              path="/admin"
-              element={
-                isAuthenticated && currentUser?.role === 'ROLE_ADMIN' ? (
-                  <AdminDashboardPage />
-                ) : (
-                  <Navigate to="/" replace />
-                )
-              }
-            />
+            {/* Admin Route fallback cho người dùng thường */}
+            <Route path="/admin" element={<Navigate to="/" replace />} />
 
             {/* Search Route */}
             <Route path="/search" element={<SearchPage />} />

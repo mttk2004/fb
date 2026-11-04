@@ -38,7 +38,8 @@ export const LoginPage: React.FC = () => {
     onSuccess: (data) => {
       loginSuccess(data.tokens, data.profile);
       toast.success(`Chào mừng trở lại, ${data.profile.fullName || data.profile.username}!`);
-      navigate(redirectUrl, { replace: true });
+      const targetUrl = data.profile.role === 'ROLE_ADMIN' ? '/admin' : redirectUrl;
+      navigate(targetUrl, { replace: true });
     },
     onError: (err: any) => {
       const data = err.response?.data;
@@ -66,7 +67,8 @@ export const LoginPage: React.FC = () => {
     onSuccess: (data) => {
       loginSuccess(data.tokens, data.profile);
       toast.success(`Chào mừng trở lại, ${data.profile.fullName || data.profile.username}!`);
-      navigate(redirectUrl, { replace: true });
+      const targetUrl = data.profile.role === 'ROLE_ADMIN' ? '/admin' : redirectUrl;
+      navigate(targetUrl, { replace: true });
     },
     onError: (err: any) => {
       const data = err.response?.data;
