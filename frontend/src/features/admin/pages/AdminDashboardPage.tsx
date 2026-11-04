@@ -951,92 +951,7 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
       )}
 
-      {/* ================= MODAL 2: GỬI CẢNH BÁO TỚI NGƯỜI DÙNG ================= */}
-      {warningTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-scale-in">
-            <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-800">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-500" />
-                Gửi Cảnh báo Vi phạm
-              </h3>
-              <button
-                onClick={() => setWarningTarget(null)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSendWarning} className="p-6 space-y-4">
-              <div className="p-3 bg-amber-50 dark:bg-amber-950/30 rounded-xl border border-amber-200/60 dark:border-amber-800/60 text-xs text-amber-800 dark:text-amber-300">
-                Cảnh báo sẽ được gửi trực tiếp qua hệ thống thông báo thời gian thực đến người dùng{' '}
-                <strong>{warningTarget.fullName}</strong> (@{warningTarget.username}).
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Lý do cảnh báo vi phạm:
-                </label>
-                <textarea
-                  value={warningReason}
-                  onChange={(e) => setWarningReason(e.target.value)}
-                  placeholder="Ví dụ: Bài viết hoặc bình luận của bạn chứa nội dung spam, ngôn từ kích động thù địch vi phạm quy chuẩn cộng đồng..."
-                  rows={4}
-                  required
-                  className="w-full p-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500"
-                />
-              </div>
-
-              {/* Các mẫu lý do nhanh */}
-              <div>
-                <div className="text-[11px] font-semibold text-slate-400 mb-1.5">Mẫu lý do nhanh:</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {[
-                    'Spam hoặc quảng cáo không phép',
-                    'Ngôn từ thù địch, xúc phạm thành viên khác',
-                    'Đăng tải hình ảnh / video không phù hợp',
-                    'Giả mạo danh tính người khác',
-                  ].map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => setWarningReason(preset)}
-                      className="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors"
-                    >
-                      {preset}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  type="button"
-                  onClick={() => setWarningTarget(null)}
-                  className="text-xs"
-                >
-                  Hủy
-                </Button>
-                <Button
-                  variant="danger"
-                  size="sm"
-                  type="submit"
-                  disabled={warnUserMutation.isPending || !warningReason.trim()}
-                  className="text-xs gap-1.5 bg-amber-600 hover:bg-amber-700 border-none text-white"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  {warnUserMutation.isPending ? 'Đang gửi...' : 'Gửi cảnh báo'}
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* ================= MODAL 3: CHI TIẾT BÀI VIẾT & XÓA BÌNH LUẬN ================= */}
+      {/* ================= MODAL 2: CHI TIẾT BÀI VIẾT & XÓA BÌNH LUẬN ================= */}
       {selectedPostForComments && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in">
           <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-scale-in">
@@ -1186,7 +1101,7 @@ export const AdminDashboardPage: React.FC = () => {
                               })
                             }
                             title="Cảnh báo người bình luận"
-                            className="p-1.5 text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-lg transition-colors"
+                            className="p-1.5 text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-lg transition-colors cursor-pointer"
                           >
                             <AlertTriangle className="w-3.5 h-3.5" />
                           </button>
@@ -1201,7 +1116,7 @@ export const AdminDashboardPage: React.FC = () => {
                             }}
                             title="Xóa bình luận"
                             disabled={deleteCommentMutation.isPending}
-                            className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors"
+                            className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -1224,6 +1139,91 @@ export const AdminDashboardPage: React.FC = () => {
                 Đóng
               </Button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================= MODAL 3: GỬI CẢNH BÁO TỚI NGƯỜI DÙNG (NẰM TRÊN CÙNG VỚI Z-INDEX CAO) ================= */}
+      {warningTarget && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-scale-in">
+            <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-800">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-amber-500" />
+                Gửi Cảnh báo Vi phạm
+              </h3>
+              <button
+                onClick={() => setWarningTarget(null)}
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSendWarning} className="p-6 space-y-4">
+              <div className="p-3 bg-amber-50 dark:bg-amber-950/30 rounded-xl border border-amber-200/60 dark:border-amber-800/60 text-xs text-amber-800 dark:text-amber-300">
+                Cảnh báo sẽ được gửi trực tiếp qua hệ thống thông báo thời gian thực đến người dùng{' '}
+                <strong>{warningTarget.fullName}</strong> (@{warningTarget.username}).
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Lý do cảnh báo vi phạm:
+                </label>
+                <textarea
+                  value={warningReason}
+                  onChange={(e) => setWarningReason(e.target.value)}
+                  placeholder="Ví dụ: Bài viết hoặc bình luận của bạn chứa nội dung spam, ngôn từ kích động thù địch vi phạm quy chuẩn cộng đồng..."
+                  rows={4}
+                  required
+                  className="w-full p-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+
+              {/* Các mẫu lý do nhanh */}
+              <div>
+                <div className="text-[11px] font-semibold text-slate-400 mb-1.5">Mẫu lý do nhanh:</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    'Spam hoặc quảng cáo không phép',
+                    'Ngôn từ thù địch, xúc phạm thành viên khác',
+                    'Đăng tải hình ảnh / video không phù hợp',
+                    'Giả mạo danh tính người khác',
+                  ].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setWarningReason(preset)}
+                      className="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
+                    >
+                      {preset}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  type="button"
+                  onClick={() => setWarningTarget(null)}
+                  className="text-xs"
+                >
+                  Hủy
+                </Button>
+                <Button
+                  variant="danger"
+                  size="sm"
+                  type="submit"
+                  disabled={warnUserMutation.isPending || !warningReason.trim()}
+                  className="text-xs gap-1.5 bg-amber-600 hover:bg-amber-700 border-none text-white cursor-pointer"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  {warnUserMutation.isPending ? 'Đang gửi...' : 'Gửi cảnh báo'}
+                </Button>
+              </div>
+            </form>
           </div>
         </div>
       )}
