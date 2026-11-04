@@ -7,7 +7,8 @@ public enum NotificationType {
     LIKE_COMMENT,
     COMMENT,
     FRIEND_REQUEST,
-    FRIEND_ACCEPTED;
+    FRIEND_ACCEPTED,
+    SYSTEM_WARNING;
 
     public String formatMessage(String actorName) {
         return switch (this) {
@@ -16,6 +17,7 @@ public enum NotificationType {
             case COMMENT -> NotificationMessageConstants.formatComment(actorName);
             case FRIEND_REQUEST -> NotificationMessageConstants.formatFriendRequest(actorName);
             case FRIEND_ACCEPTED -> NotificationMessageConstants.formatFriendAccepted(actorName);
+            case SYSTEM_WARNING -> "Cảnh báo từ Quản trị viên: " + actorName;
         };
     }
 }

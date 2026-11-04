@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Check, Heart, MessageCircle, UserPlus, Bell, Trash2 } from 'lucide-react';
+import { Check, Heart, MessageCircle, UserPlus, Bell, Trash2, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
 import { notificationApi } from '@/features/notification/api/notificationApi';
 import { Avatar } from '@/components/ui/Avatar';
@@ -98,6 +98,12 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
         return (
           <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-fb-primary text-white flex items-center justify-center">
             <UserPlus className="w-3 h-3" />
+          </div>
+        );
+      case NotificationType.SYSTEM_WARNING:
+        return (
+          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center shadow">
+            <AlertTriangle className="w-3 h-3" />
           </div>
         );
       default:

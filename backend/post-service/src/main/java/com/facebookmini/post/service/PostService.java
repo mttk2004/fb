@@ -288,6 +288,14 @@ public class PostService {
     }
 
     @Transactional(readOnly = true)
+    public PostResponse getPostByIdForAdmin(String postId) {
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.POST_NOT_FOUND));
+
+        return enrichPosts(List.of(post), null).getFirst();
+    }
+
+    @Transactional(readOnly = true)
     public PagedResponse<PostResponse> getUserPosts(String targetUserId, String currentUserId, int page, int size) {
         if (targetUserId == null || targetUserId.isBlank()) {
             throw new BusinessException(ErrorCode.USER_NOT_FOUND);

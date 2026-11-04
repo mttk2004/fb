@@ -36,6 +36,7 @@ export enum NotificationType {
   POST_LIKE = 'POST_LIKE',
   POST_COMMENT = 'POST_COMMENT',
   COMMENT_REPLY = 'COMMENT_REPLY',
+  SYSTEM_WARNING = 'SYSTEM_WARNING',
 }
 
 export interface ApiResponse<T> {
@@ -64,6 +65,7 @@ export interface CursorPagedResponse<T> {
 
 export interface UserSummary {
   id: string;
+  userId?: string;
   username?: string;
   fullName?: string;
   displayName?: string;
@@ -92,6 +94,23 @@ export interface AdminStats {
   totalPosts: number;
   totalVipOrders: number;
   totalRevenue: number;
+}
+
+export interface AdminPaymentOrder {
+  id: string;
+  userId: string;
+  username: string;
+  fullName: string;
+  avatarUrl?: string | null;
+  orderCode: number;
+  amount: number;
+  packageType: string;
+  status: string;
+  paymentMethod: string;
+  transactionNo?: string;
+  bankCode?: string;
+  description?: string;
+  createdAt: string;
 }
 
 export interface AdminUserItem {

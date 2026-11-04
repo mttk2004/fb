@@ -188,6 +188,39 @@ public class PostCommentService {
         }
     }
 
+    @Transactional
+    public void deleteCommentByAdmin(String postId, String commentId, String adminId) {
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.POST_NOT_FOUND));
+
+        var comment = postCommentRepository.findById(commentId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.COMMENT_NOT_FOUND));
+
+        if (!comment.getPostId().equals(postId)) {
+            throw new BusinessException(ErrorCode.COMMENT_NOT_FOUND);
+        }
+
+        // Chuẩn bị danh sách ID cần dọn likes (bao gồm chính comment này và các reply con nếu có)
+        List<String> commentIdsToClean = new ArrayList<>();
+        commentIdsToClean.add(commentId);
+        if (comment.getParentId() == null) {
+            List<String> childCommentIds = postCommentRepository.findIdsByParentId(commentId);
+            if (!childCommentIds.isEmpty()) {
+                commentIdsToClean.addAll(childCommentIds);
+            }
+        }
+
+        // Dọn sạch likes trong DB và Redis theo batch trước khi soft delete
+        postLikeService.cleanupCommentLikesBatch(commentIdsToClean);
+
+        postCommentRepository.softDelete(commentId, adminId);
+
+        redisTemplate.delete(List.of(COMMENT_COUNT_PREFIX + postId));
+        redisTemplate.opsForValue().increment(FEED_VERSION_PREFIX + comment.getUserId());
+        redisTemplate.opsForValue().increment(FEED_VERSION_PREFIX + post.getUserId());
+        log.info("Admin {} đã xóa bình luận vi phạm: postId={}, commentId={}", adminId, postId, commentId);
+    }
+
     @Transactional(readOnly = true)
     public PagedResponse<CommentResponse> getComments(String postId, String viewerId, int page, int size) {
         Post post = postRepository.findById(postId)
