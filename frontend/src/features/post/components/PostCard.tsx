@@ -22,6 +22,7 @@ import { formatRelativeTime, formatFullDateTime } from '@/lib/utils';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { PostLikesModal } from '@/features/post/components/PostLikesModal';
 import { postApi } from '@/features/post/api/postApi';
+import { adminApi } from '@/features/admin/api/adminApi';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 import { toast } from 'sonner';
 
@@ -44,6 +45,8 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
 
   const postAuthorId = post.author?.id || post.authorId || post.userId;
   const isAuthor = Boolean(currentUser?.userId && currentUser.userId === postAuthorId);
+  const isAdmin = currentUser?.role === 'ROLE_ADMIN';
+  const canManage = isAuthor || isAdmin;
   const authorName = post.author?.fullName || post.author?.displayName || 'Người dùng';
 
   const handleAuthorNavigation = () => {
@@ -106,14 +109,16 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
   });
 
   const deletePostMutation = useMutation({
-    mutationFn: () => postApi.deletePost(post.id),
+    mutationFn: () => (isAdmin ? adminApi.deletePost(post.id) : postApi.deletePost(post.id)),
     onSuccess: () => {
-      toast.success('Đã xóa bài viết');
+      toast.success(isAdmin ? 'Quản trị viên đã xóa bài viết vi phạm' : 'Đã xóa bài viết thành công');
       queryClient.invalidateQueries({ queryKey: ['posts'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'posts'] });
       setIsDeleteModalOpen(false);
     },
     onError: () => {
       toast.error('Không thể xóa bài viết');
+      setIsDeleteModalOpen(false);
     },
   });
 
@@ -181,12 +186,12 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
         </div>
 
         {/* 3 dots menu */}
-        {isAuthor && (
+        {canManage && (
           <div className="relative">
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               aria-label="Tùy chọn bài viết"
-              className="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition-colors"
+              className="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition-colors cursor-pointer"
             >
               <MoreHorizontal className="w-5 h-5" />
             </button>
@@ -203,28 +208,32 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
                 <div className="absolute right-0 top-full mt-1 w-56 rounded-lg bg-surface-light dark:bg-surface-dark shadow-popover border border-divider-light/60 dark:border-divider-dark py-1 z-20 animate-scale-in text-xs">
                   {!isPrivacySubmenu ? (
                     <>
-                      <button
-                        onClick={() => setIsPrivacySubmenu(true)}
-                        className="w-full flex items-center justify-between px-3 py-2 font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition-colors"
-                      >
-                        <div className="flex items-center gap-2">
-                          <Shield className="w-4 h-4 text-slate-500" />
-                          <span>Đổi quyền riêng tư</span>
-                        </div>
-                        <span className="text-slate-400">
-                          {getVisibilityIcon(post.visibility)}
-                        </span>
-                      </button>
-                      <div className="h-px bg-divider-light/60 dark:bg-divider-dark my-1" />
+                      {isAuthor && (
+                        <>
+                          <button
+                            onClick={() => setIsPrivacySubmenu(true)}
+                            className="w-full flex items-center justify-between px-3 py-2 font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition-colors cursor-pointer"
+                          >
+                            <div className="flex items-center gap-2">
+                              <Shield className="w-4 h-4 text-slate-500" />
+                              <span>Đổi quyền riêng tư</span>
+                            </div>
+                            <span className="text-slate-400">
+                              {getVisibilityIcon(post.visibility)}
+                            </span>
+                          </button>
+                          <div className="h-px bg-divider-light/60 dark:bg-divider-dark my-1" />
+                        </>
+                      )}
                       <button
                         onClick={() => {
                           setIsMenuOpen(false);
                           setIsDeleteModalOpen(true);
                         }}
-                        className="w-full flex items-center gap-2 px-3 py-2 font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 text-left transition-colors"
+                        className="w-full flex items-center gap-2 px-3 py-2 font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 text-left transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
-                        Xóa bài viết
+                        <span>{isAdmin && !isAuthor ? 'Xóa bài viết (Quản trị viên)' : 'Xóa bài viết'}</span>
                       </button>
                     </>
                   ) : (

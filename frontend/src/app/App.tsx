@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate, Routes, Route, Navigate } from 'react-router-dom';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { Toaster, toast } from 'sonner';
+import { ShieldCheck } from 'lucide-react';
 import { TopNavbar } from '@/components/layout/TopNavbar';
 import { LeftSidebar } from '@/components/layout/LeftSidebar';
 import { RightSidebar } from '@/components/layout/RightSidebar';
@@ -137,7 +138,7 @@ export const App: React.FC = () => {
     queryFn: ({ pageParam }) => postApi.getFeed({ cursor: pageParam, size: 10 }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.nextCursor : undefined),
-    enabled: activeTab === 'feed' && isAuthenticated && !isAdmin,
+    enabled: (activeTab === 'feed' && isAuthenticated && !isAdmin) || (isAdmin && location.pathname === '/'),
   });
 
   const posts = feedData?.pages.flatMap((page) => page.content) || [];
@@ -162,7 +163,7 @@ export const App: React.FC = () => {
     );
   }
 
-  // Nếu là Quản trị viên (ROLE_ADMIN): Áp dụng giao diện Admin chuyên biệt, ẩn sạch toàn bộ layout & tính năng của người dùng thường
+  // Nếu là Quản trị viên (ROLE_ADMIN): Áp dụng giao diện Admin chuyên biệt, hỗ trợ Chế độ Giám sát Bảng tin, tìm kiếm, xem trang cá nhân và bài viết
   if (isAdmin) {
     return (
       <AdminLayout>
@@ -170,11 +171,107 @@ export const App: React.FC = () => {
           {/* Admin Control Center Route */}
           <Route path="/admin" element={<AdminDashboardPage />} />
 
+          {/* Moderator View for Feed */}
+          <Route
+            path="/"
+            element={
+              <div className="py-6 px-4 max-w-2xl mx-auto space-y-4">
+                {/* Moderator Notice Banner */}
+                <div className="p-3.5 rounded-xl bg-indigo-50/90 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 flex items-center justify-between gap-3 text-xs text-indigo-900 dark:text-indigo-200 shadow-xs animate-fade-in">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                    <span>
+                      <strong>Chế độ Giám sát:</strong> Đang xem Bảng tin cộng đồng (Chỉ đọc & Kiểm duyệt).
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => navigate('/admin')}
+                    className="font-bold underline hover:text-indigo-600 dark:hover:text-indigo-300 shrink-0 cursor-pointer text-xs"
+                  >
+                    Về Bảng điều khiển
+                  </button>
+                </div>
+
+                {/* News Feed Stream */}
+                <div className="space-y-4">
+                  {isFeedLoading ? (
+                    <div className="space-y-4">
+                      {[1, 2].map((i) => (
+                        <div
+                          key={i}
+                          className="bg-surface-light dark:bg-surface-dark rounded-xl p-4 border border-divider-light/60 dark:border-divider-dark space-y-3"
+                        >
+                          <div className="flex items-center gap-3">
+                            <Skeleton className="w-10 h-10 rounded-full" />
+                            <div className="space-y-2 flex-1">
+                              <Skeleton className="h-3 w-1/3" />
+                              <Skeleton className="h-2 w-1/5" />
+                            </div>
+                          </div>
+                          <Skeleton className="h-16 w-full" />
+                        </div>
+                      ))}
+                    </div>
+                  ) : posts.length === 0 ? (
+                    <div className="p-12 text-center bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark text-slate-500 text-sm">
+                      Chưa có bài viết nào trên bảng tin.
+                    </div>
+                  ) : (
+                    posts.map((post: PostResponse) => (
+                      <PostCard
+                        key={post.id}
+                        post={post}
+                        onAuthorClick={handleAuthorClick}
+                      />
+                    ))
+                  )}
+
+                  {/* Infinite Scroll Next Page Trigger */}
+                  {hasNextPage && (
+                    <div className="pt-2 text-center">
+                      <button
+                        onClick={() => fetchNextPage()}
+                        disabled={isFetchingNextPage}
+                        className="px-4 py-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-divider-light dark:border-divider-dark text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      >
+                        {isFetchingNextPage ? 'Đang tải thêm bài viết...' : 'Xem thêm bài viết cũ hơn'}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            }
+          />
+
           {/* User Profile View (hỗ trợ Admin tra cứu hồ sơ người dùng vi phạm) */}
-          <Route path="/profile/:usernameOrId" element={<ProfileView />} />
+          <Route
+            path="/profile/:usernameOrId"
+            element={
+              <div className="py-6 px-4 max-w-4xl mx-auto">
+                <ProfileView />
+              </div>
+            }
+          />
 
           {/* Post Detail View (hỗ trợ Admin kiểm tra nội dung bài viết vi phạm) */}
-          <Route path="/posts/:postId" element={<PostDetailView />} />
+          <Route
+            path="/posts/:postId"
+            element={
+              <div className="py-6 px-4 max-w-2xl mx-auto">
+                <PostDetailView />
+              </div>
+            }
+          />
+
+          {/* Search View (hỗ trợ Admin tìm kiếm bài viết, tài khoản) */}
+          <Route
+            path="/search"
+            element={
+              <div className="py-6 px-4 max-w-2xl mx-auto">
+                <SearchPage />
+              </div>
+            }
+          />
 
           {/* Mọi route người dùng thường khác đều tự động chuyển hướng về trang Admin */}
           <Route path="*" element={<Navigate to="/admin" replace />} />
