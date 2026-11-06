@@ -33,7 +33,8 @@ public interface PostRepository extends JpaRepository<Post, String> {
         WHERE p.deleted = false
         AND (
             p.user_id = :userId
-            OR (fc.friend_id IS NOT NULL AND p.visibility IN ('PUBLIC', 'FRIENDS_ONLY'))
+            OR p.visibility = 'PUBLIC'
+            OR (fc.friend_id IS NOT NULL AND p.visibility = 'FRIENDS_ONLY')
         )
         ORDER BY p.created_at DESC, p.id DESC
         LIMIT :limit
@@ -49,7 +50,8 @@ public interface PostRepository extends JpaRepository<Post, String> {
         WHERE p.deleted = false
         AND (
             p.user_id = :userId
-            OR (fc.friend_id IS NOT NULL AND p.visibility IN ('PUBLIC', 'FRIENDS_ONLY'))
+            OR p.visibility = 'PUBLIC'
+            OR (fc.friend_id IS NOT NULL AND p.visibility = 'FRIENDS_ONLY')
         )
         AND (
             p.created_at < :lastCreatedAt

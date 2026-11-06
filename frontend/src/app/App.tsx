@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate, Routes, Route, Navigate } from 'react-router-dom';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { Toaster, toast } from 'sonner';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck, RefreshCw } from 'lucide-react';
 import { TopNavbar } from '@/components/layout/TopNavbar';
 import { LeftSidebar } from '@/components/layout/LeftSidebar';
 import { RightSidebar } from '@/components/layout/RightSidebar';
@@ -133,6 +133,7 @@ export const App: React.FC = () => {
     hasNextPage,
     isFetchingNextPage,
     isLoading: isFeedLoading,
+    refetch: refetchFeed,
   } = useInfiniteQuery({
     queryKey: ['posts', 'feed'],
     queryFn: ({ pageParam }) => postApi.getFeed({ cursor: pageParam, size: 10 }),
@@ -184,12 +185,25 @@ export const App: React.FC = () => {
                       <strong>Chế độ Giám sát:</strong> Đang xem Bảng tin cộng đồng (Chỉ đọc & Kiểm duyệt).
                     </span>
                   </div>
-                  <button
-                    onClick={() => navigate('/admin')}
-                    className="font-bold underline hover:text-indigo-600 dark:hover:text-indigo-300 shrink-0 cursor-pointer text-xs"
-                  >
-                    Về Bảng điều khiển
-                  </button>
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={() => {
+                        refetchFeed();
+                        toast.success('Đã làm mới bảng tin');
+                      }}
+                      className="text-indigo-600 dark:text-indigo-400 hover:underline text-xs flex items-center gap-1 cursor-pointer font-medium"
+                      title="Tải lại bài viết mới nhất"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                      Làm mới
+                    </button>
+                    <button
+                      onClick={() => navigate('/admin')}
+                      className="font-bold underline hover:text-indigo-600 dark:hover:text-indigo-300 shrink-0 cursor-pointer text-xs"
+                    >
+                      Về Bảng điều khiển
+                    </button>
+                  </div>
                 </div>
 
                 {/* News Feed Stream */}
