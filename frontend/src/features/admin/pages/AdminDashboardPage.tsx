@@ -178,40 +178,8 @@ export const AdminDashboardPage: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50/70 dark:bg-slate-950 py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-slate-50/70 dark:bg-slate-950 py-6 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-6">
-        {/* Minimalist Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400 border border-indigo-200/80 dark:border-indigo-800/80">
-                Admin Control Center
-              </span>
-              <span className="text-slate-300 dark:text-slate-700">•</span>
-              <span className="text-xs text-slate-400">Hệ thống điều phối tập trung</span>
-            </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-              Bảng điều khiển Quản trị viên
-            </h1>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                refetchStats();
-                queryClient.invalidateQueries({ queryKey: ['admin'] });
-                toast.success('Đã cập nhật dữ liệu mới nhất');
-              }}
-              className="text-xs h-8 gap-1.5 text-slate-600 dark:text-slate-300"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              Làm mới
-            </Button>
-          </div>
-        </div>
-
         {/* Minimalist Tab Navigation Bar */}
         <div className="bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center gap-1 overflow-x-auto">
           <button
