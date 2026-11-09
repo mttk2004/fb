@@ -4,6 +4,7 @@ import com.facebookmini.common.dto.PagedResponse;
 import com.facebookmini.common.util.Pageables;
 import com.facebookmini.search.client.FriendshipClient;
 import com.facebookmini.search.document.PostDocument;
+import com.facebookmini.search.dto.PostSearchResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -25,7 +26,7 @@ public class PostSearchService {
     private final ElasticsearchOperations elasticsearchOperations;
     private final FriendshipClient friendshipClient;
 
-    public PagedResponse<PostDocument> searchPublicPosts(String keyword, String currentUserId, int page, int size) {
+    public PagedResponse<PostSearchResponse> searchPublicPosts(String keyword, String currentUserId, int page, int size) {
         String cleanKeyword = (keyword != null) ? keyword.trim() : "";
         Pageable pageable = Pageables.of(page, size);
         if (cleanKeyword.isEmpty()) {
@@ -44,11 +45,12 @@ public class PostSearchService {
         CriteriaQuery query = new CriteriaQuery(criteria).setPageable(pageable);
         SearchHits<PostDocument> searchHits = elasticsearchOperations.search(query, PostDocument.class);
 
-        List<PostDocument> content = searchHits.getSearchHits().stream()
+        List<PostSearchResponse> content = searchHits.getSearchHits().stream()
                 .map(SearchHit::getContent)
+                .map(PostSearchResponse::from)
                 .toList();
 
-        Page<PostDocument> pageResult = new PageImpl<>(content, pageable, searchHits.getTotalHits());
+        Page<PostSearchResponse> pageResult = new PageImpl<>(content, pageable, searchHits.getTotalHits());
         return PagedResponse.from(pageResult);
     }
 }

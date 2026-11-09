@@ -3,7 +3,7 @@ package com.facebookmini.search.controller;
 import com.facebookmini.common.annotation.CurrentUserId;
 import com.facebookmini.common.dto.ApiResponse;
 import com.facebookmini.common.dto.PagedResponse;
-import com.facebookmini.search.document.PostDocument;
+import com.facebookmini.search.dto.PostSearchResponse;
 import com.facebookmini.search.service.PostSearchService;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -24,13 +24,13 @@ public class PostSearchController {
     private final PostSearchService postSearchService;
 
     @GetMapping("/posts")
-    public ResponseEntity<ApiResponse<PagedResponse<PostDocument>>> searchPosts(
+    public ResponseEntity<ApiResponse<PagedResponse<PostSearchResponse>>> searchPosts(
             @CurrentUserId(required = false) String currentUserId,
             @RequestParam("q") @NotBlank(message = "Từ khóa tìm kiếm không được để trống") @Size(max = 100, message = "Từ khóa tìm kiếm không được vượt quá 100 ký tự") String query,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size
     ) {
-        PagedResponse<PostDocument> result = postSearchService.searchPublicPosts(query.trim(), currentUserId, page, size);
+        PagedResponse<PostSearchResponse> result = postSearchService.searchPublicPosts(query.trim(), currentUserId, page, size);
         return ResponseEntity.ok(ApiResponse.success(result));
     }
 }

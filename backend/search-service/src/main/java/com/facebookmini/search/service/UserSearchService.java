@@ -4,6 +4,7 @@ import com.facebookmini.common.dto.PagedResponse;
 import com.facebookmini.common.util.Pageables;
 import com.facebookmini.search.client.FriendshipClient;
 import com.facebookmini.search.document.UserDocument;
+import com.facebookmini.search.dto.UserSearchResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -25,7 +26,7 @@ public class UserSearchService {
     private final ElasticsearchOperations elasticsearchOperations;
     private final FriendshipClient friendshipClient;
 
-    public PagedResponse<UserDocument> searchUsers(String query, String currentUserId, int page, int size) {
+    public PagedResponse<UserSearchResponse> searchUsers(String query, String currentUserId, int page, int size) {
         String cleanQuery = (query != null) ? query.trim() : "";
         Pageable pageable = Pageables.of(page, size);
         if (cleanQuery.isEmpty()) {
@@ -46,11 +47,12 @@ public class UserSearchService {
         CriteriaQuery criteriaQuery = new CriteriaQuery(criteria).setPageable(pageable);
         SearchHits<UserDocument> searchHits = elasticsearchOperations.search(criteriaQuery, UserDocument.class);
 
-        List<UserDocument> content = searchHits.getSearchHits().stream()
+        List<UserSearchResponse> content = searchHits.getSearchHits().stream()
                 .map(SearchHit::getContent)
+                .map(UserSearchResponse::from)
                 .toList();
 
-        Page<UserDocument> pageResult = new PageImpl<>(content, pageable, searchHits.getTotalHits());
+        Page<UserSearchResponse> pageResult = new PageImpl<>(content, pageable, searchHits.getTotalHits());
         return PagedResponse.from(pageResult);
     }
 }
