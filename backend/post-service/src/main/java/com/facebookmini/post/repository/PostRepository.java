@@ -36,6 +36,11 @@ public interface PostRepository extends JpaRepository<Post, String> {
             OR p.visibility = 'PUBLIC'
             OR (fc.friend_id IS NOT NULL AND p.visibility = 'FRIENDS_ONLY')
         )
+        AND NOT EXISTS (
+            SELECT 1 FROM blocked_connections_cache bc
+            WHERE (bc.user_id = :userId AND bc.blocked_user_id = p.user_id)
+               OR (bc.user_id = p.user_id AND bc.blocked_user_id = :userId)
+        )
         ORDER BY p.created_at DESC, p.id DESC
         LIMIT :limit
     """,
@@ -56,6 +61,11 @@ public interface PostRepository extends JpaRepository<Post, String> {
         AND (
             p.created_at < :lastCreatedAt
             OR (p.created_at = :lastCreatedAt AND p.id < :lastId)
+        )
+        AND NOT EXISTS (
+            SELECT 1 FROM blocked_connections_cache bc
+            WHERE (bc.user_id = :userId AND bc.blocked_user_id = p.user_id)
+               OR (bc.user_id = p.user_id AND bc.blocked_user_id = :userId)
         )
         ORDER BY p.created_at DESC, p.id DESC
         LIMIT :limit
