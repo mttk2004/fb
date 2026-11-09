@@ -39,6 +39,8 @@ class UserProfileServiceGetProfileTest {
     private ApplicationEventPublisher eventPublisher;
     @Mock
     private FriendshipClient friendshipClient;
+    @Mock
+    private org.springframework.data.redis.core.StringRedisTemplate stringRedisTemplate;
 
     private UserProfileService userProfileService;
 
@@ -50,7 +52,8 @@ class UserProfileServiceGetProfileTest {
                 outboxEventRepository,
                 outboxHelper,
                 eventPublisher,
-                friendshipClient
+                friendshipClient,
+                stringRedisTemplate
         );
     }
 

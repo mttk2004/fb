@@ -38,6 +38,8 @@ class UserProfileServiceUsernameTest {
     private ApplicationEventPublisher eventPublisher;
     @Mock
     private FriendshipClient friendshipClient;
+    @Mock
+    private org.springframework.data.redis.core.StringRedisTemplate stringRedisTemplate;
 
     private UserProfileService userProfileService;
 
@@ -49,7 +51,8 @@ class UserProfileServiceUsernameTest {
                 outboxEventRepository,
                 outboxHelper,
                 eventPublisher,
-                friendshipClient
+                friendshipClient,
+                stringRedisTemplate
         );
     }
 

@@ -7,13 +7,13 @@ import com.facebookmini.notification.chat.dto.ChatMessageResponse;
 import com.facebookmini.notification.chat.dto.ConversationSummaryResponse;
 import com.facebookmini.notification.chat.dto.SendMessageRequest;
 import com.facebookmini.notification.chat.service.ChatService;
+import com.facebookmini.notification.dto.UnreadCountResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/chats")
@@ -70,10 +70,10 @@ public class ChatController {
     }
 
     @GetMapping("/unread-count")
-    public ResponseEntity<ApiResponse<Map<String, Long>>> getUnreadCount(
+    public ResponseEntity<ApiResponse<UnreadCountResponse>> getUnreadCount(
             @CurrentUserId String currentUserId
     ) {
         long count = chatService.getUnreadCount(currentUserId);
-        return ResponseEntity.ok(ApiResponse.success(Map.of("unreadCount", count)));
+        return ResponseEntity.ok(ApiResponse.success(new UnreadCountResponse(count)));
     }
 }

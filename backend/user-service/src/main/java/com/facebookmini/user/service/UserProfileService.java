@@ -40,9 +40,7 @@ public class UserProfileService {
     private final OutboxEventPublisherHelper outboxHelper;
     private final ApplicationEventPublisher eventPublisher;
     private final FriendshipClient friendshipClient;
-
-    @org.springframework.beans.factory.annotation.Autowired(required = false)
-    private StringRedisTemplate stringRedisTemplate;
+    private final StringRedisTemplate stringRedisTemplate;
 
     private void saveOutboxEvent(String aggregateId, OutboxEventType eventType, Object payload) {
         UserOutboxEvent event = outboxHelper.buildEvent(
