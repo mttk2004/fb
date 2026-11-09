@@ -152,6 +152,25 @@ class AdminServiceImplTest {
     }
 
     @Test
+    @DisplayName("updateUserStatus should propagate exception and not update Redis when authInternalClient fails")
+    void updateUserStatus_authClientFails() {
+        UserProfile profile = new UserProfile();
+        profile.setUserId("user-1");
+        profile.setIsActive(true);
+
+        when(userProfileRepository.findByUserId("user-1")).thenReturn(Optional.of(profile));
+        doThrow(new BusinessException(ErrorCode.SERVICE_UNAVAILABLE))
+                .when(authInternalClient).updateUserStatus("user-1", false);
+
+        assertThatThrownBy(() -> adminService.updateUserStatus("user-1", false))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(ex -> assertThat(((BusinessException) ex).getErrorCode()).isEqualTo(ErrorCode.SERVICE_UNAVAILABLE));
+
+        verify(authInternalClient).updateUserStatus("user-1", false);
+        verifyNoInteractions(stringRedisTemplate);
+    }
+
+    @Test
     @DisplayName("getPayments should return orders with user profile info")
     void getPayments_success() {
         PaymentOrder order = new PaymentOrder();
