@@ -20,6 +20,7 @@ export enum FriendshipStatus {
   BLOCKED = 'BLOCKED',
   BLOCKED_BY_ME = 'BLOCKED_BY_ME',
   BLOCKED_BY_TARGET = 'BLOCKED_BY_TARGET',
+  BLOCKED_MUTUAL = 'BLOCKED_MUTUAL',
 }
 
 export interface FriendProfileItem {

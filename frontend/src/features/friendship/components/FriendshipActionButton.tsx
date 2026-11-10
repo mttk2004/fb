@@ -338,8 +338,12 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
     );
   }
 
-  // 4. Trạng thái đã chặn đối phương (BLOCKED_BY_ME)
-  if (status === FriendshipStatus.BLOCKED_BY_ME || status === FriendshipStatus.BLOCKED) {
+  // 4. Trạng thái đã chặn đối phương (BLOCKED_BY_ME hoặc BLOCKED_MUTUAL)
+  if (
+    status === FriendshipStatus.BLOCKED_BY_ME ||
+    status === FriendshipStatus.BLOCKED ||
+    status === FriendshipStatus.BLOCKED_MUTUAL
+  ) {
     return (
       <div className={`inline-block ${className}`}>
         <button

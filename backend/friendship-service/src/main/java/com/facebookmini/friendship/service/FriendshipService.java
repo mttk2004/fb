@@ -376,7 +376,7 @@ public class FriendshipService {
                         case BLOCKED -> fs.getRequesterId().equals(currentUserId)
                                 ? FriendshipRelationConstants.BLOCKED_BY_ME
                                 : FriendshipRelationConstants.BLOCKED_BY_TARGET;
-                        case BLOCKED_MUTUAL -> FriendshipRelationConstants.BLOCKED_BY_ME;
+                        case BLOCKED_MUTUAL -> FriendshipRelationConstants.BLOCKED_MUTUAL;
                         case PENDING -> fs.getRequesterId().equals(currentUserId)
                                 ? FriendshipRelationConstants.PENDING_SENT
                                 : FriendshipRelationConstants.PENDING_RECEIVED;

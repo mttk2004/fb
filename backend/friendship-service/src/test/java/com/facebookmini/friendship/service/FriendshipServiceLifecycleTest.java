@@ -1,5 +1,6 @@
 package com.facebookmini.friendship.service;
 
+import com.facebookmini.common.constant.FriendshipRelationConstants;
 import com.facebookmini.common.exception.BusinessException;
 import com.facebookmini.common.exception.ErrorCode;
 import com.facebookmini.common.outbox.OutboxEventPublisherHelper;
@@ -135,5 +136,44 @@ class FriendshipServiceLifecycleTest {
                 () -> friendshipService.rejectFriendRequest("u1", "u2"));
 
         assertEquals(ErrorCode.FRIEND_REQUEST_NOT_FOUND, ex.getErrorCode());
+    }
+
+    @Test
+    @DisplayName("getFriendshipStatus() should return BLOCKED_MUTUAL when status is BLOCKED_MUTUAL")
+    void testGetFriendshipStatus_blockedMutual() {
+        Friendship friendship = Friendship.createInitial("u1", "u2");
+        friendship.setStatus(FriendshipStatus.BLOCKED_MUTUAL);
+
+        when(friendshipRepository.findFriendshipBetween("u1", "u2")).thenReturn(Optional.of(friendship));
+
+        var res = friendshipService.getFriendshipStatus("u1", "u2");
+
+        assertEquals(FriendshipRelationConstants.BLOCKED_MUTUAL, res.status());
+    }
+
+    @Test
+    @DisplayName("getFriendshipStatus() should return BLOCKED_BY_ME when current user is requester and status is BLOCKED")
+    void testGetFriendshipStatus_blockedByMe() {
+        Friendship friendship = Friendship.createInitial("u1", "u2");
+        friendship.setStatus(FriendshipStatus.BLOCKED);
+
+        when(friendshipRepository.findFriendshipBetween("u1", "u2")).thenReturn(Optional.of(friendship));
+
+        var res = friendshipService.getFriendshipStatus("u1", "u2");
+
+        assertEquals(FriendshipRelationConstants.BLOCKED_BY_ME, res.status());
+    }
+
+    @Test
+    @DisplayName("getFriendshipStatus() should return BLOCKED_BY_TARGET when target is requester and status is BLOCKED")
+    void testGetFriendshipStatus_blockedByTarget() {
+        Friendship friendship = Friendship.createInitial("u2", "u1");
+        friendship.setStatus(FriendshipStatus.BLOCKED);
+
+        when(friendshipRepository.findFriendshipBetween("u1", "u2")).thenReturn(Optional.of(friendship));
+
+        var res = friendshipService.getFriendshipStatus("u1", "u2");
+
+        assertEquals(FriendshipRelationConstants.BLOCKED_BY_TARGET, res.status());
     }
 }

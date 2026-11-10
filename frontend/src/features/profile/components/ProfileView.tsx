@@ -114,7 +114,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
 
   const isBlocked =
     friendshipStatus === FriendshipStatus.BLOCKED_BY_ME ||
-    friendshipStatus === FriendshipStatus.BLOCKED;
+    friendshipStatus === FriendshipStatus.BLOCKED ||
+    friendshipStatus === FriendshipStatus.BLOCKED_MUTUAL;
 
   const isTargetBlockedError =
     (profileError as any)?.response?.status === 403 ||

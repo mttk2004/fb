@@ -54,8 +54,7 @@ public class FriendshipClient {
 
             if (response != null && response.getData() != null) {
                 String status = response.getData().status();
-                return FriendshipRelationConstants.BLOCKED_BY_ME.equals(status)
-                        || FriendshipRelationConstants.BLOCKED_BY_TARGET.equals(status);
+                return FriendshipRelationConstants.isBlocked(status);
             }
         } catch (Exception e) {
             log.warn("Không thể kiểm tra quan hệ chặn từ friendship-service cho (currentUserId={}, targetUserId={}): {}",
