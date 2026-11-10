@@ -28,6 +28,7 @@ import { notificationApi } from '@/features/notification/api/notificationApi';
 import { ChatConversationsPopover } from '@/features/chat/components/ChatConversationsPopover';
 import { chatApi } from '@/features/chat/api/chatApi';
 import { friendApi } from '@/features/friendship/api/friendApi';
+import { authApi } from '@/features/auth/api/authApi';
 import { searchApi, UserSearchResult } from '@/features/search/api/searchApi';
 import { formatRelativeTime, cn } from '@/lib/utils';
 
@@ -52,6 +53,14 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isVerifiedModalOpen, setIsVerifiedModalOpen] = useState(false);
+
+  const handleLogout = async () => {
+    setIsUserMenuOpen(false);
+    const refreshToken = useAuthStore.getState().refreshToken;
+    await authApi.logout(refreshToken);
+    logout();
+    navigate('/login');
+  };
 
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
@@ -462,11 +471,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                     </button>
 
                     <button
-                      onClick={() => {
-                        logout();
-                        setIsUserMenuOpen(false);
-                      }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-lg transition-colors"
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-lg transition-colors cursor-pointer"
                     >
                       <LogOut className="w-4 h-4" />
                       Đăng xuất

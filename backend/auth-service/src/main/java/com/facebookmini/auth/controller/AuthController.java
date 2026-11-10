@@ -110,7 +110,7 @@ public class AuthController {
     public ResponseEntity<ApiResponse<String>> logout(
             @CurrentUserId(required = false) String userId,
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @Valid @RequestBody LogoutRequest request
+            @RequestBody(required = false) LogoutRequest request
     ) {
         authService.logout(userId, authHeader, request);
         return ResponseEntity.ok(ApiResponse.success("Đăng xuất thành công"));

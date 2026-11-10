@@ -117,11 +117,16 @@ export const authApi = {
     return response.data?.data || response.data;
   },
 
-  logout: async (): Promise<void> => {
+  logout: async (refreshToken?: string | null): Promise<void> => {
     try {
-      await apiClient.post('/api/v1/auth/logout');
+      const token = refreshToken || (typeof window !== 'undefined' ? localStorage.getItem('fb_refresh_token') : null);
+      if (token) {
+        await apiClient.post('/api/v1/auth/logout', { refreshToken: token });
+      } else {
+        await apiClient.post('/api/v1/auth/logout');
+      }
     } catch {
-      // Bỏ qua lỗi nếu token đã hết hạn khi đăng xuất
+      // Graceful degradation: Ngay cả khi server lỗi mạng hoặc token hết hạn, client vẫn dọn sạch session cục bộ
     }
   },
 

@@ -11,6 +11,7 @@ import {
   LogOut,
 } from 'lucide-react';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
+import { authApi } from '@/features/auth/api/authApi';
 import { useThemeStore } from '@/features/theme/useThemeStore';
 import { toast } from 'sonner';
 
@@ -22,7 +23,9 @@ export const AdminNavbar: React.FC = () => {
   const { theme, toggleTheme } = useThemeStore();
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    const refreshToken = useAuthStore.getState().refreshToken;
+    await authApi.logout(refreshToken);
     logout();
     navigate('/login');
   };

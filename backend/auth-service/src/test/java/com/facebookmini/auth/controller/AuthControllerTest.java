@@ -76,6 +76,19 @@ class AuthControllerTest {
     }
 
     @Test
+    @DisplayName("POST /api/v1/auth/logout without request body should succeed with HTTP 200")
+    void testLogout_withoutRequestBody_success() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/logout")
+                        .header(SecurityConstants.USER_ID_HEADER, "usr-123")
+                        .header("Authorization", "Bearer valid-token"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200))
+                .andExpect(jsonPath("$.data").value("Đăng xuất thành công"));
+
+        verify(authService).logout(eq("usr-123"), eq("Bearer valid-token"), isNull());
+    }
+
+    @Test
     @DisplayName("PUT /api/v1/auth/password with Authorization header should pass authHeader to service")
     void testChangePassword_withAuthHeader_success() throws Exception {
         ChangePasswordRequest request = new ChangePasswordRequest("OldPass123", "NewPass123");
