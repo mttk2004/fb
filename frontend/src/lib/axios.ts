@@ -71,8 +71,17 @@ apiClient.interceptors.response.use(
       return Promise.reject(error);
     }
 
+    const isAuthEndpoint =
+      originalRequest.url?.includes('/api/v1/auth/login') ||
+      originalRequest.url?.includes('/api/v1/auth/register') ||
+      originalRequest.url?.includes('/api/v1/auth/google') ||
+      originalRequest.url?.includes('/api/v1/auth/refresh') ||
+      originalRequest.url?.includes('/api/v1/auth/verify-email') ||
+      originalRequest.url?.includes('/api/v1/auth/forgot-password') ||
+      originalRequest.url?.includes('/api/v1/auth/reset-password');
+
     // 401 Unauthorized handling
-    if (error.response.status === 401 && !originalRequest._retry) {
+    if (error.response.status === 401 && !originalRequest._retry && !isAuthEndpoint) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
@@ -91,6 +100,8 @@ apiClient.interceptors.response.use(
 
       const refreshToken = useAuthStore.getState().refreshToken;
       if (!refreshToken) {
+        isRefreshing = false;
+        processQueue(new Error('No refresh token available'), null);
         useAuthStore.getState().logout();
         return Promise.reject(error);
       }
