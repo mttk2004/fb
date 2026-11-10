@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { paymentApi, PaymentCallbackResponse } from '@/features/payment/api/paymentApi';
+import { profileApi } from '@/features/profile/api/profileApi';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 
 export const PaymentResultPage: React.FC = () => {
@@ -47,6 +48,16 @@ export const PaymentResultPage: React.FC = () => {
         if (res.success) {
           queryClient.invalidateQueries({ queryKey: ['users'] });
           queryClient.invalidateQueries({ queryKey: ['posts'] });
+          queryClient.invalidateQueries({ queryKey: ['profile'] });
+
+          profileApi
+            .getMyProfile()
+            .then((freshProfile) => {
+              useAuthStore.getState().setCurrentUser(freshProfile);
+            })
+            .catch(() => {
+              // Silently ignore if background fetch fails
+            });
         }
       })
       .catch((err) => {
