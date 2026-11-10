@@ -7,20 +7,22 @@ export function createNotificationSocket(
   onNotificationReceived: (notification: NotificationResponse) => void,
   onChatReceived?: (chatMessage: ChatMessage) => void
 ): Client | null {
-  const token = useAuthStore.getState().accessToken;
   const currentUserId = useAuthStore.getState().currentUser?.userId;
 
-  if (!token || !currentUserId) return null;
+  if (!currentUserId) return null;
 
   try {
     const client = new Client({
       brokerURL: WS_BASE_URL,
-      connectHeaders: {
-        Authorization: `Bearer ${token}`,
-      },
       reconnectDelay: 10000,
       heartbeatIncoming: 10000,
       heartbeatOutgoing: 10000,
+      beforeConnect: () => {
+        const freshToken = useAuthStore.getState().accessToken;
+        client.connectHeaders = {
+          Authorization: `Bearer ${freshToken}`,
+        };
+      },
       debug: () => {
         // quiet in production
       },
