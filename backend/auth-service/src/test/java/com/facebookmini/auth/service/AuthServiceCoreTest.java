@@ -143,6 +143,7 @@ class AuthServiceCoreTest {
         User user = User.builder()
                 .id("usr-123")
                 .username("john_doe")
+                .registrationFullName("John Doe")
                 .passwordHash("hashed-password")
                 .isActive(false)
                 .build();
@@ -154,6 +155,47 @@ class AuthServiceCoreTest {
         BusinessException ex = assertThrows(BusinessException.class, () -> authService.login(request));
 
         assertEquals(ErrorCode.ACCOUNT_NOT_VERIFIED, ex.getErrorCode());
+    }
+
+    @Test
+    @DisplayName("login() should throw ACCOUNT_LOCKED when user is not active and registrationFullName is null")
+    void testLogin_accountLocked_whenRegistrationFullNameNull() {
+        User user = User.builder()
+                .id("usr-123")
+                .username("john_doe")
+                .passwordHash("hashed-password")
+                .isActive(false)
+                .registrationFullName(null)
+                .build();
+
+        when(userRepository.findByUsernameOrEmail("john_doe")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("Password123", "hashed-password")).thenReturn(true);
+
+        LoginRequest request = new LoginRequest("john_doe", "Password123");
+        BusinessException ex = assertThrows(BusinessException.class, () -> authService.login(request));
+
+        assertEquals(ErrorCode.ACCOUNT_LOCKED, ex.getErrorCode());
+    }
+
+    @Test
+    @DisplayName("login() should throw ACCOUNT_LOCKED when locked key exists in Redis")
+    void testLogin_accountLocked_whenRedisKeyPresent() {
+        User user = User.builder()
+                .id("usr-123")
+                .username("john_doe")
+                .registrationFullName("John Doe")
+                .passwordHash("hashed-password")
+                .isActive(false)
+                .build();
+
+        when(userRepository.findByUsernameOrEmail("john_doe")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("Password123", "hashed-password")).thenReturn(true);
+        when(stringRedisTemplate.hasKey(RedisCacheConstants.LOCKED_USER_PREFIX + "usr-123")).thenReturn(true);
+
+        LoginRequest request = new LoginRequest("john_doe", "Password123");
+        BusinessException ex = assertThrows(BusinessException.class, () -> authService.login(request));
+
+        assertEquals(ErrorCode.ACCOUNT_LOCKED, ex.getErrorCode());
     }
 
     @Test
