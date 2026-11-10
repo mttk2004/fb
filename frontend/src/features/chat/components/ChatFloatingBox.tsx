@@ -56,14 +56,22 @@ export const ChatFloatingBox: React.FC = () => {
       if (!activeTarget) throw new Error('No recipient');
       return chatApi.sendMessage({ recipientId: activeTarget.userId, content: text });
     },
-    onSuccess: (newMsg) => {
+    onMutate: () => {
+      const textToSend = content;
       setContent('');
+      return { previousContent: textToSend };
+    },
+    onSuccess: (newMsg) => {
       queryClient.setQueryData(
         ['chat', 'messages', activeTarget?.userId],
         (old: ChatMessage[] = []) => [newMsg, ...old]
       );
       queryClient.invalidateQueries({ queryKey: ['chat', 'conversations'] });
       queryClient.invalidateQueries({ queryKey: ['chat', 'unread-count'] });
+    },
+    onError: (err: any, _, context: any) => {
+      setContent(context?.previousContent || '');
+      toast.error(err.response?.data?.message || 'Không thể gửi tin nhắn. Vui lòng thử lại!');
     },
   });
 
@@ -242,9 +250,10 @@ export const ChatFloatingBox: React.FC = () => {
                   type="text"
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
-                  placeholder="Nhập tin nhắn..."
+                  placeholder={sendMutation.isPending ? 'Đang gửi tin nhắn...' : 'Nhập tin nhắn...'}
                   maxLength={5000}
-                  className="flex-1 text-sm px-3.5 py-2.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-none focus:outline-none focus:ring-1 focus:ring-fb-primary"
+                  disabled={sendMutation.isPending}
+                  className="flex-1 text-sm px-3.5 py-2.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-none focus:outline-none focus:ring-1 focus:ring-fb-primary disabled:opacity-60"
                 />
                 <button
                   type="submit"

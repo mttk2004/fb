@@ -4,6 +4,7 @@ import com.facebookmini.common.constant.FriendshipRelationConstants;
 import com.facebookmini.common.constant.SecurityConstants;
 import com.facebookmini.common.dto.ApiResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -61,8 +62,9 @@ public class FriendshipClient {
                         || FriendshipRelationConstants.BLOCKED_MUTUAL.equals(status);
             }
         } catch (Exception e) {
-            log.warn("Không thể kiểm tra quan hệ chặn từ friendship-service cho (currentUserId={}, targetUserId={}): {}",
-                    currentUserId, targetUserId, e.getMessage());
+            String traceId = MDC.get("traceId");
+            log.warn("[TraceId: {}] Fallback Fail-Open: Không thể kiểm tra quan hệ chặn từ friendship-service cho (userId={}, targetId={}): {}",
+                    traceId != null ? traceId : "N/A", currentUserId, targetUserId, e.getMessage());
         }
         return false;
     }

@@ -4,6 +4,7 @@ import com.facebookmini.common.constant.SecurityConstants;
 import com.facebookmini.common.exception.BusinessException;
 import com.facebookmini.common.exception.ErrorCode;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
@@ -43,7 +44,9 @@ public class AuthInternalClient {
                     .toBodilessEntity();
             log.info("Đã đồng bộ trạng thái tài khoản sang auth-service: userId={}, active={}", userId, active);
         } catch (Exception e) {
-            log.error("Lỗi khi đồng bộ trạng thái tài khoản sang auth-service cho userId {}: {}", userId, e.getMessage());
+            String traceId = MDC.get("traceId");
+            log.error("[TraceId: {}] Lỗi khi đồng bộ trạng thái tài khoản sang auth-service cho userId {}: {}",
+                    traceId != null ? traceId : "N/A", userId, e.getMessage());
             throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);
         }
     }
