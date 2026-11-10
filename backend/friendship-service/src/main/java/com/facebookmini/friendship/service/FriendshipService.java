@@ -239,15 +239,21 @@ public class FriendshipService {
     }
 
     @Transactional(readOnly = true)
-    public PagedResponse<FriendProfileResponse> getFriends(String currentUserId, int page, int size) {
-        return PagedResponse.from(friendshipRepository.getFriendProfiles(currentUserId, Pageables.of(page, size)));
+    public PagedResponse<FriendProfileResponse> getFriends(String currentUserId, String q, int page, int size) {
+        String cleanQuery = (q != null && !q.isBlank()) ? q.trim() : null;
+        return PagedResponse.from(friendshipRepository.getFriendProfiles(currentUserId, cleanQuery, Pageables.of(page, size)));
     }
 
     @Transactional(readOnly = true)
-    public PagedResponse<FriendProfileResponse> getFriendsOfUser(String currentUserId, String targetUserId, int page, int size) {
+    public PagedResponse<FriendProfileResponse> getFriends(String currentUserId, int page, int size) {
+        return getFriends(currentUserId, null, page, size);
+    }
+
+    @Transactional(readOnly = true)
+    public PagedResponse<FriendProfileResponse> getFriendsOfUser(String currentUserId, String targetUserId, String q, int page, int size) {
         if (currentUserId != null && !currentUserId.isBlank()) {
             if (Objects.equals(currentUserId, targetUserId)) {
-                return getFriends(currentUserId, page, size);
+                return getFriends(currentUserId, q, page, size);
             }
 
             friendshipRepository.findFriendshipBetween(currentUserId, targetUserId)
@@ -258,7 +264,13 @@ public class FriendshipService {
                     });
         }
 
-        return PagedResponse.from(friendshipRepository.getFriendProfiles(targetUserId, Pageables.of(page, size)));
+        String cleanQuery = (q != null && !q.isBlank()) ? q.trim() : null;
+        return PagedResponse.from(friendshipRepository.getFriendProfiles(targetUserId, cleanQuery, Pageables.of(page, size)));
+    }
+
+    @Transactional(readOnly = true)
+    public PagedResponse<FriendProfileResponse> getFriendsOfUser(String currentUserId, String targetUserId, int page, int size) {
+        return getFriendsOfUser(currentUserId, targetUserId, null, page, size);
     }
 
     @Transactional(readOnly = true)

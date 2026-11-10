@@ -41,12 +41,30 @@ public interface FriendshipRepository extends JpaRepository<Friendship, String> 
         END
         WHERE (f.requesterId = :userId OR f.receiverId = :userId)
         AND f.status = 'ACCEPTED'
+        AND (
+            :q IS NULL OR :q = ''
+            OR LOWER(c.displayName) LIKE LOWER(CONCAT('%', :q, '%'))
+            OR LOWER(c.username) LIKE LOWER(CONCAT('%', :q, '%'))
+        )
     """, countQuery = """
         SELECT COUNT(f) FROM Friendship f
+        LEFT JOIN UserProfileCache c ON c.userId = CASE
+            WHEN f.requesterId = :userId THEN f.receiverId
+            ELSE f.requesterId
+        END
         WHERE (f.requesterId = :userId OR f.receiverId = :userId)
         AND f.status = 'ACCEPTED'
+        AND (
+            :q IS NULL OR :q = ''
+            OR LOWER(c.displayName) LIKE LOWER(CONCAT('%', :q, '%'))
+            OR LOWER(c.username) LIKE LOWER(CONCAT('%', :q, '%'))
+        )
     """)
-    Page<FriendProfileResponse> getFriendProfiles(@Param("userId") String userId, Pageable pageable);
+    Page<FriendProfileResponse> getFriendProfiles(
+            @Param("userId") String userId,
+            @Param("q") String q,
+            Pageable pageable
+    );
 
     @Query("""
         SELECT COUNT(f) FROM Friendship f

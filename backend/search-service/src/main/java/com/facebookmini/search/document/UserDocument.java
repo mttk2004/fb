@@ -35,4 +35,7 @@ public class UserDocument {
 
     @Field(type = FieldType.Boolean)
     private Boolean isVerified;
+
+    @Field(type = FieldType.Boolean)
+    private Boolean isActive;
 }

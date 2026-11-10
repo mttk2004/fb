@@ -5,6 +5,7 @@ import com.facebookmini.common.constant.RedisCacheConstants;
 import com.facebookmini.common.dto.PagedResponse;
 import com.facebookmini.common.event.NotificationEvent;
 import com.facebookmini.common.event.NotificationType;
+import com.facebookmini.common.event.UserProfileUpdatedEvent;
 import com.facebookmini.common.exception.BusinessException;
 import com.facebookmini.common.exception.ErrorCode;
 import com.facebookmini.user.client.AuthInternalClient;
@@ -109,6 +110,8 @@ class AdminServiceImplTest {
     void updateUserStatus_lock_success() {
         UserProfile profile = new UserProfile();
         profile.setUserId("user-1");
+        profile.setUsername("kiet");
+        profile.setFullName("Kiet Nguyen");
         profile.setIsActive(true);
 
         when(userProfileRepository.findByUserId("user-1")).thenReturn(Optional.of(profile));
@@ -120,6 +123,10 @@ class AdminServiceImplTest {
         verify(userProfileRepository).save(profile);
         verify(authInternalClient).updateUserStatus("user-1", false);
         verify(valueOperations).set(RedisCacheConstants.LOCKED_USER_PREFIX + "user-1", "true");
+
+        ArgumentCaptor<UserProfileUpdatedEvent> eventCaptor = ArgumentCaptor.forClass(UserProfileUpdatedEvent.class);
+        verify(kafkaTemplate).send(eq(KafkaTopicConstants.USER_PROFILE_UPDATED), eq("user-1"), eventCaptor.capture());
+        assertThat(eventCaptor.getValue().isActive()).isFalse();
     }
 
     @Test
@@ -127,6 +134,8 @@ class AdminServiceImplTest {
     void updateUserStatus_unlock_success() {
         UserProfile profile = new UserProfile();
         profile.setUserId("user-1");
+        profile.setUsername("kiet");
+        profile.setFullName("Kiet Nguyen");
         profile.setIsActive(false);
 
         when(userProfileRepository.findByUserId("user-1")).thenReturn(Optional.of(profile));
@@ -137,6 +146,10 @@ class AdminServiceImplTest {
         verify(userProfileRepository).save(profile);
         verify(authInternalClient).updateUserStatus("user-1", true);
         verify(stringRedisTemplate).delete(RedisCacheConstants.LOCKED_USER_PREFIX + "user-1");
+
+        ArgumentCaptor<UserProfileUpdatedEvent> eventCaptor = ArgumentCaptor.forClass(UserProfileUpdatedEvent.class);
+        verify(kafkaTemplate).send(eq(KafkaTopicConstants.USER_PROFILE_UPDATED), eq("user-1"), eventCaptor.capture());
+        assertThat(eventCaptor.getValue().isActive()).isTrue();
     }
 
     @Test

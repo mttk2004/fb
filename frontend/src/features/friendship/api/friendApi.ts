@@ -24,8 +24,10 @@ const normalizeFriend = (raw: any): FriendResponse => {
 
 export const friendApi = {
   // Friends list (Offset pagination)
-  getFriends: async (page = 0, size = 10): Promise<PagedResponse<FriendResponse>> => {
-    const response = await apiClient.get('/api/v1/friends', { params: { page, size } });
+  getFriends: async (page = 0, size = 10, q?: string): Promise<PagedResponse<FriendResponse>> => {
+    const params: Record<string, any> = { page, size };
+    if (q && q.trim()) params.q = q.trim();
+    const response = await apiClient.get('/api/v1/friends', { params });
     const data = response.data?.data || response.data;
     const list = data?.content || (Array.isArray(data) ? data : []);
     const content = list.map(normalizeFriend);
@@ -129,8 +131,10 @@ export const friendApi = {
   },
 
   // Friends of target user
-  getFriendsOfUser: async (targetUserId: string, page = 0, size = 20): Promise<PagedResponse<FriendProfileItem>> => {
-    const response = await apiClient.get(`/api/v1/friends/${targetUserId}`, { params: { page, size } });
+  getFriendsOfUser: async (targetUserId: string, page = 0, size = 20, q?: string): Promise<PagedResponse<FriendProfileItem>> => {
+    const params: Record<string, any> = { page, size };
+    if (q && q.trim()) params.q = q.trim();
+    const response = await apiClient.get(`/api/v1/friends/${targetUserId}`, { params });
     const data = response.data?.data || response.data;
     const list = data?.content || (Array.isArray(data) ? data : []);
     return {

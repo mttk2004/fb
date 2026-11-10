@@ -115,6 +115,30 @@ class UserProfileSearchConsumerTest {
     }
 
     @Test
+    @DisplayName("consumeUserProfileUpdated should update isActive flag on UserDocument when admin locks user")
+    void testConsumeUserProfileUpdated_isActive() {
+        UserProfileUpdatedEvent event = new UserProfileUpdatedEvent(
+                "user-1", "john_doe", "John Doe", "http://example.com/avatar.png", true, false
+        );
+
+        UserDocument existingUser = UserDocument.builder()
+                .id("user-1")
+                .userId("user-1")
+                .username("john_doe")
+                .fullName("John Doe")
+                .isActive(true)
+                .build();
+
+        when(userSearchRepository.findById("user-1")).thenReturn(Optional.of(existingUser));
+        when(elasticsearchOperations.getIndexCoordinatesFor(PostDocument.class)).thenReturn(IndexCoordinates.of("posts"));
+
+        consumer.consumeUserProfileUpdated(event);
+
+        verify(userSearchRepository).save(existingUser);
+        assertFalse(existingUser.getIsActive());
+    }
+
+    @Test
     @DisplayName("consumeUserProfileUpdated should skip updateByQuery when displayName and avatarUrl are empty")
     void testConsumeUserProfileUpdated_noAuthorChanges() {
         UserProfileUpdatedEvent event = new UserProfileUpdatedEvent(

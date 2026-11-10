@@ -5,6 +5,7 @@ import com.facebookmini.common.constant.RedisCacheConstants;
 import com.facebookmini.common.dto.PagedResponse;
 import com.facebookmini.common.event.NotificationEvent;
 import com.facebookmini.common.event.NotificationType;
+import com.facebookmini.common.event.UserProfileUpdatedEvent;
 import com.facebookmini.common.exception.BusinessException;
 import com.facebookmini.common.exception.ErrorCode;
 import com.facebookmini.common.util.Pageables;
@@ -83,6 +84,17 @@ public class AdminServiceImpl implements AdminService {
         } else {
             stringRedisTemplate.delete(RedisCacheConstants.LOCKED_USER_PREFIX + userId);
         }
+
+        // Bắn sự kiện cập nhật profile để đồng bộ trạng thái active/locked sang search-service
+        var profileEvent = new UserProfileUpdatedEvent(
+                userId,
+                profile.getUsername(),
+                profile.getFullName(),
+                profile.getAvatarUrl(),
+                profile.getIsVerified(),
+                active
+        );
+        kafkaTemplate.send(KafkaTopicConstants.USER_PROFILE_UPDATED, userId, profileEvent);
 
         log.info("Admin đã cập nhật trạng thái người dùng {}: active={}", userId, active);
     }

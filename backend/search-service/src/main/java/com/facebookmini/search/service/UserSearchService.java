@@ -40,6 +40,9 @@ public class UserSearchService {
 
         Criteria criteria = new Criteria().subCriteria(matchCriteria);
 
+        // Loại bỏ các tài khoản bị Admin khóa
+        criteria = criteria.and(new Criteria("isActive").is(false).not());
+
         if (!blockedUserIds.isEmpty()) {
             criteria = criteria.and(new Criteria("userId").notIn(blockedUserIds));
         }

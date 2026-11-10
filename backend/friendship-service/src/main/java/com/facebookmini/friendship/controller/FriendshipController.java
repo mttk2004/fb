@@ -25,10 +25,11 @@ public class FriendshipController {
     @GetMapping
     public ResponseEntity<ApiResponse<PagedResponse<FriendProfileResponse>>> getFriends(
             @CurrentUserId String currentUserId,
+            @RequestParam(required = false) String q,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size
     ) {
-        var friends = friendshipService.getFriends(currentUserId, page, size);
+        var friends = friendshipService.getFriends(currentUserId, q, page, size);
         return ResponseEntity.ok(ApiResponse.success(friends));
     }
 
@@ -109,10 +110,11 @@ public class FriendshipController {
     public ResponseEntity<ApiResponse<PagedResponse<FriendProfileResponse>>> getFriendsOfUser(
             @CurrentUserId(required = false) String currentUserId,
             @PathVariable String targetUserId,
+            @RequestParam(required = false) String q,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size
     ) {
-        var friends = friendshipService.getFriendsOfUser(currentUserId, targetUserId, page, size);
+        var friends = friendshipService.getFriendsOfUser(currentUserId, targetUserId, q, page, size);
         return ResponseEntity.ok(ApiResponse.success(friends));
     }
 

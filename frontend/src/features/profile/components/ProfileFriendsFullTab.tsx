@@ -23,6 +23,14 @@ export const ProfileFriendsFullTab: React.FC<ProfileFriendsFullTabProps> = ({
   const { currentUser } = useAuthStore();
   const [activeSubTab, setActiveSubTab] = useState<'all' | 'mutual'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery(searchQuery.trim());
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   // 1. Tổng số bạn bè (công khai cho cả khách vãng lai)
   const { data: friendsCount = 0 } = useQuery({
@@ -33,8 +41,8 @@ export const ProfileFriendsFullTab: React.FC<ProfileFriendsFullTabProps> = ({
 
   // 2. Danh sách tất cả bạn bè (công khai cho cả khách vãng lai)
   const { data: allFriendsData, isLoading: isAllFriendsLoading } = useQuery({
-    queryKey: ['friends', targetUserId, 0, 50],
-    queryFn: () => friendApi.getFriendsOfUser(targetUserId, 0, 50),
+    queryKey: ['friends', targetUserId, 0, 50, debouncedQuery],
+    queryFn: () => friendApi.getFriendsOfUser(targetUserId, 0, 50, debouncedQuery),
     enabled: Boolean(targetUserId),
   });
 
