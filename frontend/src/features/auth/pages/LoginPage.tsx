@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { GoogleLogin, CredentialResponse } from '@react-oauth/google';
 import { Sparkles, Eye, EyeOff, ShieldCheck, AlertTriangle, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { ENABLE_DEMO_LOGIN } from '@/config/env';
 import { authApi } from '@/features/auth/api/authApi';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 
@@ -256,24 +257,26 @@ export const LoginPage: React.FC = () => {
           />
         </div>
 
-        <div className="flex items-center gap-2 pt-1">
-          <button
-            type="button"
-            onClick={fillQuickTestAccount}
-            className="flex-1 py-1.5 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <Sparkles className="w-3 h-3 text-slate-400" />
-            Điền nhanh kiettest
-          </button>
-          <button
-            type="button"
-            onClick={fillQuickAdminAccount}
-            className="flex-1 py-1.5 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <ShieldCheck className="w-3 h-3 text-slate-400" />
-            Điền nhanh admin
-          </button>
-        </div>
+        {ENABLE_DEMO_LOGIN && (
+          <div className="flex items-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={fillQuickTestAccount}
+              className="flex-1 py-1.5 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Sparkles className="w-3 h-3 text-slate-400" />
+              Điền nhanh kiettest
+            </button>
+            <button
+              type="button"
+              onClick={fillQuickAdminAccount}
+              className="flex-1 py-1.5 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <ShieldCheck className="w-3 h-3 text-slate-400" />
+              Điền nhanh admin
+            </button>
+          </div>
+        )}
       </form>
 
       <div className="pt-4 border-t border-divider-light/80 dark:border-divider-dark text-center space-y-3">

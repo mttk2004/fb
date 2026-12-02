@@ -1,0 +1,37 @@
+# ==============================================================================
+# CADDY REVERSE PROXY CHO PRODUCTION (AUTO HTTPS LET'S ENCRYPT + WEBSOCKET WSS)
+# Copy nội dung này vào /etc/caddy/Caddyfile trên VPS Ubuntu và thay domain thật.
+#
+# Lưu ý khi dùng Cloudflare Proxy (đám mây cam):
+# - Dùng subdomain 1 cấp (fb.tuankiet.uk, fb-api.tuankiet.uk, fb-media.tuankiet.uk)
+#   để tương thích Universal SSL miễn phí (*.tuankiet.uk).
+# - Chế độ SSL/TLS trên Cloudflare đặt là: Full (strict).
+# ==============================================================================
+
+fb-api.tuankiet.uk {
+    encode zstd gzip
+
+    # Hỗ trợ upload ảnh/video lớn qua media-service (tối đa 500MB theo cấu hình Spring)
+    request_body {
+        max_size 500MB
+    }
+
+    reverse_proxy 127.0.0.1:8080 {
+        header_up X-Real-IP {remote_host}
+    }
+}
+
+fb-media.tuankiet.uk {
+    encode zstd gzip
+
+    # Chặn các phương thức ghi trực tiếp từ bên ngoài, chỉ cho phép tải ảnh/video (GET/HEAD)
+    @readonly method GET HEAD OPTIONS
+    handle @readonly {
+        header Cache-Control "public, max-age=31536000, immutable"
+        reverse_proxy 127.0.0.1:9000
+    }
+
+    handle {
+        respond "Forbidden" 403
+    }
+}

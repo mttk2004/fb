@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Sparkles, ArrowLeft, MailCheck, Eye, EyeOff, RotateCw, ShieldCheck, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
+import { ENABLE_DEMO_LOGIN } from '@/config/env';
 import { authApi } from '@/features/auth/api/authApi';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 
@@ -700,7 +701,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             : 'Đặt lại mật khẩu'}
         </Button>
 
-        {mode === 'login' && (
+        {mode === 'login' && ENABLE_DEMO_LOGIN && (
           <div className="pt-2">
             <div className="grid grid-cols-2 gap-2">
               <button

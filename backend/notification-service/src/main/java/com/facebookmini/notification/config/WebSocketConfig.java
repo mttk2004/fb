@@ -6,6 +6,7 @@ import com.facebookmini.common.constant.SecurityConstants;
 import com.facebookmini.common.security.JwtService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -36,6 +37,9 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     private final JwtService jwtService;
     private final StringRedisTemplate stringRedisTemplate;
 
+    @Value("${application.cors.allowed-origins:http://localhost:3000,http://localhost:5173,http://127.0.0.1:3000,http://127.0.0.1:5173}")
+    private String[] allowedOriginPatterns;
+
     private static final String BLACKLIST_TOKEN_PREFIX = RedisCacheConstants.BLACKLIST_TOKEN_PREFIX;
     private static final String WS_USER_TOPIC_PREFIX = "/topic/user/";
     private static final String X_AUTH_HEADER = "X-Authorization";
@@ -44,11 +48,11 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         // 1. Native WebSocket thuần (cho Mobile Apps, Postman, test tools và trình duyệt hiện đại)
         registry.addEndpoint("/ws/notifications")
-                .setAllowedOriginPatterns("*");
+                .setAllowedOriginPatterns(allowedOriginPatterns);
 
         // 2. SockJS fallback (cho Web browser cũ hoặc môi trường proxy chặn WebSockets thuần)
         registry.addEndpoint("/ws/notifications")
-                .setAllowedOriginPatterns("*")
+                .setAllowedOriginPatterns(allowedOriginPatterns)
                 .withSockJS();
     }
 
