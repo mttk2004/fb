@@ -342,6 +342,7 @@ class FriendshipSeeder(BaseSeeder):
         ("johndoe", "charlie_brown", True),
         ("johndoe", "minh_tri", True),
         ("alicesmith", "charlie_brown", True),
+        ("alicesmith", "minh_tri", True),
         ("minh_tri", "charlie_brown", True),
     ]
 
@@ -603,7 +604,9 @@ class DatabaseSeeder:
             is_verified = EXCLUDED.is_verified;
         """
         try:
-            subprocess.run(["docker", "exec", "fb_mini_postgres", "psql", "-U", "kiet", "-d", "facebook_mini_db", "-c", clean_sql],
+            pg_user = os.environ.get("POSTGRES_USER", "kiet")
+            pg_db = os.environ.get("POSTGRES_DB", "facebook_mini_db")
+            subprocess.run(["docker", "exec", "fb_mini_postgres", "psql", "-U", pg_user, "-d", pg_db, "-c", clean_sql],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
             # Xoá cache Redis
             subprocess.run(["docker", "exec", "fb_mini_redis", "redis-cli", "FLUSHALL"],

@@ -14,6 +14,10 @@ public class SmtpEmailService implements EmailService {
 
     @Override
     public void sendPasswordResetOtp(String toEmail, String otp, int expiryMinutes) {
+        if (isLocalTestEmail(toEmail)) {
+            log.info("[SMTP-SKIP] Bỏ qua gửi mail thật cho địa chỉ test/local {}: OTP khôi phục = {}", toEmail, otp);
+            return;
+        }
         try {
             SimpleMailMessage message = new SimpleMailMessage();
             message.setFrom(fromEmail);
@@ -33,6 +37,10 @@ public class SmtpEmailService implements EmailService {
 
     @Override
     public void sendAccountVerificationOtp(String toEmail, String otp, int expiryMinutes) {
+        if (isLocalTestEmail(toEmail)) {
+            log.info("[SMTP-SKIP] Bỏ qua gửi mail thật cho địa chỉ test/local {}: OTP kích hoạt = {}", toEmail, otp);
+            return;
+        }
         try {
             SimpleMailMessage message = new SimpleMailMessage();
             message.setFrom(fromEmail);
@@ -48,5 +56,9 @@ public class SmtpEmailService implements EmailService {
         } catch (Exception e) {
             log.error("[SMTP] Lỗi khi gửi email kích hoạt tài khoản đến {}: {}", toEmail, e.getMessage(), e);
         }
+    }
+
+    private boolean isLocalTestEmail(String email) {
+        return email != null && email.trim().toLowerCase().endsWith(".local");
     }
 }
