@@ -23,6 +23,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { VerifiedBadgeModal } from '@/features/payment/components/VerifiedBadgeModal';
 import { PostCard } from '@/features/post/components/PostCard';
+import { PostComposer } from '@/features/post/components/PostComposer';
 import { Modal } from '@/components/ui/Modal';
 import { ImageViewerModal } from '@/components/ui/ImageViewerModal';
 import { profileApi } from '@/features/profile/api/profileApi';
@@ -655,6 +656,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
         />
       ) : (
         <div className="space-y-3">
+          {isMyProfile && <PostComposer />}
           <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 px-1">
             Bài viết của {profile?.fullName}
           </h3>

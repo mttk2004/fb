@@ -397,7 +397,7 @@ public class PostService {
             } catch (NumberFormatException ignored) {}
         }
 
-        return 1L;
+        return 0L;
     }
 
     private boolean hasPostContent(String content, List<String> mediaUrls) {

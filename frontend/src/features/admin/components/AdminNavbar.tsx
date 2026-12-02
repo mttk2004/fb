@@ -6,6 +6,7 @@ import {
   Newspaper,
   Search,
   RefreshCw,
+  KeyRound,
   Sun,
   Moon,
   LogOut,
@@ -43,6 +44,7 @@ export const AdminNavbar: React.FC = () => {
   const isDashboardActive = location.pathname === '/admin';
   const isFeedActive = location.pathname === '/';
   const isSearchActive = location.pathname === '/search';
+  const isChangePasswordActive = location.pathname === '/change-password';
 
   return (
     <header className="sticky top-0 z-50 h-14 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 shadow-xs transition-colors">
@@ -101,6 +103,19 @@ export const AdminNavbar: React.FC = () => {
             <RefreshCw
               className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-indigo-600 dark:text-indigo-400' : ''}`}
             />
+          </button>
+
+          <button
+            onClick={() => navigate('/change-password')}
+            className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all cursor-pointer border active:scale-95 ${
+              isChangePasswordActive
+                ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 border-indigo-200/80 dark:border-indigo-800/80 shadow-xs'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border-transparent hover:border-slate-200 dark:hover:border-slate-700'
+            }`}
+            title="Đổi mật khẩu"
+            aria-label="Đổi mật khẩu"
+          >
+            <KeyRound className="w-4 h-4" />
           </button>
 
           <button
