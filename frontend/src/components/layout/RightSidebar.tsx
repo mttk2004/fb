@@ -1,12 +1,13 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { UserPlus, Check, X } from 'lucide-react';
+import { UserPlus, Check, X, MessageCircle } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { friendApi } from '@/features/friendship/api/friendApi';
 import { MutualFriendsHover } from '@/features/friendship/components/MutualFriendsHover';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
+import { useChatStore } from '@/features/chat/stores/useChatStore';
 import { FriendResponse } from '@/types';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -15,6 +16,7 @@ export const RightSidebar: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { isAuthenticated } = useAuthStore();
+  const { openChat } = useChatStore();
 
   // Pending Friend Requests (incoming)
   const { data: pendingData } = useQuery({
@@ -200,10 +202,25 @@ export const RightSidebar: React.FC = () => {
                 isOnline
                 isVerified={c.friend.isVerified}
               />
-              <span className="text-sm font-medium text-slate-800 dark:text-slate-200 truncate group-hover:underline flex items-center gap-1">
+              <span className="text-sm font-medium text-slate-800 dark:text-slate-200 truncate group-hover:underline flex items-center gap-1 flex-1 min-w-0">
                 <span className="truncate">{c.friend.fullName}</span>
                 <VerifiedBadge isVerified={c.friend.isVerified} size="xs" />
               </span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openChat({
+                    userId: c.friend.id,
+                    fullName: c.friend.fullName || c.friend.username || 'Người dùng',
+                    avatarUrl: c.friend.avatarUrl ?? undefined,
+                  });
+                }}
+                className="opacity-0 group-hover:opacity-100 p-1.5 rounded-full text-slate-400 hover:text-fb-primary hover:bg-fb-primary/10 transition-all shrink-0"
+                title={`Nhắn tin cho ${c.friend.fullName}`}
+              >
+                <MessageCircle className="w-4 h-4" />
+              </button>
             </div>
           ))}
         </div>

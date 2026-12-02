@@ -38,6 +38,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
   const [showComments, setShowComments] = useState(false);
   const [isLikedLocally, setIsLikedLocally] = useState(Boolean(post.isLiked ?? post.isLikedByMe ?? false));
   const [likesCountLocally, setLikesCountLocally] = useState(post.likesCount || 0);
+  const [isLikePopping, setIsLikePopping] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isPrivacySubmenu, setIsPrivacySubmenu] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -124,6 +125,10 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
 
   const handleLikeClick = () => {
     const nextState = !isLikedLocally;
+    if (nextState) {
+      setIsLikePopping(true);
+      setTimeout(() => setIsLikePopping(false), 260);
+    }
     toggleLikeMutation.mutate(nextState);
   };
 
@@ -359,7 +364,11 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
               : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
           }`}
         >
-          <ThumbsUp className={`w-4 h-4 ${isLikedLocally ? 'fill-fb-primary' : ''}`} />
+          <ThumbsUp
+            className={`w-4 h-4 transition-transform duration-200 ${
+              isLikedLocally ? 'fill-fb-primary' : ''
+            } ${isLikePopping ? 'scale-125 -rotate-12' : 'scale-100'}`}
+          />
           <span>Thích</span>
         </button>
 

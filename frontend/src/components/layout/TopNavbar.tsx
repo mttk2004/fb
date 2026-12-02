@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -63,10 +63,27 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   };
 
   // Search state
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [searchTab, setSearchTab] = useState<'users' | 'posts'>('users');
+
+  // Phím tắt toàn cục Ctrl+K / Cmd+K để mở nhanh thanh tìm kiếm
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        setIsSearchFocused(true);
+      } else if (e.key === 'Escape' && isSearchFocused) {
+        searchInputRef.current?.blur();
+        setIsSearchFocused(false);
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, [isSearchFocused]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -158,6 +175,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           <div className="relative hidden md:block w-72 lg:w-96">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
+              ref={searchInputRef}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -169,15 +187,19 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                 }
               }}
               placeholder="Tìm kiếm người dùng hoặc bài viết..."
-              className="w-full h-9 pl-9 pr-8 rounded-full bg-slate-100 dark:bg-slate-800 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 border-none focus:outline-hidden focus:ring-2 focus:ring-fb-primary/40 transition-all"
+              className="w-full h-9 pl-9 pr-14 rounded-full bg-slate-100 dark:bg-slate-800 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 border-none focus:outline-hidden focus:ring-2 focus:ring-fb-primary/40 transition-all"
             />
-            {searchQuery && (
+            {searchQuery ? (
               <button
                 onClick={() => setSearchQuery('')}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
+            ) : (
+              <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 hidden lg:inline-flex items-center gap-0.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 px-1.5 py-0.5 text-[10px] font-medium text-slate-400">
+                Ctrl K
+              </kbd>
             )}
 
             {/* Live Search Results Dropdown */}

@@ -24,6 +24,7 @@ import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { VerifiedBadgeModal } from '@/features/payment/components/VerifiedBadgeModal';
 import { PostCard } from '@/features/post/components/PostCard';
 import { PostComposer } from '@/features/post/components/PostComposer';
+import { PostCardSkeleton, ProfileSkeleton } from '@/components/ui/PostCardSkeleton';
 import { Modal } from '@/components/ui/Modal';
 import { ImageViewerModal } from '@/components/ui/ImageViewerModal';
 import { profileApi } from '@/features/profile/api/profileApi';
@@ -239,12 +240,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
   const wallPosts = isBlocked ? [] : (wallPostsData?.content || []);
 
   if (isProfileLoading) {
-    return (
-      <div className="p-16 text-center bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark flex flex-col items-center justify-center gap-3 text-slate-500 text-sm">
-        <Loader2 className="w-6 h-6 animate-spin text-fb-primary" />
-        <span>Đang tải thông tin trang cá nhân...</span>
-      </div>
-    );
+    return <ProfileSkeleton />;
   }
 
   if (isTargetBlockedError) {
@@ -662,7 +658,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
           </h3>
 
           {isPostsLoading ? (
-            <div className="p-8 text-center text-xs text-slate-400">Đang tải bài viết...</div>
+            <div className="space-y-3">
+              <PostCardSkeleton />
+              <PostCardSkeleton />
+            </div>
           ) : wallPosts.length === 0 ? (
             <div className="p-8 text-center bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark text-slate-500 text-xs">
               Chưa có bài viết nào trên dòng thời gian.
