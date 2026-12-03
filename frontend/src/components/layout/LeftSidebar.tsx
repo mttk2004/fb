@@ -2,6 +2,7 @@ import React from 'react';
 import { Home, Users, Bookmark, Settings, ShieldCheck, User } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
+import { TrendingHashtagsWidget } from '@/features/post/components/TrendingHashtagsWidget';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 
 interface LeftSidebarProps {
@@ -27,6 +28,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
             Hãy đăng nhập hoặc tạo tài khoản để trải nghiệm toàn bộ bảng tin, kết bạn và tương tác.
           </p>
         </div>
+        <TrendingHashtagsWidget />
       </aside>
     );
   }
@@ -92,6 +94,9 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
       </div>
 
       <div className="h-px bg-divider-light/60 dark:bg-divider-dark" />
+
+      {/* Trending Hashtags Widget */}
+      <TrendingHashtagsWidget />
 
       {/* Microservices Architecture Footer */}
       <div className="px-2 text-caption text-slate-400 space-y-1">

@@ -69,6 +69,11 @@ const normalizeComment = (comment: any): CommentResponse => ({
   updatedAt: comment.updatedAt,
 });
 
+export interface TrendingHashtag {
+  tag: string;
+  count: number;
+}
+
 export const postApi = {
   // Keyset Cursor Pagination for News Feed
   getFeed: async (params?: { cursor?: string; size?: number }): Promise<CursorPagedResponse<PostResponse>> => {
@@ -251,5 +256,13 @@ export const postApi = {
       return items.map((item: any) => (typeof item === 'string' ? item : item.url)).filter(Boolean);
     }
     return [];
+  },
+
+  getTrendingHashtags: async (limit = 6): Promise<TrendingHashtag[]> => {
+    const response = await apiClient.get('/api/v1/posts/trending-hashtags', {
+      params: { limit },
+    });
+    const data = response.data?.data || response.data;
+    return Array.isArray(data) ? data : [];
   },
 };

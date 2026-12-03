@@ -118,4 +118,16 @@ public interface PostRepository extends JpaRepository<Post, String> {
             @Param("viewerId") String viewerId,
             Pageable pageable
     );
+
+    @Query(
+            value = """
+        SELECT p.content FROM posts p
+        WHERE p.deleted = false
+          AND p.visibility = 'PUBLIC'
+          AND p.content LIKE '%#%'
+        ORDER BY p.created_at DESC
+        LIMIT :limit
+    """,
+            nativeQuery = true)
+    List<String> findRecentPublicPostContentsWithHashtags(@Param("limit") int limit);
 }

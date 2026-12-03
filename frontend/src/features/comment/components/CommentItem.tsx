@@ -11,6 +11,7 @@ import {
   ChevronUp,
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
+import { RichTextContent } from '@/components/ui/RichTextContent';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { CommentResponse } from '@/types';
 import { formatRelativeTime, formatFullDateTime } from '@/lib/utils';
@@ -163,7 +164,9 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                 <span>{authorName}</span>
                 {comment.author?.isVerified && <VerifiedBadge size="xs" />}
               </span>
-              <p className="mt-0.5 whitespace-pre-wrap">{comment.content}</p>
+              <p className="mt-0.5 whitespace-pre-wrap">
+                <RichTextContent text={comment.content} />
+              </p>
             </div>
           )}
 

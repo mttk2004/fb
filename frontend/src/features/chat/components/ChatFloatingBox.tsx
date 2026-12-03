@@ -138,7 +138,7 @@ export const ChatFloatingBox: React.FC = () => {
 
   return (
     <>
-      <div className="fixed bottom-0 right-4 sm:right-10 w-90 sm:w-96 bg-surface-light dark:bg-surface-dark rounded-t-2xl shadow-2xl border border-divider-light/80 dark:border-divider-dark z-50 overflow-hidden flex flex-col transition-all duration-200">
+      <div className="fixed inset-x-2 bottom-16 sm:inset-x-auto sm:bottom-0 sm:right-10 sm:w-96 bg-surface-light dark:bg-surface-dark rounded-2xl sm:rounded-b-none sm:rounded-t-2xl shadow-2xl border border-divider-light/80 dark:border-divider-dark z-50 overflow-hidden flex flex-col transition-all duration-200">
         {/* Header */}
         <div className="flex items-center justify-between px-3.5 py-2.5 bg-white dark:bg-slate-900 border-b border-divider-light/60 dark:border-divider-dark shadow-xs">
           <div

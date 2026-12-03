@@ -14,6 +14,7 @@ import {
   Check,
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
+import { RichTextContent } from '@/components/ui/RichTextContent';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { MediaGrid } from '@/features/post/components/MediaGrid';
 import { CommentSection } from '@/features/comment/components/CommentSection';
@@ -157,7 +158,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
   };
 
   return (
-    <article className="bg-surface-light dark:bg-surface-dark rounded-xl shadow-card border border-divider-light/60 dark:border-divider-dark p-3.5 space-y-3">
+    <article className="bg-surface-light dark:bg-surface-dark rounded-2xl shadow-card hover:shadow-md/40 border border-divider-light/60 dark:border-divider-dark/80 p-4 space-y-3 transition-shadow">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div
@@ -314,8 +315,8 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
 
       {/* Post Text Content */}
       {post.content && (
-        <p className="text-sm text-slate-900 dark:text-slate-100 leading-relaxed whitespace-pre-wrap">
-          {post.content}
+        <p className="text-sm text-slate-900 dark:text-slate-100 leading-relaxed whitespace-pre-wrap break-words">
+          <RichTextContent text={post.content} />
         </p>
       )}
 

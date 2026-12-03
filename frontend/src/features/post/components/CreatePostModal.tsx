@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Image, Globe, Users, Lock, X, Plus } from 'lucide-react';
+import { Image, Globe, Users, Lock, X, Plus, UploadCloud } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
@@ -24,6 +24,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
   const [visibility, setVisibility] = useState<PostVisibility>(PostVisibility.PUBLIC);
   const [mediaUrls, setMediaUrls] = useState<string[]>([]);
   const [isUploading, setIsUploading] = useState(false);
+  const [isDraggingOver, setIsDraggingOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const createPostMutation = useMutation({
@@ -36,6 +37,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
     onSuccess: () => {
       toast.success('Đã đăng bài viết mới thành công!');
       queryClient.invalidateQueries({ queryKey: ['posts'] });
+      queryClient.invalidateQueries({ queryKey: ['posts', 'trending-hashtags'] });
       setContent('');
       setMediaUrls([]);
       onClose();
@@ -45,21 +47,52 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
     },
   });
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+  const uploadFiles = async (files: FileList | File[]) => {
+    const imageFiles = Array.from(files)
+      .filter((f) => f.type.startsWith('image/') || f.type.startsWith('video/'))
+      .slice(0, 5);
+    if (imageFiles.length === 0) {
+      toast.error('Vui lòng chọn tệp hình ảnh hoặc video hợp lệ');
+      return;
+    }
 
-    const fileList = Array.from(files).slice(0, 5); // Max 5 photos
     setIsUploading(true);
     try {
       // Calls POST /api/v1/media/upload-multiple as required
-      const uploadedUrls = await postApi.uploadMultipleMedia(fileList);
+      const uploadedUrls = await postApi.uploadMultipleMedia(imageFiles);
       setMediaUrls((prev) => [...prev, ...uploadedUrls]);
     } catch {
       toast.error('Không thể tải ảnh lên');
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    await uploadFiles(files);
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isDraggingOver) setIsDraggingOver(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingOver(false);
+  };
+
+  const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingOver(false);
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      await uploadFiles(e.dataTransfer.files);
     }
   };
 
@@ -89,7 +122,21 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Tạo bài viết">
-      <div className="p-4 space-y-4">
+      <div
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+        className={`relative p-4 space-y-4 transition-colors ${
+          isDraggingOver ? 'bg-fb-primary/5 ring-2 ring-inset ring-fb-primary/60 rounded-b-2xl' : ''
+        }`}
+      >
+        {isDraggingOver && (
+          <div className="pointer-events-none absolute inset-3 z-20 rounded-2xl border-2 border-dashed border-fb-primary bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs flex flex-col items-center justify-center gap-2 text-fb-primary animate-fade-in">
+            <UploadCloud className="w-8 h-8" />
+            <p className="text-sm font-bold">Thả ảnh hoặc video vào đây để tải lên</p>
+            <p className="text-xs text-slate-500">Hỗ trợ tối đa 5 tệp cùng lúc</p>
+          </div>
+        )}
         {/* Author info & Privacy Selector */}
         <div className="flex items-center gap-3">
           <Avatar src={currentUser.avatarUrl} name={currentUser.fullName} size="md" />

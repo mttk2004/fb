@@ -5,6 +5,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { queryClient } from '@/app/queryClient';
 import { App } from '@/app/App';
+import { ErrorBoundary } from '@/components/feedback/ErrorBoundary';
 import '@/index.css';
 
 // Initialize theme class on html tag
@@ -24,7 +25,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <GoogleOAuthProvider clientId={googleClientId}>
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
-          <App />
+          <ErrorBoundary>
+            <App />
+          </ErrorBoundary>
         </BrowserRouter>
       </QueryClientProvider>
     </GoogleOAuthProvider>

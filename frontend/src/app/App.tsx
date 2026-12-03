@@ -27,7 +27,8 @@ import { AdminLayout } from '@/features/admin/components/AdminLayout';
 import { SearchPage } from '@/features/search/pages/SearchPage';
 import { PaymentResultPage } from '@/features/payment/pages/PaymentResultPage';
 import { ChatFloatingBox } from '@/features/chat/components/ChatFloatingBox';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { PostCardSkeleton } from '@/components/ui/PostCardSkeleton';
+import { InfiniteScrollTrigger } from '@/components/ui/InfiniteScrollTrigger';
 import { postApi } from '@/features/post/api/postApi';
 import { authApi } from '@/features/auth/api/authApi';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
@@ -210,24 +211,11 @@ export const App: React.FC = () => {
                 <div className="space-y-4">
                   {isFeedLoading ? (
                     <div className="space-y-4">
-                      {[1, 2].map((i) => (
-                        <div
-                          key={i}
-                          className="bg-surface-light dark:bg-surface-dark rounded-xl p-4 border border-divider-light/60 dark:border-divider-dark space-y-3"
-                        >
-                          <div className="flex items-center gap-3">
-                            <Skeleton className="w-10 h-10 rounded-full" />
-                            <div className="space-y-2 flex-1">
-                              <Skeleton className="h-3 w-1/3" />
-                              <Skeleton className="h-2 w-1/5" />
-                            </div>
-                          </div>
-                          <Skeleton className="h-16 w-full" />
-                        </div>
-                      ))}
+                      <PostCardSkeleton />
+                      <PostCardSkeleton />
                     </div>
                   ) : posts.length === 0 ? (
-                    <div className="p-12 text-center bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark text-slate-500 text-sm">
+                    <div className="p-12 text-center bg-surface-light dark:bg-surface-dark rounded-2xl border border-divider-light/60 dark:border-divider-dark text-slate-500 text-sm shadow-card">
                       Chưa có bài viết nào trên bảng tin.
                     </div>
                   ) : (
@@ -240,18 +228,12 @@ export const App: React.FC = () => {
                     ))
                   )}
 
-                  {/* Infinite Scroll Next Page Trigger */}
-                  {hasNextPage && (
-                    <div className="pt-2 text-center">
-                      <button
-                        onClick={() => fetchNextPage()}
-                        disabled={isFetchingNextPage}
-                        className="px-4 py-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-divider-light dark:border-divider-dark text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                      >
-                        {isFetchingNextPage ? 'Đang tải thêm bài viết...' : 'Xem thêm bài viết cũ hơn'}
-                      </button>
-                    </div>
-                  )}
+                  {/* Auto Infinite Scroll Trigger */}
+                  <InfiniteScrollTrigger
+                    hasNextPage={hasNextPage}
+                    isFetchingNextPage={isFetchingNextPage}
+                    onLoadMore={() => fetchNextPage()}
+                  />
                 </div>
               </div>
             }
@@ -340,25 +322,17 @@ export const App: React.FC = () => {
                   <div className="space-y-4">
                       {isFeedLoading ? (
                         <div className="space-y-4">
-                          {[1, 2].map((i) => (
-                            <div
-                              key={i}
-                              className="bg-surface-light dark:bg-surface-dark rounded-xl p-4 border border-divider-light/60 dark:border-divider-dark space-y-3"
-                            >
-                              <div className="flex items-center gap-3">
-                                <Skeleton className="w-10 h-10 rounded-full" />
-                                <div className="space-y-2 flex-1">
-                                  <Skeleton className="h-3 w-1/3" />
-                                  <Skeleton className="h-2 w-1/5" />
-                                </div>
-                              </div>
-                              <Skeleton className="h-16 w-full" />
-                            </div>
-                          ))}
+                          <PostCardSkeleton />
+                          <PostCardSkeleton />
                         </div>
                       ) : posts.length === 0 ? (
-                        <div className="p-12 text-center bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark text-slate-500 text-sm">
-                          Chưa có bài viết nào trên bảng tin. Hãy chia sẻ suy nghĩ đầu tiên của bạn!
+                        <div className="p-12 text-center bg-surface-light dark:bg-surface-dark rounded-2xl border border-divider-light/60 dark:border-divider-dark space-y-2 shadow-card">
+                          <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                            Chưa có bài viết nào trên bảng tin
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            Hãy chia sẻ suy nghĩ đầu tiên của bạn hoặc kết bạn để xem thêm nội dung mới!
+                          </p>
                         </div>
                       ) : (
                         posts.map((post: PostResponse) => (
@@ -370,18 +344,12 @@ export const App: React.FC = () => {
                         ))
                       )}
 
-                      {/* Infinite Scroll Next Page Trigger */}
-                      {hasNextPage && (
-                        <div className="pt-2 text-center">
-                          <button
-                            onClick={() => fetchNextPage()}
-                            disabled={isFetchingNextPage}
-                            className="px-4 py-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-divider-light dark:border-divider-dark text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                          >
-                            {isFetchingNextPage ? 'Đang tải thêm bài viết...' : 'Xem thêm bài viết cũ hơn'}
-                          </button>
-                        </div>
-                      )}
+                      {/* Auto Infinite Scroll Trigger */}
+                      <InfiniteScrollTrigger
+                        hasNextPage={hasNextPage}
+                        isFetchingNextPage={isFetchingNextPage}
+                        onLoadMore={() => fetchNextPage()}
+                      />
                     </div>
                   </>
               }

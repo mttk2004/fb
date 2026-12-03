@@ -15,6 +15,7 @@ import com.facebookmini.post.dto.AuthorSummary;
 import com.facebookmini.post.dto.CreatePostRequest;
 import com.facebookmini.post.dto.FeedCursor;
 import com.facebookmini.post.dto.PostResponse;
+import com.facebookmini.post.dto.TrendingHashtagResponse;
 import com.facebookmini.post.dto.UpdatePostRequest;
 import com.facebookmini.post.entity.Post;
 import com.facebookmini.post.entity.PostVisibility;
@@ -33,6 +34,8 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -48,6 +51,10 @@ public class PostService {
 
     private static final String FEED_CACHE_PREFIX = RedisCacheConstants.FEED_CACHE_PREFIX;
     private static final String FEED_VERSION_PREFIX = RedisCacheConstants.FEED_VERSION_PREFIX;
+    private static final String TRENDING_HASHTAGS_CACHE_PREFIX = "posts:trending_hashtags:limit:";
+    private static final Duration TRENDING_HASHTAGS_TTL = Duration.ofMinutes(5);
+    private static final int TRENDING_SCAN_LIMIT = 500;
+    private static final Pattern HASHTAG_PATTERN = Pattern.compile("(?<![\\p{L}\\p{N}_])#([\\p{L}\\p{N}_]{2,40})");
 
     @Value("${application.cache.feed-ttl:60s}")
     private Duration feedCacheTtl;
@@ -158,6 +165,9 @@ public class PostService {
         postSupportService.saveOutboxEvent(savedPost.getId(), OutboxEventType.POST_SEARCH, event);
 
         evictFeedCacheForAuthor(currentUserId);
+        if (savedPost.getContent() != null && savedPost.getContent().contains("#")) {
+            evictTrendingHashtagsCache();
+        }
 
         return PostResponse.from(savedPost, author, 0L, 0L, false);
     }
@@ -398,6 +408,66 @@ public class PostService {
         }
 
         return 0L;
+    }
+
+    @Transactional(readOnly = true)
+    @SuppressWarnings("unchecked")
+    public List<TrendingHashtagResponse> getTrendingHashtags(int limit) {
+        int safeLimit = Math.max(1, Math.min(limit, 20));
+        String cacheKey = TRENDING_HASHTAGS_CACHE_PREFIX + safeLimit;
+
+        try {
+            Object cached = redisTemplate.opsForValue().get(cacheKey);
+            if (cached instanceof List<?> cachedList && !cachedList.isEmpty()) {
+                return (List<TrendingHashtagResponse>) cachedList;
+            }
+        } catch (Exception ignored) {
+            // Fail-open nếu Redis gặp sự cố
+        }
+
+        List<String> contents = postRepository.findRecentPublicPostContentsWithHashtags(TRENDING_SCAN_LIMIT);
+        Map<String, Long> tagCounts = new HashMap<>();
+        Map<String, String> displayTags = new HashMap<>();
+
+        if (contents != null) {
+            for (String content : contents) {
+                if (content == null || content.isBlank()) {
+                    continue;
+                }
+                Set<String> seenInPost = new HashSet<>();
+                Matcher matcher = HASHTAG_PATTERN.matcher(content);
+                while (matcher.find()) {
+                    String rawTag = matcher.group(1);
+                    String normalized = rawTag.toLowerCase(Locale.ROOT);
+                    if (seenInPost.add(normalized)) {
+                        tagCounts.merge(normalized, 1L, Long::sum);
+                        displayTags.putIfAbsent(normalized, "#" + rawTag);
+                    }
+                }
+            }
+        }
+
+        List<TrendingHashtagResponse> result = tagCounts.entrySet().stream()
+                .sorted(Map.Entry.<String, Long>comparingByValue(Comparator.reverseOrder())
+                        .thenComparing(Map.Entry.comparingByKey()))
+                .limit(safeLimit)
+                .map(entry -> new TrendingHashtagResponse(displayTags.get(entry.getKey()), entry.getValue()))
+                .toList();
+
+        try {
+            redisTemplate.opsForValue().set(cacheKey, result, TRENDING_HASHTAGS_TTL);
+        } catch (Exception ignored) {
+            // Fail-open
+        }
+
+        return result;
+    }
+
+    private void evictTrendingHashtagsCache() {
+        try {
+            redisTemplate.delete(TRENDING_HASHTAGS_CACHE_PREFIX + 6);
+        } catch (Exception ignored) {
+        }
     }
 
     private boolean hasPostContent(String content, List<String> mediaUrls) {

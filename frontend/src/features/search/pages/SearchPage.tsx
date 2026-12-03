@@ -22,12 +22,20 @@ export const SearchPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const rawQuery = searchParams.get('q') || '';
+  const tabParam = searchParams.get('tab');
   const [localQuery, setLocalQuery] = useState(rawQuery);
-  const [activeTab, setActiveTab] = useState<'users' | 'posts'>('users');
+  const [activeTab, setActiveTab] = useState<'users' | 'posts'>(
+    tabParam === 'posts' || rawQuery.trim().startsWith('#') ? 'posts' : 'users'
+  );
 
   useEffect(() => {
     setLocalQuery(rawQuery);
-  }, [rawQuery]);
+    if (tabParam === 'posts' || rawQuery.trim().startsWith('#')) {
+      setActiveTab('posts');
+    } else if (tabParam === 'users') {
+      setActiveTab('users');
+    }
+  }, [rawQuery, tabParam]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

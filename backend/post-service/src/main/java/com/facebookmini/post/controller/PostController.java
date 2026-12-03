@@ -7,6 +7,7 @@ import com.facebookmini.common.dto.PagedResponse;
 import com.facebookmini.post.constant.PostConstants;
 import com.facebookmini.post.dto.CreatePostRequest;
 import com.facebookmini.post.dto.PostResponse;
+import com.facebookmini.post.dto.TrendingHashtagResponse;
 import com.facebookmini.post.dto.UpdatePostRequest;
 import com.facebookmini.post.service.PostService;
 import jakarta.validation.Valid;
@@ -14,6 +15,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/posts")
@@ -62,6 +65,14 @@ public class PostController {
         int resolvedSize = (size != null) ? size : (limit != null ? limit : PostConstants.DEFAULT_FEED_SIZE);
         CursorPagedResponse<PostResponse> feed = postService.getNewsFeed(userId, cursor, resolvedSize);
         return ResponseEntity.ok(ApiResponse.success(feed));
+    }
+
+    @GetMapping("/trending-hashtags")
+    public ResponseEntity<ApiResponse<List<TrendingHashtagResponse>>> getTrendingHashtags(
+            @RequestParam(value = "limit", defaultValue = "6") int limit
+    ) {
+        List<TrendingHashtagResponse> hashtags = postService.getTrendingHashtags(limit);
+        return ResponseEntity.ok(ApiResponse.success(hashtags));
     }
 
     @GetMapping("/{postId}")
