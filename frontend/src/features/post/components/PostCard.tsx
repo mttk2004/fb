@@ -382,7 +382,8 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
 
         <button
           onClick={() => {
-            navigator.clipboard.writeText(window.location.href);
+            const postUrl = `${window.location.origin}/posts/${post.id}`;
+            navigator.clipboard.writeText(postUrl);
             toast.success('Đã sao chép liên kết bài viết');
           }}
           className="flex-1 flex items-center justify-center gap-2 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition-colors"
