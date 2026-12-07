@@ -122,9 +122,10 @@ public class PostCommentService {
 
     @Transactional
     public CommentResponse updateComment(String postId, String commentId, String userId, UpdateCommentRequest dto) {
-        if (!postRepository.existsById(postId)) {
-            throw new BusinessException(ErrorCode.POST_NOT_FOUND);
-        }
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.POST_NOT_FOUND));
+
+        postSupportService.validatePostVisibility(post, userId);
 
         var comment = postCommentRepository.findById(commentId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.COMMENT_NOT_FOUND));

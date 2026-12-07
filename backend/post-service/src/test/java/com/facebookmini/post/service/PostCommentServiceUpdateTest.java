@@ -3,6 +3,7 @@ package com.facebookmini.post.service;
 import com.facebookmini.post.dto.AuthorSummary;
 import com.facebookmini.post.dto.CommentResponse;
 import com.facebookmini.post.dto.UpdateCommentRequest;
+import com.facebookmini.post.entity.Post;
 import com.facebookmini.post.entity.PostComment;
 import com.facebookmini.post.repository.PostCommentRepository;
 import com.facebookmini.post.repository.PostRepository;
@@ -58,7 +59,10 @@ class PostCommentServiceUpdateTest {
         comment.setContent("Old comment text");
         comment.setEdited(false);
 
-        when(postRepository.existsById("post-1")).thenReturn(true);
+        Post post = new Post();
+        post.setId("post-1");
+        post.setUserId("author-1");
+        when(postRepository.findById("post-1")).thenReturn(Optional.of(post));
         when(postCommentRepository.findById("comment-1")).thenReturn(Optional.of(comment));
         when(postCommentRepository.save(any(PostComment.class))).thenAnswer(inv -> inv.getArgument(0));
         when(postSupportService.resolveAuthorSummary("user-1"))
@@ -86,7 +90,10 @@ class PostCommentServiceUpdateTest {
         comment.setContent("Same comment text");
         comment.setEdited(false);
 
-        when(postRepository.existsById("post-1")).thenReturn(true);
+        Post post = new Post();
+        post.setId("post-1");
+        post.setUserId("author-1");
+        when(postRepository.findById("post-1")).thenReturn(Optional.of(post));
         when(postCommentRepository.findById("comment-1")).thenReturn(Optional.of(comment));
         when(postCommentRepository.save(any(PostComment.class))).thenAnswer(inv -> inv.getArgument(0));
         when(postSupportService.resolveAuthorSummary("user-1"))
