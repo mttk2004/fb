@@ -5,7 +5,7 @@
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.0-6DB33F?logo=springboot&logoColor=white)
 ![React](https://img.shields.io/badge/React-18%20%2B%20TypeScript-61DAFB?logo=react&logoColor=black)
 ![Docker](https://img.shields.io/badge/Docker-Compose%20(13%20Containers)-2496ED?logo=docker&logoColor=white)
-![Tests](https://img.shields.io/badge/Automated%20Tests-348%20Passing-brightgreen)
+![Tests](https://img.shields.io/badge/Automated%20Tests-397%20Passing-brightgreen)
 
 A full-stack, production-hardened social network platform built with an **Event-Driven Microservices Architecture** (Java 21 + Spring Boot 3.3 + Spring Cloud Gateway + Apache Kafka + PostgreSQL + Redis + Elasticsearch + MinIO) and a modern **React 18 + TypeScript + TailwindCSS** SPA frontend.
 
@@ -89,16 +89,16 @@ flowchart TB
 | Module | Port | Responsibility | Unit Tests |
 | :--- | :---: | :--- | :---: |
 | `common-lib` | — | Shared JWT, Snowflake ID, Zero-Trust Interceptor, Global Exception Handler, DTOs | 32 |
-| `api-gateway` | `8080` | Routing, JWT Auth Filter, Redis Rate Limiting, CORS Whitelist | 13 |
-| `auth-service` | `8081` | Registration + Email OTP, Login, Google OAuth2 (GIS), RTR Refresh, Password Reset | 53 |
-| `user-service` | `8082` | Profiles, Username change rules, Admin Panel APIs, VNPay Payment Orders | 44 |
-| `friendship-service` | `8083` | Friend Requests, Mutual Friends, Suggestions, Bidirectional Blocking (`BLOCKED_MUTUAL`) | 25 |
-| `post-service` | `8084` | Posts, Nested Comments, Likes, Cursor Newsfeed, Trending Hashtags, Redis Cache | 52 |
+| `api-gateway` | `8080` | Routing, JWT Auth Filter, Redis Rate Limiting, CORS Whitelist | 14 |
+| `auth-service` | `8081` | Registration + Email OTP, Login, Google OAuth2 (GIS), RTR Refresh, Password Reset | 57 |
+| `user-service` | `8082` | Profiles, Username change rules, Admin Panel APIs, VNPay Payment Orders | 53 |
+| `friendship-service` | `8083` | Friend Requests, Mutual Friends, Suggestions, Bidirectional Blocking (`BLOCKED_MUTUAL`) | 33 |
+| `post-service` | `8084` | Posts, Nested Comments, Likes, Cursor Newsfeed, Trending Hashtags, Redis Cache | 72 |
 | `media-service` | `8085` | S3/MinIO Multi-file Upload, Presigned URLs, Magic-Byte Validation | 7 |
-| `notification-service` | `8086` | Real-time Notifications (Kafka + STOMP WS) & 1-on-1 Direct Chat | 23 |
-| `search-service` | `8087` | Elasticsearch User & Post Full-Text Search (filters suspended & blocked users) | 13 |
+| `notification-service` | `8086` | Real-time Notifications (Kafka + STOMP WS) & 1-on-1 Direct Chat | 27 |
+| `search-service` | `8087` | Elasticsearch User & Post Full-Text Search (filters suspended & blocked users) | 16 |
 | `frontend` | `3000` | React 18, TypeScript, TanStack Query v5, Zustand, TailwindCSS, Vitest + RTL | 86 |
-| **Total** | | **10 Modules · 348 Automated Tests · 100% Passing** | **348** |
+| **Total** | | **10 Modules · 397 Automated Tests · 100% Passing** | **397** |
 
 ---
 
@@ -107,7 +107,7 @@ flowchart TB
 Continuous Integration runs automatically on every push and pull request via [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 ```bash
-# Run all 262 Backend tests & generate JaCoCo HTML/XML coverage reports
+# Run all 311 Backend tests & generate JaCoCo HTML/XML coverage reports
 cd backend
 ./mvnw test
 # Reports: backend/<service>/target/site/jacoco/index.html
