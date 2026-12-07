@@ -16,8 +16,10 @@ import org.springframework.data.elasticsearch.core.query.Criteria;
 import org.springframework.data.elasticsearch.core.query.CriteriaQuery;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
@@ -29,14 +31,22 @@ public class PostSearchService {
     public PagedResponse<PostSearchResponse> searchPublicPosts(String keyword, String currentUserId, int page, int size) {
         String cleanKeyword = (keyword != null) ? keyword.trim() : "";
         Pageable pageable = Pageables.of(page, size);
-        if (cleanKeyword.isEmpty()) {
+        boolean isHashtagQuery = cleanKeyword.startsWith("#");
+        // Elasticsearch standard analyzer tự loại ký tự '#' khi đánh chỉ mục, nên cần bỏ '#' đầu để khớp token
+        String searchTerm = isHashtagQuery ? cleanKeyword.replaceFirst("^#+", "").trim() : cleanKeyword;
+        if (searchTerm.isEmpty()) {
             return PagedResponse.from(Page.empty(pageable));
         }
 
         Set<String> blockedUserIds = friendshipClient.getBlockedUserIds(currentUserId);
 
-        Criteria criteria = new Criteria("content").contains(cleanKeyword)
-                .and(new Criteria("visibility").is("PUBLIC"));
+        // Spring Data Elasticsearch Criteria.contains() ném InvalidDataAccessApiUsageException nếu chứa khoảng trắng
+        String[] tokens = searchTerm.split("\\s+");
+        Criteria criteria = new Criteria("content").contains(tokens[0]);
+        for (int i = 1; i < tokens.length; i++) {
+            criteria = criteria.and(new Criteria("content").contains(tokens[i]));
+        }
+        criteria = criteria.and(new Criteria("visibility").is("PUBLIC"));
 
         if (!blockedUserIds.isEmpty()) {
             criteria = criteria.and(new Criteria("userId").notIn(blockedUserIds));
@@ -49,6 +59,17 @@ public class PostSearchService {
                 .map(SearchHit::getContent)
                 .map(PostSearchResponse::from)
                 .toList();
+
+        if (isHashtagQuery && content.size() > 1) {
+            Pattern exactHashtagPattern = Pattern.compile(
+                    "(?<![\\p{L}\\p{N}_])#" + Pattern.quote(searchTerm) + "(?![\\p{L}\\p{N}_])",
+                    Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
+            );
+            content = content.stream()
+                    .sorted(Comparator.comparing((PostSearchResponse post) ->
+                            post.content() == null || !exactHashtagPattern.matcher(post.content()).find()))
+                    .toList();
+        }
 
         Page<PostSearchResponse> pageResult = new PageImpl<>(content, pageable, searchHits.getTotalHits());
         return PagedResponse.from(pageResult);

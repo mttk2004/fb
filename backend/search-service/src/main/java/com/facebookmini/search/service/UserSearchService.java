@@ -27,7 +27,7 @@ public class UserSearchService {
     private final FriendshipClient friendshipClient;
 
     public PagedResponse<UserSearchResponse> searchUsers(String query, String currentUserId, int page, int size) {
-        String cleanQuery = (query != null) ? query.trim() : "";
+        String cleanQuery = (query != null) ? query.trim().replaceFirst("^@+", "").trim() : "";
         Pageable pageable = Pageables.of(page, size);
         if (cleanQuery.isEmpty()) {
             return PagedResponse.from(Page.empty(pageable));
@@ -35,16 +35,20 @@ public class UserSearchService {
 
         Set<String> blockedUserIds = friendshipClient.getBlockedUserIds(currentUserId);
 
-        Criteria matchCriteria = new Criteria("fullName").contains(cleanQuery)
-                .or(new Criteria("username").contains(cleanQuery));
-
-        Criteria criteria = new Criteria().subCriteria(matchCriteria);
-
-        // Loại bỏ các tài khoản bị Admin khóa
-        criteria = criteria.and(new Criteria("isActive").is(false).not());
-
+        // Bắt đầu bằng node không phủ định có field ('userId exists') vì Criteria.and(...) trả về node gốc (head)
+        // nhờ đó mọi subCriteria gắn lên criteria được Spring Data ES 5.3 biên dịch chính xác vào bool.must
+        Criteria criteria = new Criteria("userId").exists()
+                .and(new Criteria("isActive").is(false).not());
         if (!blockedUserIds.isEmpty()) {
             criteria = criteria.and(new Criteria("userId").notIn(blockedUserIds));
+        }
+
+        // Tách theo khoảng trắng vì Criteria.contains() ném InvalidDataAccessApiUsageException khi có dấu cách
+        String[] tokens = cleanQuery.split("\\s+");
+        for (String token : tokens) {
+            Criteria tokenMatch = new Criteria("fullName").contains(token)
+                    .or(new Criteria("username").contains(token));
+            criteria.subCriteria(tokenMatch);
         }
 
         CriteriaQuery criteriaQuery = new CriteriaQuery(criteria).setPageable(pageable);

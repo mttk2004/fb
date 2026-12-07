@@ -1,5 +1,6 @@
 package com.facebookmini.notification.chat.service;
 
+import com.facebookmini.common.constant.RedisCacheConstants;
 import com.facebookmini.common.dto.PagedResponse;
 import com.facebookmini.common.exception.BusinessException;
 import com.facebookmini.common.exception.ErrorCode;
@@ -14,10 +15,11 @@ import com.facebookmini.notification.chat.redis.RedisChatPublisher;
 import com.facebookmini.notification.chat.repository.ConversationClearedWatermarkRepository;
 import com.facebookmini.notification.chat.repository.DirectMessageRepository;
 import com.facebookmini.notification.client.FriendshipClient;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,7 +28,6 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class ChatService {
 
@@ -34,6 +35,31 @@ public class ChatService {
     private final ConversationClearedWatermarkRepository watermarkRepository;
     private final RedisChatPublisher redisChatPublisher;
     private final FriendshipClient friendshipClient;
+    private final StringRedisTemplate stringRedisTemplate;
+
+    public ChatService(
+            DirectMessageRepository directMessageRepository,
+            ConversationClearedWatermarkRepository watermarkRepository,
+            RedisChatPublisher redisChatPublisher,
+            FriendshipClient friendshipClient
+    ) {
+        this(directMessageRepository, watermarkRepository, redisChatPublisher, friendshipClient, null);
+    }
+
+    @Autowired
+    public ChatService(
+            DirectMessageRepository directMessageRepository,
+            ConversationClearedWatermarkRepository watermarkRepository,
+            RedisChatPublisher redisChatPublisher,
+            FriendshipClient friendshipClient,
+            StringRedisTemplate stringRedisTemplate
+    ) {
+        this.directMessageRepository = directMessageRepository;
+        this.watermarkRepository = watermarkRepository;
+        this.redisChatPublisher = redisChatPublisher;
+        this.friendshipClient = friendshipClient;
+        this.stringRedisTemplate = stringRedisTemplate;
+    }
 
     @Transactional
     public ChatMessageResponse sendMessage(String senderId, SendMessageRequest request) {
@@ -43,6 +69,10 @@ public class ChatService {
 
         if (friendshipClient.isBlocked(senderId, request.recipientId())) {
             throw new BusinessException(ErrorCode.USER_IS_BLOCKED);
+        }
+
+        if (isRecipientLocked(request.recipientId())) {
+            throw new BusinessException(ErrorCode.TARGET_USER_BLOCKED);
         }
 
         String conversationId = DirectMessage.buildConversationId(senderId, request.recipientId());
@@ -144,6 +174,19 @@ public class ChatService {
         directMessageRepository.markConversationAsRead(conversationId, currentUserId, now);
 
         log.info("Đã ghi nhận watermark xóa cuộc trò chuyện convId={} cho user={} tại {}", conversationId, currentUserId, now);
+    }
+
+    private boolean isRecipientLocked(String recipientId) {
+        if (stringRedisTemplate == null || recipientId == null || recipientId.isBlank()) {
+            return false;
+        }
+        try {
+            return Boolean.TRUE.equals(stringRedisTemplate.hasKey(RedisCacheConstants.LOCKED_USER_PREFIX + recipientId));
+        } catch (Exception e) {
+            log.warn("Fallback Fail-Open: Không thể kiểm tra trạng thái khóa trên Redis cho recipientId={}: {}",
+                    recipientId, e.getMessage());
+            return false;
+        }
     }
 
     @Transactional(readOnly = true)

@@ -3,15 +3,17 @@ package com.facebookmini.notification.service;
 import com.facebookmini.common.constant.CommonConstants;
 import com.facebookmini.common.dto.PagedResponse;
 import com.facebookmini.common.event.NotificationEvent;
+import com.facebookmini.common.event.NotificationType;
 import com.facebookmini.common.exception.BusinessException;
 import com.facebookmini.common.exception.ErrorCode;
 import com.facebookmini.common.util.Pageables;
+import com.facebookmini.notification.client.FriendshipClient;
 import com.facebookmini.notification.dto.NotificationResponse;
 import com.facebookmini.notification.dto.UnreadCountResponse;
 import com.facebookmini.notification.entity.Notification;
 import com.facebookmini.notification.repository.NotificationRepository;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,13 +24,36 @@ import java.time.Instant;
 import java.util.Optional;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class NotificationService {
 
     private final NotificationRepository notificationRepository;
+    private final FriendshipClient friendshipClient;
+
+    public NotificationService(NotificationRepository notificationRepository) {
+        this(notificationRepository, null);
+    }
+
+    @Autowired
+    public NotificationService(NotificationRepository notificationRepository, FriendshipClient friendshipClient) {
+        this.notificationRepository = notificationRepository;
+        this.friendshipClient = friendshipClient;
+    }
 
     public Optional<Notification> processNotification(NotificationEvent event) {
+        boolean isSystemWarning = event.actionType() == NotificationType.SYSTEM_WARNING;
+        if (!isSystemWarning) {
+            if (event.actorId() != null && event.actorId().equals(event.recipientId())) {
+                log.debug("Bỏ qua thông báo tự gửi cho chính mình: userId={}", event.recipientId());
+                return Optional.empty();
+            }
+            if (friendshipClient != null && friendshipClient.isBlocked(event.recipientId(), event.actorId())) {
+                log.debug("Bỏ qua thông báo xã hội do có quan hệ chặn giữa recipient={} và actor={}",
+                        event.recipientId(), event.actorId());
+                return Optional.empty();
+            }
+        }
+
         if (event.eventId() != null && !event.eventId().isBlank()) {
             if (notificationRepository.existsByEventId(event.eventId())) {
                 log.warn("Thông báo đã được xử lý trước đó, bỏ qua để tránh trùng lặp: eventId={}", event.eventId());
