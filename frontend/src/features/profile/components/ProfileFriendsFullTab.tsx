@@ -21,6 +21,7 @@ export const ProfileFriendsFullTab: React.FC<ProfileFriendsFullTabProps> = ({
 }) => {
   const navigate = useNavigate();
   const { currentUser } = useAuthStore();
+  const isAdmin = currentUser?.role === 'ROLE_ADMIN';
   const [activeSubTab, setActiveSubTab] = useState<'all' | 'mutual'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
@@ -46,18 +47,18 @@ export const ProfileFriendsFullTab: React.FC<ProfileFriendsFullTabProps> = ({
     enabled: Boolean(targetUserId),
   });
 
-  // 3. Số lượng bạn chung (chỉ áp dụng khi đã đăng nhập)
+  // 3. Số lượng bạn chung (chỉ áp dụng cho user thường đã đăng nhập)
   const { data: mutualCount = 0 } = useQuery({
     queryKey: ['mutual-count', targetUserId],
     queryFn: () => friendApi.countMutualFriends(targetUserId),
-    enabled: Boolean(currentUser && targetUserId && !isMyProfile),
+    enabled: Boolean(currentUser && !isAdmin && targetUserId && !isMyProfile),
   });
 
-  // 4. Danh sách bạn chung (chỉ áp dụng khi đã đăng nhập)
+  // 4. Danh sách bạn chung (chỉ áp dụng cho user thường đã đăng nhập)
   const { data: mutualFriendsData, isLoading: isMutualLoading } = useQuery({
     queryKey: ['mutual-friends', targetUserId, 0, 50],
     queryFn: () => friendApi.getMutualFriends(targetUserId, 0, 50),
-    enabled: Boolean(currentUser && targetUserId && !isMyProfile && mutualCount > 0),
+    enabled: Boolean(currentUser && !isAdmin && targetUserId && !isMyProfile && mutualCount > 0),
   });
 
   const allFriends: FriendProfileItem[] = allFriendsData?.content || [];
@@ -90,7 +91,7 @@ export const ProfileFriendsFullTab: React.FC<ProfileFriendsFullTabProps> = ({
             <span>Tất cả bạn bè ({friendsCount})</span>
           </button>
 
-          {!isMyProfile && mutualCount > 0 && (
+          {!isMyProfile && !isAdmin && mutualCount > 0 && (
             <button
               onClick={() => setActiveSubTab('mutual')}
               className={`px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${

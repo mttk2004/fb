@@ -50,6 +50,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
   const [editReplyText, setEditReplyText] = useState('');
 
   const commentAuthorId = comment.authorId || comment.userId || comment.author?.id;
+  const isAdmin = currentUser?.role === 'ROLE_ADMIN';
   const isAuthor = Boolean(currentUser?.userId && currentUser.userId === commentAuthorId);
   const authorName = comment.author?.fullName || comment.author?.displayName || 'Người dùng';
 
@@ -76,6 +77,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
   const replies = (fetchedReplies.length > 0 ? fetchedReplies : comment.replies) || [];
 
   const handleLikeClick = () => {
+    if (isAdmin) return;
     const nextState = !localIsLiked;
     setLocalIsLiked(nextState);
     setLocalLikesCount((prev) => (nextState ? prev + 1 : Math.max(0, prev - 1)));
@@ -180,20 +182,24 @@ export const CommentItem: React.FC<CommentItemProps> = ({
 
           {/* Action row */}
           <div className="flex items-center gap-3 mt-1 ml-2 text-caption text-orbi-muted dark:text-[#9A9086] font-semibold">
-            <button
-              onClick={handleLikeClick}
-              className={`hover:underline transition-colors cursor-pointer ${
-                localIsLiked ? 'text-fb-primary font-bold' : 'hover:text-orbi-ink dark:hover:text-[#F5F1EB]'
-              }`}
-            >
-              Thích
-            </button>
-            <button
-              onClick={() => setIsReplying(!isReplying)}
-              className="hover:underline hover:text-orbi-ink dark:hover:text-[#F5F1EB] cursor-pointer"
-            >
-              Phản hồi
-            </button>
+            {!isAdmin && (
+              <>
+                <button
+                  onClick={handleLikeClick}
+                  className={`hover:underline transition-colors cursor-pointer ${
+                    localIsLiked ? 'text-fb-primary font-bold' : 'hover:text-orbi-ink dark:hover:text-[#F5F1EB]'
+                  }`}
+                >
+                  Thích
+                </button>
+                <button
+                  onClick={() => setIsReplying(!isReplying)}
+                  className="hover:underline hover:text-orbi-ink dark:hover:text-[#F5F1EB] cursor-pointer"
+                >
+                  Phản hồi
+                </button>
+              </>
+            )}
             {comment.isEdited && (
               <span className="font-normal text-orbi-muted/75 text-micro">
                 (Đã chỉnh sửa)
@@ -210,18 +216,21 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                 <span>{localLikesCount}</span>
               </button>
             )}
-            {isAuthor && !isEditing && (
-              <div className="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity ml-1">
-                <button
-                  onClick={() => setIsEditing(true)}
-                  aria-label="Chỉnh sửa bình luận"
-                  className="text-orbi-muted hover:text-fb-primary transition-colors cursor-pointer"
-                >
-                  <Edit2 className="w-3 h-3" />
-                </button>
+            {(isAuthor || isAdmin) && !isEditing && (
+              <div className={`flex items-center gap-1.5 transition-opacity ml-1 ${isAdmin ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
+                {isAuthor && !isAdmin && (
+                  <button
+                    onClick={() => setIsEditing(true)}
+                    aria-label="Chỉnh sửa bình luận"
+                    className="text-orbi-muted hover:text-fb-primary transition-colors cursor-pointer"
+                  >
+                    <Edit2 className="w-3 h-3" />
+                  </button>
+                )}
                 <button
                   onClick={() => onDelete(comment.id)}
                   aria-label="Xóa bình luận"
+                  title={isAdmin ? 'Xóa bình luận vi phạm' : 'Xóa bình luận'}
                   className="text-[#93000A] dark:text-rose-400 hover:opacity-80 transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-3 h-3" />
@@ -245,7 +254,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
       )}
 
       {/* Reply input box */}
-      {isReplying && (
+      {isReplying && !isAdmin && (
         <form onSubmit={handleSendReply} className="flex items-center gap-2 ml-10 mt-1">
           <CornerDownRight className="w-3.5 h-3.5 text-orbi-muted shrink-0" />
           <Avatar src={currentUser?.avatarUrl} name={currentUser?.fullName || 'User'} size="xs" />
@@ -340,23 +349,27 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                     )}
 
                     <div className="flex items-center gap-3 mt-1 ml-2 text-micro text-orbi-muted dark:text-[#9A9086] font-semibold">
-                      <button
-                        onClick={() => onLikeToggle(reply.id, isReplyLiked)}
-                        className={`hover:underline transition-colors cursor-pointer ${
-                          isReplyLiked ? 'text-fb-primary font-bold' : 'hover:text-orbi-ink dark:hover:text-[#F5F1EB]'
-                        }`}
-                      >
-                        Thích
-                      </button>
-                      <button
-                        onClick={() => {
-                          setReplyText(`@${replyAuthorName} `);
-                          setIsReplying(true);
-                        }}
-                        className="hover:underline font-semibold cursor-pointer"
-                      >
-                        Phản hồi
-                      </button>
+                      {!isAdmin && (
+                        <>
+                          <button
+                            onClick={() => onLikeToggle(reply.id, isReplyLiked)}
+                            className={`hover:underline transition-colors cursor-pointer ${
+                              isReplyLiked ? 'text-fb-primary font-bold' : 'hover:text-orbi-ink dark:hover:text-[#F5F1EB]'
+                            }`}
+                          >
+                            Thích
+                          </button>
+                          <button
+                            onClick={() => {
+                              setReplyText(`@${replyAuthorName} `);
+                              setIsReplying(true);
+                            }}
+                            className="hover:underline font-semibold cursor-pointer"
+                          >
+                            Phản hồi
+                          </button>
+                        </>
+                      )}
                       {reply.isEdited && (
                         <span className="font-normal text-orbi-muted/75 text-micro">
                           (Đã chỉnh sửa)
@@ -373,22 +386,24 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                           <span>{reply.likesCount}</span>
                         </button>
                       )}
-                      {isReplyAuthor && editingReplyId !== reply.id && (
-                        <div className="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity ml-1">
-                          <button
-                            onClick={() => {
-                              setEditingReplyId(reply.id);
-                              setEditReplyText(reply.content);
-                            }}
-                            className="text-orbi-muted hover:text-fb-primary transition-colors cursor-pointer"
-                            title="Sửa"
-                          >
-                            <Edit2 className="w-2.5 h-2.5" />
-                          </button>
+                      {(isReplyAuthor || isAdmin) && editingReplyId !== reply.id && (
+                        <div className={`flex items-center gap-1.5 transition-opacity ml-1 ${isAdmin ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
+                          {isReplyAuthor && !isAdmin && (
+                            <button
+                              onClick={() => {
+                                setEditingReplyId(reply.id);
+                                setEditReplyText(reply.content);
+                              }}
+                              className="text-orbi-muted hover:text-fb-primary transition-colors cursor-pointer"
+                              title="Sửa"
+                            >
+                              <Edit2 className="w-2.5 h-2.5" />
+                            </button>
+                          )}
                           <button
                             onClick={() => onDelete(reply.id)}
                             className="text-[#93000A] dark:text-rose-400 hover:opacity-80 transition-colors cursor-pointer"
-                            title="Xóa"
+                            title={isAdmin ? 'Xóa phản hồi vi phạm' : 'Xóa'}
                           >
                             <Trash2 className="w-2.5 h-2.5" />
                           </button>

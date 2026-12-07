@@ -5,6 +5,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { CommentItem } from '@/features/comment/components/CommentItem';
 import { postApi } from '@/features/post/api/postApi';
+import { adminApi } from '@/features/admin/api/adminApi';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 import { CommentResponse } from '@/types';
 import { toast } from 'sonner';
@@ -16,6 +17,7 @@ interface CommentSectionProps {
 export const CommentSection: React.FC<CommentSectionProps> = ({ postId }) => {
   const queryClient = useQueryClient();
   const { currentUser } = useAuthStore();
+  const isAdmin = currentUser?.role === 'ROLE_ADMIN';
   const [inputText, setInputText] = useState('');
   const [commentToDeleteId, setCommentToDeleteId] = useState<string | null>(null);
 
@@ -36,9 +38,10 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ postId }) => {
   });
 
   const deleteCommentMutation = useMutation({
-    mutationFn: (commentId: string) => postApi.deleteComment(postId, commentId),
+    mutationFn: (commentId: string) =>
+      isAdmin ? adminApi.deleteComment(postId, commentId) : postApi.deleteComment(postId, commentId),
     onSuccess: () => {
-      toast.success('Đã xóa bình luận');
+      toast.success(isAdmin ? 'Quản trị viên đã xóa bình luận vi phạm' : 'Đã xóa bình luận');
       queryClient.invalidateQueries({ queryKey: ['comments', postId] });
       queryClient.invalidateQueries({ queryKey: ['comment-replies', postId] });
       queryClient.invalidateQueries({ queryKey: ['posts'] });
@@ -77,16 +80,18 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ postId }) => {
   });
 
   const handleLikeToggle = (commentId: string, isLiked: boolean) => {
+    if (isAdmin) return;
     likeCommentMutation.mutate({ commentId, isLiked });
   };
 
   const handleSendTopComment = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inputText.trim()) return;
+    if (isAdmin || !inputText.trim()) return;
     createCommentMutation.mutate({ content: inputText });
   };
 
   const handleSendReply = (parentId: string, content: string) => {
+    if (isAdmin) return;
     createCommentMutation.mutate({ content, parentId });
   };
 
@@ -117,26 +122,32 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ postId }) => {
         </div>
       )}
 
-      {/* Input box */}
-      <form onSubmit={handleSendTopComment} className="flex items-center gap-2 pt-1">
-        <Avatar src={currentUser?.avatarUrl} name={currentUser?.fullName || 'User'} size="sm" />
-        <div className="flex-1 relative">
-          <input
-            type="text"
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-            placeholder="Viết bình luận công khai..."
-            className="w-full h-9 pl-4 pr-10 rounded-full bg-surface-light dark:bg-surface-dark text-xs text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/70 dark:placeholder-[#8E847A] border border-divider-light dark:border-divider-dark focus:outline-hidden focus:ring-2 focus:ring-fb-primary/30 focus:border-fb-primary/50"
-          />
-          <button
-            type="submit"
-            disabled={!inputText.trim() || createCommentMutation.isPending}
-            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-fb-primary hover:text-fb-primary-hover disabled:text-orbi-muted/40 transition-colors cursor-pointer"
-          >
-            <Send className="w-4 h-4" />
-          </button>
+      {/* Input box (ẩn với Admin ở chế độ chỉ đọc & kiểm duyệt) */}
+      {isAdmin ? (
+        <div className="pt-1 text-center text-caption text-orbi-muted dark:text-[#9A9086]">
+          Chế độ chỉ đọc — Quản trị viên không gửi bình luận hoặc tương tác thay người dùng.
         </div>
-      </form>
+      ) : (
+        <form onSubmit={handleSendTopComment} className="flex items-center gap-2 pt-1">
+          <Avatar src={currentUser?.avatarUrl} name={currentUser?.fullName || 'User'} size="sm" />
+          <div className="flex-1 relative">
+            <input
+              type="text"
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
+              placeholder="Viết bình luận công khai..."
+              className="w-full h-9 pl-4 pr-10 rounded-full bg-surface-light dark:bg-surface-dark text-xs text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/70 dark:placeholder-[#8E847A] border border-divider-light dark:border-divider-dark focus:outline-hidden focus:ring-2 focus:ring-fb-primary/30 focus:border-fb-primary/50"
+            />
+            <button
+              type="submit"
+              disabled={!inputText.trim() || createCommentMutation.isPending}
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-fb-primary hover:text-fb-primary-hover disabled:text-orbi-muted/40 transition-colors cursor-pointer"
+            >
+              <Send className="w-4 h-4" />
+            </button>
+          </div>
+        </form>
+      )}
 
       {/* Delete Comment Confirm Modal */}
       <ConfirmModal

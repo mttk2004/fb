@@ -53,14 +53,14 @@ export const App: React.FC = () => {
     '/reset-password',
   ].some((path) => location.pathname === path || location.pathname.startsWith(path + '/'));
 
-  // Sync activeTab with current browser URL path
-  let activeTab: 'feed' | 'friends' | 'profile' | 'none' = 'feed';
-  if (location.pathname.startsWith('/friends')) {
+  // Sync activeTab with current browser URL path (chỉ highlight 'feed' khi đang ở đúng '/')
+  let activeTab: 'feed' | 'friends' | 'profile' | 'none' = 'none';
+  if (location.pathname === '/') {
+    activeTab = 'feed';
+  } else if (location.pathname.startsWith('/friends')) {
     activeTab = 'friends';
   } else if (location.pathname.startsWith('/profile')) {
     activeTab = 'profile';
-  } else if (location.pathname === '/change-password') {
-    activeTab = 'none';
   }
 
   const handleTabChange = (tab: 'feed' | 'friends' | 'profile') => {

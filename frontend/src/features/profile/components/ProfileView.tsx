@@ -13,6 +13,7 @@ import {
   Sparkles,
   MessageCircle,
   ShieldAlert,
+  ShieldCheck,
   LogIn,
   BadgeCheck,
   Lock,
@@ -105,13 +106,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
   });
 
   const targetId = profile?.userId || (isUUID ? identifier : undefined);
+  const isAdmin = currentUser?.role === 'ROLE_ADMIN';
   const isMyProfile = Boolean(currentUser?.userId && targetId === currentUser.userId);
 
-  // Quan hệ bạn bè (chỉ query khi đã đăng nhập)
+  // Quan hệ bạn bè (chỉ query cho user thường, không áp dụng cho Admin)
   const { data: friendshipStatus } = useQuery({
     queryKey: ['friendship-status', targetId],
     queryFn: () => (targetId ? friendApi.getStatus(targetId) : Promise.resolve(FriendshipStatus.NONE)),
-    enabled: Boolean(targetId && !isMyProfile && currentUser),
+    enabled: Boolean(targetId && !isMyProfile && currentUser && !isAdmin),
   });
 
   const isBlocked =
@@ -157,11 +159,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
     enabled: Boolean(targetId && !isBlocked),
   });
 
-  // Mutual friends count (chỉ cho user đã đăng nhập xem người khác)
+  // Mutual friends count (chỉ cho user thường xem người khác)
   const { data: mutualCount = 0 } = useQuery({
     queryKey: ['mutual-count', targetId],
     queryFn: () => friendApi.countMutualFriends(targetId!),
-    enabled: Boolean(targetId && !isMyProfile && currentUser && !isBlocked),
+    enabled: Boolean(targetId && !isMyProfile && currentUser && !isAdmin && !isBlocked),
   });
 
   // Wall Posts (Offset pagination: GET /api/v1/users/{userId}/posts?page=0&size=10)
@@ -429,6 +431,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
                 <LogIn className="w-4 h-4" />
                 <span>Đăng nhập để kết nối với {profile?.fullName || 'người dùng này'}</span>
               </button>
+            ) : isAdmin ? (
+              <div className="flex items-center gap-2">
+                <div className="px-3.5 py-2 rounded-full bg-[#D6EFFA]/75 dark:bg-sky-950/40 text-[#003547] dark:text-sky-200 font-semibold text-xs flex items-center gap-1.5 border border-[#B0DDF0] dark:border-sky-800/60 select-none">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>Chế độ chỉ đọc (Admin)</span>
+                </div>
+              </div>
             ) : profile?.isActive === false ? (
               <div className="flex items-center gap-2">
                 <div className="px-3.5 py-2 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted font-semibold text-xs flex items-center gap-1.5 border border-divider-light dark:border-divider-dark select-none">
@@ -537,7 +546,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
             </div>
 
             {/* Dòng hiển thị bạn chung */}
-            {!isMyProfile && !isBlocked && mutualCount > 0 && (
+            {!isMyProfile && !isAdmin && !isBlocked && mutualCount > 0 && (
               <div className="flex items-center justify-center sm:justify-start gap-1.5 text-xs text-fb-primary font-medium pt-1">
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>

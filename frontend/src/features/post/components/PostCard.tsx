@@ -125,6 +125,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
   });
 
   const handleLikeClick = () => {
+    if (isAdmin) return;
     const nextState = !isLikedLocally;
     if (nextState) {
       setIsLikePopping(true);
@@ -355,24 +356,26 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
         </div>
       )}
 
-      {/* Pill Action Bar: Like / Comment / Share */}
+      {/* Pill Action Bar: Like (ẩn với Admin ở chế độ chỉ đọc) / Comment / Share */}
       <div className="flex items-center justify-between gap-2 pt-2 border-t border-divider-light/60 dark:border-divider-dark">
         <div className="flex items-center gap-2">
-          <button
-            onClick={handleLikeClick}
-            className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-              isLikedLocally
-                ? 'bg-fb-primary/15 text-fb-primary dark:bg-fb-primary/25 dark:text-[#F29A79]'
-                : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#E7E3D9] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
-            }`}
-          >
-            <ThumbsUp
-              className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                isLikedLocally ? 'fill-fb-primary dark:fill-[#F29A79]' : ''
-              } ${isLikePopping ? 'scale-125 -rotate-12' : 'scale-100'}`}
-            />
-            <span>Thích</span>
-          </button>
+          {!isAdmin && (
+            <button
+              onClick={handleLikeClick}
+              className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                isLikedLocally
+                  ? 'bg-fb-primary/15 text-fb-primary dark:bg-fb-primary/25 dark:text-[#F29A79]'
+                  : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#E7E3D9] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
+              }`}
+            >
+              <ThumbsUp
+                className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                  isLikedLocally ? 'fill-fb-primary dark:fill-[#F29A79]' : ''
+                } ${isLikePopping ? 'scale-125 -rotate-12' : 'scale-100'}`}
+              />
+              <span>Thích</span>
+            </button>
+          )}
 
           <button
             onClick={() => setShowComments(!showComments)}
@@ -383,7 +386,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
             }`}
           >
             <MessageCircle className="w-3.5 h-3.5" />
-            <span>Bình luận</span>
+            <span>{isAdmin ? 'Xem bình luận' : 'Bình luận'}</span>
           </button>
         </div>
 

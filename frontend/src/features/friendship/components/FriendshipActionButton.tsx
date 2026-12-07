@@ -48,7 +48,8 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
   }
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, currentUser } = useAuthStore();
+  const isAdmin = currentUser?.role === 'ROLE_ADMIN';
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [confirmModal, setConfirmModal] = useState<{
     type: 'unfriend' | 'block' | 'cancelRequest' | null;
@@ -60,11 +61,11 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
     description: '',
   });
 
-  // Query quan hệ hiện tại (chỉ chạy khi user đã đăng nhập)
+  // Query quan hệ hiện tại (chỉ chạy khi user thường đã đăng nhập, không áp dụng cho Admin)
   const { data: status, isLoading } = useQuery({
     queryKey: ['friendship-status', targetUserId],
     queryFn: () => friendApi.getStatus(targetUserId),
-    enabled: Boolean(targetUserId && isAuthenticated),
+    enabled: Boolean(targetUserId && isAuthenticated && !isAdmin),
   });
 
   const invalidateFriendData = () => {
@@ -162,6 +163,11 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
     unfriendMutation.isPending ||
     blockMutation.isPending ||
     unblockMutation.isPending;
+
+  // Quản trị viên hoạt động ở chế độ chỉ đọc: không gửi lời mời kết bạn, hủy bạn hay chặn người dùng
+  if (isAdmin) {
+    return null;
+  }
 
   // Khách vãng lai chưa đăng nhập: Hiển thị nút "Thêm bạn bè" dẫn sang trang Login
   if (!isAuthenticated) {
