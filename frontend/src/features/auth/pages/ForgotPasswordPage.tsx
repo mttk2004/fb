@@ -71,32 +71,32 @@ export const ForgotPasswordPage: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="text-center space-y-1">
-        <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
+      <div className="space-y-1">
+        <h2 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-orbi-ink dark:text-[#F5F1EB]">
           Khôi phục mật khẩu
         </h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
-          Nhập email tài khoản của bạn để nhận mã OTP đặt lại mật khẩu
+        <p className="text-xs sm:text-sm text-orbi-muted dark:text-[#B5ABA1]">
+          Nhập email tài khoản của bạn để nhận mã OTP đặt lại mật khẩu.
         </p>
       </div>
 
       {generalError && (
-        <div className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 text-xs animate-shake">
+        <div className="p-3 rounded-2xl bg-[#FFDAD6]/70 dark:bg-rose-950/40 border border-[#F5B7B1] dark:border-rose-900 text-[#93000A] dark:text-rose-200 text-xs animate-shake">
           {generalError}
         </div>
       )}
 
       {isSubmitted ? (
         <div className="space-y-4 animate-scale-in">
-          <div className="p-4 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/80 text-emerald-900 dark:text-emerald-200 space-y-2">
+          <div className="p-4 rounded-2xl bg-[#D8EDE1]/65 dark:bg-[#1F372B]/50 border border-[#3C6753]/25 text-[#1E4634] dark:text-[#A9D7BE] space-y-2">
             <div className="flex items-center gap-2">
-              <MailCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <MailCheck className="w-5 h-5 text-[#3C6753] dark:text-[#6EC299] shrink-0" />
               <span className="font-semibold text-xs">Yêu cầu đã được tiếp nhận</span>
             </div>
-            <p className="text-xs text-emerald-800/90 dark:text-emerald-300 leading-relaxed">
+            <p className="text-xs opacity-90 leading-relaxed">
               Nếu email tồn tại trong hệ thống, chúng tôi sẽ gửi mã OTP xác nhận tới hộp thư của bạn.
             </p>
-            <p className="text-xs font-mono font-medium text-emerald-700 dark:text-emerald-400 pt-1">
+            <p className="text-xs font-mono font-semibold pt-1">
               {email.trim()}
             </p>
           </div>
@@ -120,15 +120,15 @@ export const ForgotPasswordPage: React.FC = () => {
               setIsSubmitted(false);
               setEmail('');
             }}
-            className="w-full text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+            className="w-full text-xs"
           >
             Nhập email khác
           </Button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div>
-            <label className="font-semibold text-xs text-slate-700 dark:text-slate-300 block mb-1">
+            <label className="font-semibold text-xs text-orbi-ink dark:text-[#E7E3D9] block mb-1.5">
               Địa chỉ Email
             </label>
             <input
@@ -141,14 +141,14 @@ export const ForgotPasswordPage: React.FC = () => {
                 if (generalError) setGeneralError(null);
               }}
               placeholder="name@example.com"
-              className={`w-full px-3.5 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs transition-colors ${
+              className={`w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/60 text-sm transition-all focus:outline-hidden ${
                 fieldErrors.email
-                  ? 'border border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
-                  : 'border border-transparent focus:ring-1 focus:ring-fb-primary'
+                  ? 'border border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25'
+                  : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
               }`}
             />
             {fieldErrors.email && (
-              <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in">
+              <p className="text-caption text-[#93000A] dark:text-rose-300 font-medium mt-1 animate-fade-in">
                 {fieldErrors.email}
               </p>
             )}
@@ -161,17 +161,17 @@ export const ForgotPasswordPage: React.FC = () => {
             disabled={isSubmitDisabled}
             isLoading={forgotPasswordMutation.isPending}
             loadingText="Đang gửi mã..."
-            className="w-full mt-2"
+            className="w-full mt-1"
           >
             Gửi mã xác nhận
           </Button>
         </form>
       )}
 
-      <div className="pt-4 border-t border-divider-light/80 dark:border-divider-dark text-center">
+      <div className="pt-4 border-t border-divider-light dark:border-divider-dark text-center">
         <Link
           to="/login"
-          className="text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 inline-flex items-center gap-1 font-semibold"
+          className="text-xs text-orbi-muted hover:text-orbi-ink dark:hover:text-[#F5F1EB] inline-flex items-center gap-1 font-semibold"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Quay lại trang Đăng nhập

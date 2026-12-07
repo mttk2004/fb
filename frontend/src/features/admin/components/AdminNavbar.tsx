@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   LayoutDashboard,
-  Newspaper,
+  Eye,
   Search,
   RefreshCw,
   KeyRound,
@@ -11,6 +11,7 @@ import {
   Moon,
   LogOut,
 } from 'lucide-react';
+import { OrbiLogo } from '@/components/ui/OrbiLogo';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 import { authApi } from '@/features/auth/api/authApi';
 import { useThemeStore } from '@/features/theme/useThemeStore';
@@ -47,70 +48,84 @@ export const AdminNavbar: React.FC = () => {
   const isChangePasswordActive = location.pathname === '/change-password';
 
   return (
-    <header className="sticky top-0 z-50 h-14 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 shadow-xs transition-colors">
-      <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-        {/* Left: Navigation Icon-Buttons */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+    <header className="sticky top-0 z-50 h-14 bg-surface-light dark:bg-surface-dark border-b border-divider-light dark:border-divider-dark transition-colors">
+      <div className="max-w-[1360px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
+        {/* Left: Orbi Admin Brand + ROLE_ADMIN pill */}
+        <div
+          onClick={() => navigate('/admin')}
+          className="flex items-center gap-2.5 cursor-pointer group shrink-0"
+        >
+          <OrbiLogo size="sm" label="Orbi Admin" />
+          <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#D8EDE1] dark:bg-[#1F372B] text-[#1E4634] dark:text-[#A9D7BE] font-mono text-[10px] font-semibold tracking-wide">
+            ROLE_ADMIN
+          </span>
+        </div>
+
+        {/* Center: Pill Segmented Admin Navigation */}
+        <nav className="flex items-center gap-1 p-1 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light dark:border-divider-dark">
           <button
             onClick={() => navigate('/admin')}
-            className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
+            className={`px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
               isDashboardActive
-                ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 font-bold border border-indigo-200/80 dark:border-indigo-800/80 shadow-xs'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-surface-light dark:bg-surface-dark text-fb-primary border border-divider-light/70 dark:border-divider-dark shadow-xs'
+                : 'text-orbi-muted dark:text-[#B5ABA1] hover:text-orbi-ink dark:hover:text-[#F5F1EB] border border-transparent'
             }`}
             title="Bảng điều khiển Quản trị (/admin)"
             aria-label="Bảng điều khiển"
           >
-            <LayoutDashboard className="w-4 h-4" />
+            <LayoutDashboard className="w-3.5 h-3.5" />
+            <span className="hidden md:inline">Bảng điều khiển</span>
           </button>
 
           <button
             onClick={() => navigate('/')}
-            className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
+            className={`px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
               isFeedActive
-                ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 font-bold border border-indigo-200/80 dark:border-indigo-800/80 shadow-xs'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-surface-light dark:bg-surface-dark text-fb-primary border border-divider-light/70 dark:border-divider-dark shadow-xs'
+                : 'text-orbi-muted dark:text-[#B5ABA1] hover:text-orbi-ink dark:hover:text-[#F5F1EB] border border-transparent'
             }`}
-            title="Bảng tin cộng đồng (/)"
+            title="Giám sát bảng tin (/)"
             aria-label="Bảng tin cộng đồng"
           >
-            <Newspaper className="w-4 h-4" />
+            <Eye className="w-3.5 h-3.5" />
+            <span className="hidden md:inline">Giám sát tin</span>
           </button>
 
           <button
             onClick={() => navigate('/search')}
-            className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
+            className={`px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
               isSearchActive
-                ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 font-bold border border-indigo-200/80 dark:border-indigo-800/80 shadow-xs'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-surface-light dark:bg-surface-dark text-fb-primary border border-divider-light/70 dark:border-divider-dark shadow-xs'
+                : 'text-orbi-muted dark:text-[#B5ABA1] hover:text-orbi-ink dark:hover:text-[#F5F1EB] border border-transparent'
             }`}
             title="Tìm kiếm (/search)"
             aria-label="Tìm kiếm"
           >
-            <Search className="w-4 h-4" />
+            <Search className="w-3.5 h-3.5" />
+            <span className="hidden md:inline">Tìm kiếm</span>
           </button>
-        </div>
+        </nav>
 
-        {/* Right: Actions Icon-Buttons */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        {/* Right: Actions */}
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="w-9 h-9 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition-all cursor-pointer border border-transparent hover:border-slate-200 dark:hover:border-slate-700 active:scale-95 disabled:opacity-60"
+            className="w-9 h-9 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover text-orbi-ink dark:text-[#F5F1EB] flex items-center justify-center transition-all cursor-pointer disabled:opacity-60"
             title="Làm mới dữ liệu"
             aria-label="Làm mới dữ liệu"
           >
             <RefreshCw
-              className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-indigo-600 dark:text-indigo-400' : ''}`}
+              className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-fb-primary' : ''}`}
             />
           </button>
 
           <button
             onClick={() => navigate('/change-password')}
-            className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all cursor-pointer border active:scale-95 ${
+            className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
               isChangePasswordActive
-                ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 border-indigo-200/80 dark:border-indigo-800/80 shadow-xs'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border-transparent hover:border-slate-200 dark:hover:border-slate-700'
+                ? 'bg-fb-primary text-white'
+                : 'bg-orbi-oat dark:bg-orbi-oat-dark hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover text-orbi-ink dark:text-[#F5F1EB]'
             }`}
             title="Đổi mật khẩu"
             aria-label="Đổi mật khẩu"
@@ -120,20 +135,21 @@ export const AdminNavbar: React.FC = () => {
 
           <button
             onClick={toggleTheme}
-            className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-all cursor-pointer border border-transparent hover:border-slate-200 dark:hover:border-slate-700 active:scale-95"
+            className="w-9 h-9 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover text-orbi-ink dark:text-[#F5F1EB] flex items-center justify-center transition-all cursor-pointer"
             title={theme === 'dark' ? 'Chuyển sang Giao diện Sáng' : 'Chuyển sang Giao diện Tối'}
             aria-label="Chuyển chế độ giao diện"
           >
-            {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
+            {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
           </button>
 
           <button
             onClick={handleLogout}
-            className="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100/90 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 flex items-center justify-center transition-all cursor-pointer border border-rose-200/70 dark:border-rose-900/60 active:scale-95"
+            className="px-3.5 h-9 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light dark:border-divider-dark hover:bg-[#FFDAD6] hover:text-[#93000A] hover:border-[#F5B7B1] dark:hover:bg-rose-950/50 dark:hover:text-rose-300 text-orbi-ink dark:text-[#F5F1EB] text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
             title="Đăng xuất"
             aria-label="Đăng xuất"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Đăng xuất</span>
           </button>
         </div>
       </div>

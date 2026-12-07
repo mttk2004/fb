@@ -34,24 +34,44 @@ export const Avatar: React.FC<AvatarProps> = ({
   };
 
   const neonInsetClasses = {
-    xs: '-inset-[1px]',
-    sm: '-inset-[1.5px]',
-    md: '-inset-[1.5px]',
-    lg: '-inset-[2px]',
-    xl: '-inset-[2.5px]',
-    '2xl': '-inset-[3px]',
+    xs: '-inset-[1.5px]',
+    sm: '-inset-[2px]',
+    md: '-inset-[2px]',
+    lg: '-inset-[2.5px]',
+    xl: '-inset-[3px]',
+    '2xl': '-inset-[3.5px]',
   };
 
   const innerPaddingClasses = {
-    xs: 'p-[0.5px]',
-    sm: 'p-[1px]',
-    md: 'p-[1px]',
-    lg: 'p-[1.5px]',
-    xl: 'p-[1.5px]',
-    '2xl': 'p-[2px]',
+    xs: 'p-[1px]',
+    sm: 'p-[1.5px]',
+    md: 'p-[1.5px]',
+    lg: 'p-[2px]',
+    xl: 'p-[2px]',
+    '2xl': 'p-[2.5px]',
   };
 
   const showFallback = !src || hasError || (typeof src === 'string' && src.trim() === '');
+
+  const getInitials = (rawName?: string | null) => {
+    if (!rawName || !rawName.trim()) return 'O';
+    const words = rawName.trim().split(/\s+/);
+    if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+    return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+  };
+
+  const fallbackPalette = (() => {
+    const str = name || 'O';
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    const palettes = [
+      'bg-[#E7E3D9] text-[#574E47] dark:bg-[#332D28] dark:text-[#E7E3D9]',
+      'bg-[#D8EDE1] text-[#1E4634] dark:bg-[#1F372B] dark:text-[#A9D7BE]',
+      'bg-[#D6EFFA] text-[#003547] dark:bg-[#1B3340] dark:text-[#A4D8EE]',
+      'bg-[#F3E2D8] text-[#7E2A0E] dark:bg-[#3A251D] dark:text-[#E9B49E]',
+    ];
+    return palettes[Math.abs(hash) % palettes.length];
+  })();
 
   return (
     <div
@@ -61,19 +81,19 @@ export const Avatar: React.FC<AvatarProps> = ({
         className
       )}
     >
-      {/* Continuously shifting animated neon border for verified users */}
+      {/* Luminous rotating Editorial Aura Ring for verified users (Terracotta · Burnished Gold · Warm Jade) */}
       {isVerified && (
         <div
           className={cn(
-            'absolute rounded-full overflow-hidden pointer-events-none z-0 neon-glow-sm',
+            'absolute rounded-full overflow-hidden pointer-events-none z-0 verified-aura-sm',
             neonInsetClasses[size]
           )}
         >
-          <div className="w-[200%] h-[200%] -top-[50%] -left-[50%] absolute animate-neon-spin bg-[conic-gradient(from_0deg,#00f0ff,#0070f3,#7928ca,#ff0080,#ff4d4d,#00dfd8,#00f0ff)]" />
+          <div className="w-[200%] h-[200%] -top-[50%] -left-[50%] absolute animate-neon-spin bg-[conic-gradient(from_0deg,#973311,#E07A2F,#F59E0B,#FDE68A,#3C6753,#10B981,#D97706,#973311)]" />
         </div>
       )}
 
-      {/* Inner Avatar Container: When verified, has background padding to create clean gap separator */}
+      {/* Inner Avatar Container */}
       <div
         className={cn(
           'relative z-10 w-full h-full rounded-full overflow-hidden flex items-center justify-center',
@@ -82,24 +102,14 @@ export const Avatar: React.FC<AvatarProps> = ({
         )}
       >
         {showFallback ? (
-          /* Unified Default Facebook Avatar (Circular gray background + white/soft gray silhouette) */
           <div
-            className="w-full h-full rounded-full overflow-hidden bg-[#D8DADF] dark:bg-[#3A3B3C] flex items-center justify-center ring-1 ring-black/5 dark:ring-white/10"
-            title={name || 'Người dùng Facebook'}
+            className={cn(
+              'w-full h-full rounded-full overflow-hidden flex items-center justify-center font-display font-semibold tracking-tight ring-1 ring-black/5 dark:ring-white/10',
+              fallbackPalette
+            )}
+            title={name || 'Người dùng Orbi'}
           >
-            <svg
-              viewBox="0 0 100 100"
-              className="w-full h-full"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              {/* Facebook silhouette: Head + Curved shoulders */}
-              <circle cx="50" cy="38" r="18" className="fill-white dark:fill-[#B0B3B8]" />
-              <path
-                d="M 16,100 C 17,75 32,63 50,63 C 68,63 83,75 84,100 Z"
-                className="fill-white dark:fill-[#B0B3B8]"
-              />
-            </svg>
+            {getInitials(name)}
           </div>
         ) : (
           <img
@@ -114,7 +124,7 @@ export const Avatar: React.FC<AvatarProps> = ({
 
       {isOnline && (
         <span
-          className="absolute bottom-0 right-0 z-20 w-3 h-3 bg-emerald-500 border-2 border-surface-light dark:border-surface-dark rounded-full"
+          className="absolute bottom-0 right-0 z-20 w-2.5 h-2.5 bg-[#3C6753] dark:bg-[#5BA07F] border-2 border-surface-light dark:border-surface-dark rounded-full"
           title="Đang hoạt động"
         />
       )}

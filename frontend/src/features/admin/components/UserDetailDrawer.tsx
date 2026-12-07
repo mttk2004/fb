@@ -88,28 +88,28 @@ export const UserDetailDrawer: React.FC<UserDetailDrawerProps> = ({
       {/* Backdrop */}
       <div
         onClick={onClose}
-        className="absolute inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity cursor-pointer"
+        className="absolute inset-0 bg-[#1F1B18]/45 backdrop-blur-xs transition-opacity cursor-pointer"
       />
 
       {/* Slide-over Sheet */}
       <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col animate-slide-in-right">
+        <div className="w-screen max-w-md bg-surface-light dark:bg-surface-dark border-l border-divider-light dark:border-divider-dark shadow-modal flex flex-col animate-slide-in-right">
           {/* Drawer Header */}
-          <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+          <div className="px-6 py-4 border-b border-divider-light dark:border-divider-dark flex items-center justify-between bg-orbi-oat/50 dark:bg-orbi-oat-dark/50">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-full bg-fb-primary/12 text-fb-primary flex items-center justify-center">
                 <UserIcon className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-tight">
+                <h3 className="font-display text-sm font-bold text-orbi-ink dark:text-[#F5F1EB] leading-tight">
                   Hồ sơ Người dùng
                 </h3>
-                <p className="text-[11px] text-slate-400">Xem và quản lý quyền tài khoản</p>
+                <p className="text-[11px] text-orbi-muted dark:text-[#9A9086]">Xem và quản lý quyền tài khoản</p>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-orbi-muted hover:text-orbi-ink dark:hover:text-[#F5F1EB] hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -118,40 +118,41 @@ export const UserDetailDrawer: React.FC<UserDetailDrawerProps> = ({
           {/* Drawer Body (Scrollable) */}
           <div className="flex-1 overflow-y-auto p-6 space-y-6">
             {/* User Hero Banner & Avatar */}
-            <div className="relative rounded-2xl bg-gradient-to-br from-indigo-500/10 via-slate-100 to-indigo-500/5 dark:from-indigo-950/40 dark:via-slate-800/60 dark:to-slate-900 p-5 border border-slate-200/70 dark:border-slate-800 flex items-start gap-4">
+            <div className="relative rounded-2xl bg-orbi-oat dark:bg-orbi-oat-dark p-5 border border-divider-light dark:border-divider-dark flex items-start gap-4">
               <Avatar
                 src={user.avatarUrl || undefined}
                 name={user.fullName}
                 size="lg"
-                className="w-16 h-16 rounded-2xl ring-4 ring-white dark:ring-slate-800 shadow-md shrink-0"
+                isVerified={user.isVerified}
+                className="shrink-0"
               />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <h4 className="text-base font-bold text-slate-900 dark:text-white truncate">
+                  <h4 className="font-display text-base font-bold text-orbi-ink dark:text-[#F5F1EB] truncate">
                     {user.fullName}
                   </h4>
                   {user.isVerified && <VerifiedBadge size="sm" />}
                 </div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">@{user.username}</div>
+                <div className="text-xs text-orbi-muted dark:text-[#9A9086]">@{user.username}</div>
                 <div className="flex items-center gap-2 mt-2.5 flex-wrap">
                   <span
-                    className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full border ${
+                    className={`text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full ${
                       user.role === 'ROLE_ADMIN'
-                        ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800'
-                        : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                        ? 'bg-[#D8EDE1] text-[#1E4634] dark:bg-[#1F372B] dark:text-[#A9D7BE]'
+                        : 'bg-surface-light text-orbi-muted dark:bg-surface-dark dark:text-[#B5ABA1] border border-divider-light dark:border-divider-dark'
                     }`}
                   >
                     {user.role === 'ROLE_ADMIN' ? 'Quản trị viên' : 'Người dùng'}
                   </span>
                   <span
-                    className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full border ${
+                    className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
                       isActive
-                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
-                        : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400 border-rose-200 dark:border-rose-800'
+                        ? 'bg-[#D8EDE1] text-[#1E4634] dark:bg-[#1F372B] dark:text-[#A9D7BE]'
+                        : 'bg-[#FFDAD6] text-[#93000A] dark:bg-rose-950/60 dark:text-rose-300'
                     }`}
                   >
                     <span
-                      className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-500' : 'bg-rose-500'}`}
+                      className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-[#3C6753]' : 'bg-[#93000A]'}`}
                     />
                     {isActive ? 'Đang hoạt động' : 'Tài khoản bị khóa'}
                   </span>
@@ -290,7 +291,7 @@ export const UserDetailDrawer: React.FC<UserDetailDrawerProps> = ({
           </div>
 
           {/* Drawer Actions Footer */}
-          <div className="p-4 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex items-center justify-between gap-3">
+          <div className="p-4 border-t border-divider-light dark:border-divider-dark bg-orbi-oat/50 dark:bg-orbi-oat-dark/50 flex items-center justify-between gap-3">
             {!isMe && !showWarningForm ? (
               <Button
                 variant="outline"

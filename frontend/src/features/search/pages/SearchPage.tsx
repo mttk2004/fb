@@ -16,7 +16,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { formatRelativeTime } from '@/lib/utils';
+import { formatRelativeTime, formatFullDateTime } from '@/lib/utils';
 
 export const SearchPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -59,51 +59,60 @@ export const SearchPage: React.FC = () => {
   });
 
   return (
-    <div className="max-w-3xl mx-auto w-full space-y-4 py-2 sm:py-4 px-2 sm:px-0">
-      {/* Header Search Box */}
-      <div className="bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark p-4 shadow-card">
-        <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={localQuery}
-              onChange={(e) => setLocalQuery(e.target.value)}
-              placeholder="Tìm kiếm người dùng hoặc bài viết..."
-              className="w-full h-10 pl-9 pr-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 border border-transparent focus:border-fb-primary focus:bg-white dark:focus:bg-slate-900 focus:outline-hidden transition-all"
-            />
-          </div>
-          <Button type="submit" variant="primary" size="md" className="shrink-0 font-semibold">
+    <div className="max-w-3xl mx-auto w-full space-y-5 pb-8">
+      {/* Page Header & Search Pill */}
+      <div className="space-y-4">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-orbi-ink dark:text-[#F5F1EB]">
+          Tìm kiếm trên Orbi
+        </h1>
+
+        <form onSubmit={handleSearchSubmit} className="relative flex items-center">
+          <Search className="w-4 h-4 text-orbi-muted absolute left-4 pointer-events-none" />
+          <input
+            type="text"
+            value={localQuery}
+            onChange={(e) => setLocalQuery(e.target.value)}
+            placeholder="Tìm kiếm người dùng, bài viết, #hashtag..."
+            className="w-full h-12 pl-11 pr-28 rounded-full bg-surface-light dark:bg-surface-dark text-sm text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/70 border border-divider-light dark:border-divider-dark focus:border-fb-primary focus:ring-2 focus:ring-fb-primary/20 focus:outline-hidden shadow-card transition-all"
+          />
+          <Button
+            type="submit"
+            variant="primary"
+            size="sm"
+            className="absolute right-1.5 px-5 py-2 font-semibold"
+          >
             Tìm kiếm
           </Button>
         </form>
 
-        {/* Tab Filters */}
-        <div className="flex items-center gap-2 mt-4 pt-3 border-t border-divider-light/60 dark:border-divider-dark">
+        {/* Pill Tab Filters */}
+        <div className="flex items-center gap-2 pb-3 border-b border-divider-light dark:border-divider-dark">
           <button
             type="button"
-            onClick={() => setActiveTab('users')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-              activeTab === 'users'
+            onClick={() => setActiveTab('posts')}
+            className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+              activeTab === 'posts'
                 ? 'bg-fb-primary text-white shadow-xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted dark:text-[#B5ABA1] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
             }`}
           >
-            <Users className="w-3.5 h-3.5" />
-            <span>Mọi người ({users.length})</span>
+            <FileText className="w-3.5 h-3.5" />
+            <span>Bài viết</span>
+            <span className="font-mono text-[11px] opacity-85">{posts.length}</span>
           </button>
 
           <button
             type="button"
-            onClick={() => setActiveTab('posts')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-              activeTab === 'posts'
+            onClick={() => setActiveTab('users')}
+            className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+              activeTab === 'users'
                 ? 'bg-fb-primary text-white shadow-xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted dark:text-[#B5ABA1] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
             }`}
           >
-            <FileText className="w-3.5 h-3.5" />
-            <span>Bài viết ({posts.length})</span>
+            <Users className="w-3.5 h-3.5" />
+            <span>Mọi người</span>
+            <span className="font-mono text-[11px] opacity-85">{users.length}</span>
           </button>
         </div>
       </div>
@@ -112,7 +121,7 @@ export const SearchPage: React.FC = () => {
       <div className="space-y-3">
         {activeTab === 'users' ? (
           isLoadingUsers ? (
-            <div className="bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark p-4 space-y-3">
+            <div className="bg-surface-light dark:bg-surface-dark rounded-2xl border border-divider-light dark:border-divider-dark p-4 space-y-3">
               {[1, 2, 3].map((n) => (
                 <div key={n} className="flex items-center justify-between p-2">
                   <div className="flex items-center gap-3">
@@ -122,22 +131,22 @@ export const SearchPage: React.FC = () => {
                       <Skeleton className="w-24 h-3" />
                     </div>
                   </div>
-                  <Skeleton className="w-24 h-8 rounded-lg" />
+                  <Skeleton className="w-24 h-8 rounded-full" />
                 </div>
               ))}
             </div>
           ) : users.length === 0 ? (
-            <div className="bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark p-12 text-center text-slate-500">
-              <Users className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600 mb-2" />
-              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+            <div className="bg-surface-light dark:bg-surface-dark rounded-2xl border border-divider-light dark:border-divider-dark p-12 text-center text-orbi-muted">
+              <Users className="w-12 h-12 mx-auto text-orbi-muted/40 mb-2" />
+              <p className="font-display text-sm font-bold text-orbi-ink dark:text-[#F5F1EB]">
                 Không tìm thấy người dùng phù hợp
               </p>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-orbi-muted mt-1">
                 Hãy thử tìm kiếm với tên hoặc username khác.
               </p>
             </div>
           ) : (
-            <div className="bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark divide-y divide-divider-light/40 dark:divide-divider-dark/40 shadow-card">
+            <div className="bg-surface-light dark:bg-surface-dark rounded-2xl border border-divider-light dark:border-divider-dark divide-y divide-divider-light/70 dark:divide-divider-dark shadow-card overflow-hidden">
               {users.map((user: UserSearchResult) => {
                 const isVerified = Boolean(user.isVerified);
                 const userSlug = user.username || user.userId || user.id;
@@ -145,7 +154,7 @@ export const SearchPage: React.FC = () => {
                 return (
                   <div
                     key={user.id || user.userId}
-                    className="p-3.5 sm:p-4 flex items-center justify-between gap-3 hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors"
+                    className="p-4 flex items-center justify-between gap-3 hover:bg-orbi-oat/40 dark:hover:bg-orbi-oat-dark/40 transition-colors"
                   >
                     <div
                       onClick={() => navigate(`/profile/${userSlug}`)}
@@ -158,17 +167,15 @@ export const SearchPage: React.FC = () => {
                         isVerified={isVerified}
                       />
                       <div className="min-w-0">
-                        <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:underline group-hover:text-fb-primary transition-colors flex items-center gap-1.5">
-                          <span className={isVerified ? 'font-bold text-slate-900 dark:text-white' : ''}>
-                            {user.fullName || user.username}
-                          </span>
+                        <h3 className="font-display text-sm sm:text-base font-bold text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-fb-primary transition-colors flex items-center gap-1.5">
+                          <span className="truncate">{user.fullName || user.username}</span>
                           {isVerified && <VerifiedBadge size="sm" />}
                         </h3>
-                        <p className="text-xs text-slate-400 truncate">@{user.username}</p>
+                        <p className="text-xs text-orbi-muted dark:text-[#9A9086] truncate">@{user.username}</p>
                         {isVerified && (
-                          <div className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 dark:bg-blue-950/60 text-fb-primary border border-blue-200/80 dark:border-blue-900/60">
-                            <Sparkles className="w-2.5 h-2.5 text-fb-primary" />
-                            <span>Meta Verified</span>
+                          <div className="inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#D8EDE1] dark:bg-[#1F372B] text-[#1E4634] dark:text-[#A9D7BE]">
+                            <Sparkles className="w-2.5 h-2.5 text-[#3C6753] dark:text-[#6EC299]" />
+                            <span>Verified</span>
                           </div>
                         )}
                       </div>
@@ -192,21 +199,21 @@ export const SearchPage: React.FC = () => {
         ) : (
           /* Posts Tab */
           isLoadingPosts ? (
-            <div className="bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark p-4 space-y-3">
+            <div className="bg-surface-light dark:bg-surface-dark rounded-2xl border border-divider-light dark:border-divider-dark p-4 space-y-3">
               {[1, 2].map((n) => (
                 <div key={n} className="space-y-2 p-2">
                   <div className="flex items-center gap-3">
                     <Skeleton className="w-10 h-10 rounded-full" />
                     <Skeleton className="w-32 h-4" />
                   </div>
-                  <Skeleton className="w-full h-16 rounded-lg" />
+                  <Skeleton className="w-full h-16 rounded-xl" />
                 </div>
               ))}
             </div>
           ) : posts.length === 0 ? (
-            <div className="bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark p-12 text-center text-slate-500">
-              <FileText className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600 mb-2" />
-              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+            <div className="bg-surface-light dark:bg-surface-dark rounded-2xl border border-divider-light dark:border-divider-dark p-12 text-center text-orbi-muted">
+              <FileText className="w-12 h-12 mx-auto text-orbi-muted/40 mb-2" />
+              <p className="font-display text-sm font-bold text-orbi-ink dark:text-[#F5F1EB]">
                 Không tìm thấy bài viết phù hợp
               </p>
             </div>
@@ -216,41 +223,45 @@ export const SearchPage: React.FC = () => {
                 <div
                   key={post.id}
                   onClick={() => navigate(`/posts/${post.id}`)}
-                  className="bg-surface-light dark:bg-surface-dark rounded-xl border border-divider-light/60 dark:border-divider-dark p-4 shadow-card hover:border-fb-primary/60 cursor-pointer transition-all space-y-2.5 group"
+                  className="bg-surface-light dark:bg-surface-dark rounded-2xl border border-divider-light dark:border-divider-dark p-5 shadow-card hover:border-fb-primary/60 cursor-pointer transition-all flex items-start justify-between gap-4 group"
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="min-w-0 flex-1 space-y-2">
                     <div className="flex items-center gap-2.5">
                       <Avatar
                         src={post.authorAvatarUrl}
                         name={post.authorName || 'Người dùng'}
                         size="sm"
                       />
-                      <div>
-                        <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 group-hover:text-fb-primary transition-colors">
-                          {post.authorName || 'Người dùng Facebook'}
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <p className="text-xs font-bold text-orbi-ink dark:text-[#F5F1EB] group-hover:text-fb-primary transition-colors">
+                          {post.authorName || 'Người dùng Orbi'}
                         </p>
                         {post.createdAt && (
-                          <p className="text-micro text-slate-400">
-                            {formatRelativeTime(post.createdAt)}
+                          <p
+                            title={formatFullDateTime(post.createdAt)}
+                            className="text-micro text-orbi-muted dark:text-[#9A9086]"
+                          >
+                            · {formatRelativeTime(post.createdAt)}
                           </p>
                         )}
                       </div>
                     </div>
-                    <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-fb-primary transition-colors" />
+
+                    <p className="text-xs sm:text-sm text-orbi-ink/90 dark:text-[#E7E3D9] leading-relaxed whitespace-pre-wrap line-clamp-3">
+                      {post.content}
+                    </p>
                   </div>
 
-                  <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-wrap">
-                    {post.content}
-                  </p>
-
-                  {post.mediaUrls && post.mediaUrls.length > 0 && (
-                    <div className="rounded-lg overflow-hidden max-h-60 bg-black/5">
+                  {post.mediaUrls && post.mediaUrls.length > 0 ? (
+                    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light/60 dark:border-divider-dark shrink-0">
                       <img
                         src={post.mediaUrls[0]}
                         alt="Media"
-                        className="w-full h-full object-cover max-h-60"
+                        className="w-full h-full object-cover"
                       />
                     </div>
+                  ) : (
+                    <ExternalLink className="w-4 h-4 text-orbi-muted group-hover:text-fb-primary transition-colors shrink-0 mt-1" />
                   )}
                 </div>
               ))}

@@ -83,28 +83,28 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
     switch (type) {
       case NotificationType.POST_LIKE:
         return (
-          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-blue-500 text-white flex items-center justify-center">
-            <Heart className="w-3 h-3 fill-white" />
+          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-fb-primary text-white flex items-center justify-center ring-2 ring-surface-light dark:ring-surface-dark">
+            <Heart className="w-2.5 h-2.5 fill-white" />
           </div>
         );
       case NotificationType.POST_COMMENT:
       case NotificationType.COMMENT_REPLY:
         return (
-          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center">
-            <MessageCircle className="w-3 h-3 fill-white" />
+          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#3C6753] text-white flex items-center justify-center ring-2 ring-surface-light dark:ring-surface-dark">
+            <MessageCircle className="w-2.5 h-2.5 fill-white" />
           </div>
         );
       case NotificationType.FRIEND_REQUEST:
       case NotificationType.FRIEND_ACCEPT:
         return (
-          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-fb-primary text-white flex items-center justify-center">
-            <UserPlus className="w-3 h-3" />
+          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#003547] text-white flex items-center justify-center ring-2 ring-surface-light dark:ring-surface-dark">
+            <UserPlus className="w-2.5 h-2.5" />
           </div>
         );
       case NotificationType.SYSTEM_WARNING:
         return (
-          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center shadow">
-            <AlertTriangle className="w-3 h-3" />
+          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#93000A] text-white flex items-center justify-center ring-2 ring-surface-light dark:ring-surface-dark">
+            <AlertTriangle className="w-2.5 h-2.5" />
           </div>
         );
       default:
@@ -117,10 +117,10 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
       {isOpen && (
         <>
           <div className="fixed inset-0 z-40" onClick={onClose} />
-          <div className="absolute right-0 top-full mt-2 w-90 sm:w-96 rounded-xl bg-surface-light dark:bg-surface-dark shadow-popover border border-divider-light/60 dark:border-divider-dark z-50 overflow-hidden animate-scale-in">
+          <div className="absolute right-0 top-full mt-2 w-90 sm:w-96 rounded-2xl bg-surface-light dark:bg-surface-dark shadow-popover border border-divider-light dark:border-divider-dark z-50 overflow-hidden animate-scale-in">
             {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-divider-light/60 dark:border-divider-dark">
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+            <div className="flex items-center justify-between px-4 py-3.5 border-b border-divider-light dark:border-divider-dark">
+              <h3 className="font-display text-base font-bold text-orbi-ink dark:text-[#F5F1EB]">
                 Thông báo
               </h3>
               <div className="flex items-center gap-3">
@@ -136,7 +136,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
                     </button>
                     <button
                       onClick={() => setDeleteTarget({ type: 'all' })}
-                      className="text-xs font-semibold text-rose-500 hover:text-rose-600 hover:underline flex items-center gap-1 cursor-pointer"
+                      className="text-xs font-semibold text-[#93000A] dark:text-rose-300 hover:underline flex items-center gap-1 cursor-pointer"
                       title="Xóa tất cả thông báo"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -148,23 +148,23 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
             </div>
 
             {/* List */}
-            <div className="max-h-[420px] overflow-y-auto divide-y divide-divider-light/30 dark:divide-divider-dark/40">
+            <div className="max-h-[420px] overflow-y-auto divide-y divide-divider-light/60 dark:divide-divider-dark">
               {isLoading ? (
                 <div className="p-4 space-y-3">
                   {[1, 2, 3].map((i) => (
                     <div key={i} className="flex gap-3 animate-pulse">
-                      <div className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700" />
+                      <div className="w-10 h-10 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark" />
                       <div className="flex-1 space-y-2">
-                        <div className="h-3 bg-slate-200 dark:bg-slate-700 rounded w-3/4" />
-                        <div className="h-2 bg-slate-200 dark:bg-slate-700 rounded w-1/4" />
+                        <div className="h-3 bg-orbi-oat dark:bg-orbi-oat-dark rounded-full w-3/4" />
+                        <div className="h-2 bg-orbi-oat dark:bg-orbi-oat-dark rounded-full w-1/4" />
                       </div>
                     </div>
                   ))}
                 </div>
               ) : notifications.length === 0 ? (
-                <div className="py-12 text-center text-slate-500">
-                  <Bell className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600 mb-2" />
-                  <p className="text-sm font-medium">Bạn chưa có thông báo mới</p>
+                <div className="py-12 text-center text-orbi-muted dark:text-[#9A9086]">
+                  <Bell className="w-10 h-10 mx-auto text-orbi-muted/35 mb-2" />
+                  <p className="text-sm font-medium text-orbi-ink dark:text-[#F5F1EB]">Bạn chưa có thông báo mới</p>
                 </div>
               ) : (
                 notifications.map((notif: NotificationResponse) => {
@@ -204,13 +204,13 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
                           navigate(`/profile/${notif.actor.id}`);
                         }
                       }}
-                      className={`group relative flex items-start gap-3 p-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer ${
-                        !notif.isRead ? 'bg-blue-50/50 dark:bg-blue-950/20' : ''
+                      className={`group relative flex items-start gap-3 p-3.5 hover:bg-orbi-oat/60 dark:hover:bg-orbi-oat-dark/60 transition-colors cursor-pointer ${
+                        !notif.isRead ? 'bg-fb-primary/[0.06]' : ''
                       }`}
                     >
                       <div className="relative shrink-0">
                         {isWarning ? (
-                          <div className="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center ring-2 ring-rose-200 dark:ring-rose-800 shadow-xs">
+                          <div className="w-10 h-10 rounded-full bg-[#FFDAD6] dark:bg-rose-950/60 text-[#93000A] dark:text-rose-300 flex items-center justify-center shadow-xs">
                             <ShieldAlert className="w-5 h-5" />
                           </div>
                         ) : (
@@ -224,8 +224,8 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
                         {getActionIcon(notif.type)}
                       </div>
                       <div className="flex-1 min-w-0 pr-2">
-                        <p className="text-xs text-slate-800 dark:text-slate-200 leading-snug">
-                          <span className="font-semibold text-slate-900 dark:text-slate-100 inline-flex items-center gap-1">
+                        <p className="text-xs text-orbi-ink dark:text-[#E7E3D9] leading-snug">
+                          <span className="font-semibold text-orbi-ink dark:text-[#F5F1EB] inline-flex items-center gap-1">
                             {notif.actor?.fullName || 'Người dùng'}
                             <VerifiedBadge isVerified={notif.actor?.isVerified} size="sm" />
                           </span>{' '}
@@ -233,21 +233,21 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
                         </p>
                         <p
                           title={formatFullDateTime(notif.createdAt)}
-                          className="text-caption text-slate-400 dark:text-slate-500 mt-1 cursor-pointer hover:underline inline-block"
+                          className="text-caption text-orbi-muted dark:text-[#9A9086] mt-1 cursor-pointer hover:underline inline-block"
                         >
                           {formatRelativeTime(notif.createdAt)}
                         </p>
                       </div>
                       <div className="shrink-0 flex items-center gap-1 self-center">
                         {!notif.isRead && (
-                          <span className="w-2.5 h-2.5 rounded-full bg-fb-primary" />
+                          <span className="w-2 h-2 rounded-full bg-fb-primary" />
                         )}
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
                             setDeleteTarget({ type: 'single', id: notif.id });
                           }}
-                          className="opacity-0 group-hover:opacity-100 p-1.5 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-rose-500 transition-all cursor-pointer"
+                          className="opacity-0 group-hover:opacity-100 p-1.5 rounded-full hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover text-orbi-muted hover:text-[#93000A] transition-all cursor-pointer"
                           title="Xóa thông báo này"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -286,26 +286,26 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
 
       {/* Modal Chi tiết Cảnh báo từ Quản trị viên */}
       {selectedWarning && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-scale-in">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#1F1B18]/50 backdrop-blur-xs animate-fade-in">
+          <div className="bg-surface-light dark:bg-surface-dark rounded-3xl max-w-md w-full border border-divider-light dark:border-divider-dark shadow-modal overflow-hidden animate-scale-in">
             {/* Header */}
-            <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-amber-500/10">
+            <div className="p-5 border-b border-divider-light dark:border-divider-dark flex items-center justify-between bg-[#FFDAD6]/40 dark:bg-rose-950/30">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-full bg-[#FFDAD6] dark:bg-rose-900/60 text-[#93000A] dark:text-rose-300 flex items-center justify-center">
                   <AlertTriangle className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  <h3 className="font-display text-sm font-bold text-orbi-ink dark:text-[#F5F1EB]">
                     Cảnh báo từ Quản trị viên
                   </h3>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <span className="text-[11px] text-orbi-muted dark:text-[#9A9086]">
                     Thông báo chính thức từ Hệ thống
                   </span>
                 </div>
               </div>
               <button
                 onClick={() => setSelectedWarning(null)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg cursor-pointer"
+                className="text-orbi-muted hover:text-orbi-ink dark:hover:text-[#F5F1EB] p-1 rounded-full cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -313,30 +313,30 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
 
             {/* Body */}
             <div className="p-6 space-y-4">
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 space-y-2">
-                <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              <div className="p-4 rounded-2xl bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light dark:border-divider-dark space-y-2">
+                <div className="text-xs font-semibold text-orbi-muted uppercase tracking-wider">
                   Nội dung cảnh báo:
                 </div>
-                <p className="text-sm font-medium text-slate-900 dark:text-white whitespace-pre-wrap">
+                <p className="text-sm font-medium text-orbi-ink dark:text-[#F5F1EB] whitespace-pre-wrap">
                   {selectedWarning.content}
                 </p>
-                <div className="text-[11px] text-slate-400 pt-1">
+                <div className="text-[11px] text-orbi-muted pt-1">
                   Thời gian: {formatFullDateTime(selectedWarning.createdAt)}
                 </div>
               </div>
 
-              <div className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed space-y-1.5">
+              <div className="text-xs text-orbi-muted dark:text-[#B5ABA1] leading-relaxed space-y-1.5">
                 <p>
-                  Tài khoản của bạn vừa nhận được thông báo này từ Quản trị viên do có hành vi hoặc nội dung vi phạm <strong>Quy chuẩn cộng đồng</strong> của Facebook Mini.
+                  Tài khoản của bạn vừa nhận được thông báo này từ Quản trị viên do có hành vi hoặc nội dung vi phạm <strong>Quy chuẩn cộng đồng</strong> của Orbi.
                 </p>
-                <p className="text-amber-600 dark:text-amber-400 font-medium">
+                <p className="text-fb-primary font-medium">
                   Vui lòng tuân thủ đúng quy định về nội dung, bài viết và bình luận để tránh việc tài khoản bị áp dụng biện pháp hạn chế hoặc tạm khóa.
                 </p>
               </div>
             </div>
 
             {/* Footer */}
-            <div className="p-4 bg-slate-50 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <div className="p-4 bg-orbi-oat/60 dark:bg-orbi-oat-dark/60 border-t border-divider-light dark:border-divider-dark flex items-center justify-between">
               {selectedWarning.targetId ? (
                 <button
                   type="button"
@@ -345,7 +345,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
                     setSelectedWarning(null);
                     navigate(`/posts/${tid}`);
                   }}
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-fb-primary hover:bg-fb-primary/10 cursor-pointer"
                 >
                   Xem bài viết liên quan
                 </button>
@@ -354,7 +354,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedWarning(null)}
-                className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-xs transition-colors cursor-pointer"
+                className="px-5 py-2 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs transition-colors cursor-pointer"
               >
                 Tôi đã hiểu
               </button>

@@ -90,20 +90,20 @@ export const VerifyPage: React.FC = () => {
   if (isSuccess) {
     return (
       <div className="space-y-5 text-center py-4 animate-fade-in">
-        <div className="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto border-2 border-emerald-200 dark:border-emerald-800">
+        <div className="w-16 h-16 rounded-full bg-[#D8EDE1] dark:bg-[#1F372B] text-[#3C6753] dark:text-[#6EC299] flex items-center justify-center mx-auto">
           <CheckCircle2 className="w-9 h-9" />
         </div>
 
         <div className="space-y-2">
-          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+          <h2 className="font-display text-xl font-bold text-orbi-ink dark:text-[#F5F1EB]">
             Kích hoạt tài khoản thành công!
           </h2>
-          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            Tài khoản của bạn đã được xác thực an toàn. Bạn có thể đăng nhập và trải nghiệm Facebook Mini ngay bây giờ.
+          <p className="text-xs text-orbi-muted dark:text-[#B5ABA1] leading-relaxed">
+            Tài khoản của bạn đã được xác thực an toàn. Bạn có thể đăng nhập và trải nghiệm Orbi ngay bây giờ.
           </p>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-200 text-xs font-semibold">
+        <div className="p-3.5 rounded-2xl bg-[#D8EDE1]/60 dark:bg-[#1F372B]/50 border border-[#3C6753]/25 text-[#1E4634] dark:text-[#A9D7BE] text-xs font-semibold">
           Tự động chuyển về trang Đăng nhập trong {countdown} giây...
         </div>
 
@@ -112,7 +112,7 @@ export const VerifyPage: React.FC = () => {
           variant="primary"
           size="lg"
           onClick={() => navigate('/login')}
-          className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+          className="w-full"
         >
           Đăng nhập ngay
         </Button>
@@ -122,37 +122,37 @@ export const VerifyPage: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="text-center space-y-1">
-        <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
+      <div className="space-y-1">
+        <h2 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-orbi-ink dark:text-[#F5F1EB]">
           Kích hoạt tài khoản
         </h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
-          Nhập mã OTP 6 chữ số được gửi đến hòm thư của bạn
+        <p className="text-xs sm:text-sm text-orbi-muted dark:text-[#B5ABA1]">
+          Nhập mã OTP 6 chữ số được gửi đến hòm thư của bạn.
         </p>
       </div>
 
       {generalError && (
-        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 text-xs animate-shake">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+        <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-[#FFDAD6]/70 dark:bg-rose-950/40 border border-[#F5B7B1] dark:border-rose-900/50 text-[#93000A] dark:text-rose-200 text-xs animate-shake">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#93000A] dark:text-rose-300" />
           <div className="flex-1 font-medium">{generalError}</div>
         </div>
       )}
 
-      <div className="p-3 bg-blue-50 dark:bg-blue-950/30 rounded-xl border border-blue-200 dark:border-blue-900 flex items-start gap-2.5 text-blue-800 dark:text-blue-200">
-        <MailCheck className="w-5 h-5 text-fb-primary shrink-0 mt-0.5" />
+      <div className="p-3.5 bg-[#D6EFFA]/65 dark:bg-sky-950/40 rounded-2xl border border-[#B0DDF0] dark:border-sky-800/60 flex items-start gap-2.5 text-[#003547] dark:text-sky-100">
+        <MailCheck className="w-5 h-5 text-[#003547] dark:text-sky-300 shrink-0 mt-0.5" />
         <div className="space-y-1 text-xs">
           <p className="font-semibold">Mã xác thực đã được gửi đến:</p>
           <p className="font-mono font-bold text-fb-primary">{email || '(Chưa nhập email)'}</p>
-          <p className="text-caption text-slate-500 dark:text-slate-400">
+          <p className="text-caption opacity-80">
             (Kiểm tra Inbox/Spam hoặc xem log container <code>fb_mini_auth</code> khi test local)
           </p>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {!initialEmail && (
           <div>
-            <label className="font-semibold text-xs text-slate-700 dark:text-slate-300 block mb-1">
+            <label className="font-semibold text-xs text-orbi-ink dark:text-[#E7E3D9] block mb-1.5">
               Địa chỉ Email
             </label>
             <input
@@ -164,14 +164,14 @@ export const VerifyPage: React.FC = () => {
                 clearFieldError('email');
               }}
               placeholder="name@example.com"
-              className={`w-full px-3.5 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs transition-colors ${
+              className={`w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] text-sm transition-all focus:outline-hidden ${
                 fieldErrors.email
-                  ? 'border border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
-                  : 'border border-transparent focus:ring-1 focus:ring-fb-primary'
+                  ? 'border border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25'
+                  : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
               }`}
             />
             {fieldErrors.email && (
-              <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in">
+              <p className="text-caption text-[#93000A] dark:text-rose-300 font-medium mt-1 animate-fade-in">
                 {fieldErrors.email}
               </p>
             )}
@@ -179,7 +179,7 @@ export const VerifyPage: React.FC = () => {
         )}
 
         <div>
-          <label className="font-semibold text-xs text-slate-700 dark:text-slate-300 block mb-1">
+          <label className="font-semibold text-xs text-orbi-ink dark:text-[#E7E3D9] block mb-1.5">
             Mã OTP (6 chữ số)
           </label>
           <input
@@ -192,14 +192,14 @@ export const VerifyPage: React.FC = () => {
               clearFieldError('otp');
             }}
             placeholder="123456"
-            className={`w-full px-3 py-3 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-mono text-center text-xl tracking-widest font-bold transition-colors ${
+            className={`w-full px-3 py-3 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] font-mono text-center text-xl tracking-widest font-bold transition-all focus:outline-hidden ${
               fieldErrors.otp
-                ? 'border border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
-                : 'border border-transparent focus:ring-1 focus:ring-fb-primary'
+                ? 'border border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25'
+                : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
             }`}
           />
           {fieldErrors.otp && (
-            <p className="text-caption text-rose-500 font-medium mt-1 text-center animate-fade-in">
+            <p className="text-caption text-[#93000A] dark:text-rose-300 font-medium mt-1 text-center animate-fade-in">
               {fieldErrors.otp}
             </p>
           )}
@@ -212,16 +212,16 @@ export const VerifyPage: React.FC = () => {
           disabled={isSubmitDisabled}
           isLoading={verifyMutation.isPending}
           loadingText="Đang xác thực..."
-          className="w-full mt-2"
+          className="w-full mt-1"
         >
           Xác thực & Hoàn tất
         </Button>
       </form>
 
-      <div className="pt-4 border-t border-divider-light/80 dark:border-divider-dark text-center">
+      <div className="pt-4 border-t border-divider-light dark:border-divider-dark text-center">
         <Link
           to="/login"
-          className="text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 inline-flex items-center gap-1 font-semibold"
+          className="text-xs text-orbi-muted hover:text-orbi-ink dark:hover:text-[#F5F1EB] inline-flex items-center gap-1 font-semibold"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Quay lại trang Đăng nhập

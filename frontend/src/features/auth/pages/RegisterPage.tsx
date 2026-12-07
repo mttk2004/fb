@@ -107,25 +107,25 @@ export const RegisterPage: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="text-center space-y-1">
-        <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
+      <div className="space-y-1">
+        <h2 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-orbi-ink dark:text-[#F5F1EB]">
           Tạo tài khoản mới
         </h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
-          Nhanh chóng và dễ dàng kết nối với bạn bè
+        <p className="text-xs sm:text-sm text-orbi-muted dark:text-[#B5ABA1]">
+          Tham gia vòng kết nối Orbi chỉ trong vài bước đơn giản.
         </p>
       </div>
 
       {generalError && (
-        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 text-xs animate-shake">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+        <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-[#FFDAD6]/70 dark:bg-rose-950/40 border border-[#F5B7B1] dark:border-rose-900/50 text-[#93000A] dark:text-rose-200 text-xs animate-shake">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#93000A] dark:text-rose-300" />
           <div className="flex-1 font-medium">{generalError}</div>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-3">
+      <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
         <div>
-          <label className="font-semibold text-xs text-slate-700 dark:text-slate-300 block mb-1">
+          <label className="font-semibold text-xs text-orbi-ink dark:text-[#E7E3D9] block mb-1">
             Họ và tên
           </label>
           <input
@@ -137,21 +137,21 @@ export const RegisterPage: React.FC = () => {
               clearFieldError('fullName');
             }}
             placeholder="Ví dụ: Nguyễn Văn A"
-            className={`w-full px-3.5 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs transition-colors ${
+            className={`w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/60 text-sm transition-all focus:outline-hidden ${
               fieldErrors.fullName
-                ? 'border border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
-                : 'border border-transparent focus:ring-1 focus:ring-fb-primary'
+                ? 'border border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25'
+                : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
             }`}
           />
           {fieldErrors.fullName && (
-            <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in">
+            <p className="text-caption text-[#93000A] dark:text-rose-300 font-medium mt-1 animate-fade-in">
               {fieldErrors.fullName}
             </p>
           )}
         </div>
 
         <div>
-          <label className="font-semibold text-xs text-slate-700 dark:text-slate-300 block mb-1">
+          <label className="font-semibold text-xs text-orbi-ink dark:text-[#E7E3D9] block mb-1">
             Tên người dùng (Username)
           </label>
           <input
@@ -163,21 +163,21 @@ export const RegisterPage: React.FC = () => {
               clearFieldError('username');
             }}
             placeholder="nguyen_a (tối thiểu 4 ký tự)"
-            className={`w-full px-3.5 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs transition-colors ${
+            className={`w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/60 text-sm transition-all focus:outline-hidden ${
               fieldErrors.username
-                ? 'border border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
-                : 'border border-transparent focus:ring-1 focus:ring-fb-primary'
+                ? 'border border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25'
+                : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
             }`}
           />
           {fieldErrors.username && (
-            <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in">
+            <p className="text-caption text-[#93000A] dark:text-rose-300 font-medium mt-1 animate-fade-in">
               {fieldErrors.username}
             </p>
           )}
         </div>
 
         <div>
-          <label className="font-semibold text-xs text-slate-700 dark:text-slate-300 block mb-1">
+          <label className="font-semibold text-xs text-orbi-ink dark:text-[#E7E3D9] block mb-1">
             Địa chỉ Email
           </label>
           <input
@@ -189,21 +189,21 @@ export const RegisterPage: React.FC = () => {
               clearFieldError('email');
             }}
             placeholder="name@example.com"
-            className={`w-full px-3.5 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs transition-colors ${
+            className={`w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/60 text-sm transition-all focus:outline-hidden ${
               fieldErrors.email
-                ? 'border border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
-                : 'border border-transparent focus:ring-1 focus:ring-fb-primary'
+                ? 'border border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25'
+                : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
             }`}
           />
           {fieldErrors.email && (
-            <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in">
+            <p className="text-caption text-[#93000A] dark:text-rose-300 font-medium mt-1 animate-fade-in">
               {fieldErrors.email}
             </p>
           )}
         </div>
 
         <div>
-          <label className="font-semibold text-xs text-slate-700 dark:text-slate-300 block mb-1">
+          <label className="font-semibold text-xs text-orbi-ink dark:text-[#E7E3D9] block mb-1">
             Mật khẩu (Tối thiểu 8 ký tự, gồm chữ và số)
           </label>
           <div className="relative">
@@ -216,23 +216,23 @@ export const RegisterPage: React.FC = () => {
                 clearFieldError('password');
               }}
               placeholder="••••••••"
-              className={`w-full px-3.5 py-2.5 pr-10 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs transition-colors ${
+              className={`w-full px-3.5 py-2.5 pr-10 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/60 text-sm transition-all focus:outline-hidden ${
                 fieldErrors.password
-                  ? 'border border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
-                  : 'border border-transparent focus:ring-1 focus:ring-fb-primary'
+                  ? 'border border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25'
+                  : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
               }`}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-orbi-muted hover:text-orbi-ink dark:hover:text-[#F5F1EB] transition-colors"
               tabIndex={-1}
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
           {fieldErrors.password && (
-            <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in">
+            <p className="text-caption text-[#93000A] dark:text-rose-300 font-medium mt-1 animate-fade-in">
               {fieldErrors.password}
             </p>
           )}
@@ -245,14 +245,14 @@ export const RegisterPage: React.FC = () => {
           disabled={isSubmitDisabled}
           isLoading={registerMutation.isPending}
           loadingText="Đang tạo tài khoản..."
-          className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold mt-2"
+          className="w-full mt-2"
         >
           Đăng ký
         </Button>
       </form>
 
-      <div className="pt-4 border-t border-divider-light/80 dark:border-divider-dark text-center">
-        <p className="text-xs text-slate-600 dark:text-slate-400">
+      <div className="pt-4 border-t border-divider-light dark:border-divider-dark text-center">
+        <p className="text-xs text-orbi-muted dark:text-[#9A9086]">
           Đã có tài khoản?{' '}
           <Link
             to="/login"

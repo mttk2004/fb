@@ -24,11 +24,11 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
   });
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 h-14 bg-surface-light dark:bg-surface-dark border-t border-divider-light/60 dark:border-divider-dark z-40 flex items-center justify-around px-2 shadow-lg">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 h-14 bg-surface-light/95 dark:bg-surface-dark/95 backdrop-blur-sm border-t border-divider-light dark:border-divider-dark z-40 flex items-center justify-around px-2">
       <button
         onClick={() => setActiveTab('feed')}
-        className={`flex flex-col items-center justify-center flex-1 h-full ${
-          activeTab === 'feed' ? 'text-fb-primary font-semibold' : 'text-slate-500'
+        className={`flex flex-col items-center justify-center flex-1 h-full transition-colors ${
+          activeTab === 'feed' ? 'text-fb-primary font-semibold' : 'text-orbi-muted dark:text-[#9A9086]'
         }`}
       >
         <Home className="w-5 h-5" />
@@ -37,14 +37,14 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
 
       <button
         onClick={() => setActiveTab('friends')}
-        className={`flex flex-col items-center justify-center flex-1 h-full relative ${
-          activeTab === 'friends' ? 'text-fb-primary font-semibold' : 'text-slate-500'
+        className={`flex flex-col items-center justify-center flex-1 h-full relative transition-colors ${
+          activeTab === 'friends' ? 'text-fb-primary font-semibold' : 'text-orbi-muted dark:text-[#9A9086]'
         }`}
       >
         <div className="relative">
           <Users className="w-5 h-5" />
           {pendingCount > 0 && (
-            <span className="absolute -top-1 -right-2 bg-red-500 text-white text-micro font-bold rounded-full h-3.5 min-w-[14px] px-0.5 flex items-center justify-center">
+            <span className="absolute -top-1 -right-2 bg-fb-primary text-white text-micro font-bold rounded-full h-3.5 min-w-[14px] px-0.5 flex items-center justify-center">
               {pendingCount}
             </span>
           )}
@@ -54,8 +54,8 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
 
       <button
         onClick={() => setActiveTab('profile')}
-        className={`flex flex-col items-center justify-center flex-1 h-full ${
-          activeTab === 'profile' ? 'text-fb-primary font-semibold' : 'text-slate-500'
+        className={`flex flex-col items-center justify-center flex-1 h-full transition-colors ${
+          activeTab === 'profile' ? 'text-fb-primary font-semibold' : 'text-orbi-muted dark:text-[#9A9086]'
         }`}
       >
         <User className="w-5 h-5" />

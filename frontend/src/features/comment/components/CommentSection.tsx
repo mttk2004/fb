@@ -91,37 +91,16 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ postId }) => {
   };
 
   return (
-    <div className="pt-3 border-t border-divider-light/40 dark:border-divider-dark space-y-3">
-      {/* Input box */}
-      <form onSubmit={handleSendTopComment} className="flex items-center gap-2">
-        <Avatar src={currentUser?.avatarUrl} name={currentUser?.fullName || 'User'} size="sm" />
-        <div className="flex-1 relative">
-          <input
-            type="text"
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-            placeholder="Viết bình luận công khai..."
-            className="w-full h-9 pl-3.5 pr-10 rounded-full bg-slate-100 dark:bg-slate-800 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 border-none focus:ring-1 focus:ring-fb-primary"
-          />
-          <button
-            type="submit"
-            disabled={!inputText.trim() || createCommentMutation.isPending}
-            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-fb-primary hover:text-fb-primary-hover disabled:text-slate-400 transition-colors"
-          >
-            <Send className="w-4 h-4" />
-          </button>
-        </div>
-      </form>
-
+    <div className="p-3.5 rounded-2xl bg-orbi-oat dark:bg-orbi-oat-dark/80 border border-divider-light/70 dark:border-divider-dark space-y-3">
       {/* Comments List */}
       {isLoading ? (
-        <div className="py-2 text-xs text-slate-400">Đang tải bình luận...</div>
+        <div className="py-2 text-xs text-orbi-muted dark:text-[#9A9086]">Đang tải bình luận...</div>
       ) : comments.length === 0 ? (
-        <div className="py-1 text-center text-xs text-slate-400">
+        <div className="py-1 text-center text-xs text-orbi-muted dark:text-[#9A9086]">
           Hãy là người đầu tiên bình luận về bài viết này.
         </div>
       ) : (
-        <div className="space-y-3 pt-1">
+        <div className="space-y-3">
           {comments.map((comment: CommentResponse) => (
             <CommentItem
               key={comment.id}
@@ -137,6 +116,27 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ postId }) => {
           ))}
         </div>
       )}
+
+      {/* Input box */}
+      <form onSubmit={handleSendTopComment} className="flex items-center gap-2 pt-1">
+        <Avatar src={currentUser?.avatarUrl} name={currentUser?.fullName || 'User'} size="sm" />
+        <div className="flex-1 relative">
+          <input
+            type="text"
+            value={inputText}
+            onChange={(e) => setInputText(e.target.value)}
+            placeholder="Viết bình luận công khai..."
+            className="w-full h-9 pl-4 pr-10 rounded-full bg-surface-light dark:bg-surface-dark text-xs text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/70 dark:placeholder-[#8E847A] border border-divider-light dark:border-divider-dark focus:outline-hidden focus:ring-2 focus:ring-fb-primary/30 focus:border-fb-primary/50"
+          />
+          <button
+            type="submit"
+            disabled={!inputText.trim() || createCommentMutation.isPending}
+            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-fb-primary hover:text-fb-primary-hover disabled:text-orbi-muted/40 transition-colors cursor-pointer"
+          >
+            <Send className="w-4 h-4" />
+          </button>
+        </div>
+      </form>
 
       {/* Delete Comment Confirm Modal */}
       <ConfirmModal

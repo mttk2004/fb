@@ -169,7 +169,7 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
       <button
         type="button"
         onClick={() => navigate(`/login?redirect=${encodeURIComponent(window.location.pathname)}`)}
-        className={`px-4 py-2 rounded-lg bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer ${className}`}
+        className={`px-4 py-2 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer ${className}`}
         title="Đăng nhập để kết bạn"
       >
         <UserPlus className="w-3.5 h-3.5" />
@@ -180,7 +180,7 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
 
   if (isLoading) {
     return (
-      <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 text-xs ${className}`}>
+      <div className={`flex items-center gap-2 px-3.5 py-2 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted text-xs ${className}`}>
         <Loader2 className="w-4 h-4 animate-spin" />
         <span>Đang kiểm tra...</span>
       </div>
@@ -194,15 +194,15 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
         <button
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
           disabled={isPendingAction}
-          className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm"
+          className="px-4 py-2 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light dark:border-divider-dark hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover text-orbi-ink dark:text-[#F5F1EB] font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
         >
           {isPendingAction ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
           ) : (
-            <UserCheck className="w-3.5 h-3.5 text-fb-primary" />
+            <UserCheck className="w-3.5 h-3.5 text-[#3C6753] dark:text-[#6EC299]" />
           )}
           <span>Bạn bè</span>
-          <ChevronDown className="w-3.5 h-3.5 text-slate-500 ml-0.5" />
+          <ChevronDown className="w-3.5 h-3.5 text-orbi-muted ml-0.5" />
         </button>
 
         {isDropdownOpen && (
@@ -211,7 +211,7 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
               className="fixed inset-0 z-20"
               onClick={() => setIsDropdownOpen(false)}
             />
-            <div className="absolute right-0 mt-1 w-52 bg-surface-light dark:bg-surface-dark rounded-xl shadow-xl border border-divider-light/80 dark:border-divider-dark py-1.5 z-30 animate-in fade-in zoom-in-95 duration-100 text-xs">
+            <div className="absolute right-0 mt-1.5 w-52 bg-surface-light dark:bg-surface-dark rounded-2xl shadow-popover border border-divider-light dark:border-divider-dark p-1.5 z-30 animate-scale-in text-xs">
               <button
                 onClick={() => {
                   setIsDropdownOpen(false);
@@ -221,7 +221,7 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
                     description: `Bạn có chắc chắn muốn hủy kết bạn với ${targetUserName}? Hai người sẽ không còn nhìn thấy bài viết riêng tư dành cho bạn bè của nhau.`,
                   });
                 }}
-                className="w-full px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 text-red-600 dark:text-red-400 font-medium transition-colors"
+                className="w-full px-3 py-2 rounded-xl text-left hover:bg-[#FFDAD6]/60 dark:hover:bg-rose-950/30 flex items-center gap-2 text-[#93000A] dark:text-rose-300 font-semibold transition-colors cursor-pointer"
               >
                 <UserMinus className="w-4 h-4" />
                 <span>Hủy kết bạn</span>
@@ -236,9 +236,9 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
                     description: `${targetUserName} sẽ không thể xem bài viết của bạn, không thể tìm thấy trang cá nhân hoặc gửi lời mời kết bạn cho bạn nữa.`,
                   });
                 }}
-                className="w-full px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 text-slate-700 dark:text-slate-300 transition-colors"
+                className="w-full px-3 py-2 rounded-xl text-left hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark flex items-center gap-2 text-orbi-ink dark:text-[#E7E3D9] transition-colors cursor-pointer"
               >
-                <Ban className="w-4 h-4 text-slate-500" />
+                <Ban className="w-4 h-4 text-orbi-muted" />
                 <span>Chặn người dùng</span>
               </button>
             </div>
@@ -270,15 +270,15 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
         <button
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
           disabled={isPendingAction}
-          className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm"
+          className="px-4 py-2 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light dark:border-divider-dark hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover text-orbi-ink dark:text-[#F5F1EB] font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
         >
           {isPendingAction ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
           ) : (
-            <Clock className="w-3.5 h-3.5 text-amber-500" />
+            <Clock className="w-3.5 h-3.5 text-fb-primary" />
           )}
           <span>Đã gửi lời mời</span>
-          <ChevronDown className="w-3.5 h-3.5 text-slate-400 ml-0.5" />
+          <ChevronDown className="w-3.5 h-3.5 text-orbi-muted ml-0.5" />
         </button>
 
         {isDropdownOpen && (
@@ -287,13 +287,13 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
               className="fixed inset-0 z-20"
               onClick={() => setIsDropdownOpen(false)}
             />
-            <div className="absolute right-0 mt-1 w-48 bg-surface-light dark:bg-surface-dark rounded-xl shadow-xl border border-divider-light/80 dark:border-divider-dark py-1.5 z-30 animate-in fade-in zoom-in-95 duration-100 text-xs">
+            <div className="absolute right-0 mt-1.5 w-48 bg-surface-light dark:bg-surface-dark rounded-2xl shadow-popover border border-divider-light dark:border-divider-dark p-1.5 z-30 animate-scale-in text-xs">
               <button
                 onClick={() => {
                   setIsDropdownOpen(false);
                   cancelRequestMutation.mutate();
                 }}
-                className="w-full px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 text-red-600 dark:text-red-400 font-medium transition-colors"
+                className="w-full px-3 py-2 rounded-xl text-left hover:bg-[#FFDAD6]/60 dark:hover:bg-rose-950/30 flex items-center gap-2 text-[#93000A] dark:text-rose-300 font-semibold transition-colors cursor-pointer"
               >
                 <UserX className="w-4 h-4" />
                 <span>Hủy lời mời</span>
@@ -312,7 +312,7 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
         <button
           onClick={() => acceptRequestMutation.mutate()}
           disabled={isPendingAction}
-          className="px-4 py-2 rounded-lg bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm"
+          className="px-4 py-2 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
         >
           {acceptRequestMutation.isPending ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -325,7 +325,7 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
         <button
           onClick={() => rejectRequestMutation.mutate()}
           disabled={isPendingAction}
-          className="px-3.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs flex items-center gap-1.5 transition-colors"
+          className="px-4 py-2 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light dark:border-divider-dark hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover text-orbi-ink dark:text-[#E7E3D9] font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
         >
           {rejectRequestMutation.isPending ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -349,12 +349,12 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
         <button
           onClick={() => unblockMutation.mutate()}
           disabled={isPendingAction}
-          className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm"
+          className="px-4 py-2 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light dark:border-divider-dark hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover text-orbi-ink dark:text-[#E7E3D9] font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
         >
           {unblockMutation.isPending ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
           ) : (
-            <Unlock className="w-3.5 h-3.5 text-amber-500" />
+            <Unlock className="w-3.5 h-3.5 text-fb-primary" />
           )}
           <span>Bỏ chặn</span>
         </button>
@@ -373,7 +373,7 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
       <button
         onClick={() => sendRequestMutation.mutate()}
         disabled={isPendingAction}
-        className="px-4 py-2 rounded-lg bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm"
+        className="px-4 py-2 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
       >
         {sendRequestMutation.isPending ? (
           <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -386,7 +386,7 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
       <div className="relative">
         <button
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-          className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors shadow-sm"
+          className="p-2 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light dark:border-divider-dark hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover text-orbi-ink dark:text-[#E7E3D9] transition-colors cursor-pointer"
           title="Tùy chọn khác"
         >
           <MoreHorizontal className="w-4 h-4" />
@@ -398,7 +398,7 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
               className="fixed inset-0 z-20"
               onClick={() => setIsDropdownOpen(false)}
             />
-            <div className="absolute right-0 mt-1 w-44 bg-surface-light dark:bg-surface-dark rounded-xl shadow-xl border border-divider-light/80 dark:border-divider-dark py-1.5 z-30 text-xs">
+            <div className="absolute right-0 mt-1.5 w-44 bg-surface-light dark:bg-surface-dark rounded-2xl shadow-popover border border-divider-light dark:border-divider-dark p-1.5 z-30 text-xs">
               <button
                 onClick={() => {
                   setIsDropdownOpen(false);
@@ -408,7 +408,7 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
                     description: `Họ sẽ không thể gửi tin nhắn hoặc xem trang cá nhân của bạn.`,
                   });
                 }}
-                className="w-full px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 text-red-600 dark:text-red-400 font-medium transition-colors"
+                className="w-full px-3 py-2 rounded-xl text-left hover:bg-[#FFDAD6]/60 dark:hover:bg-rose-950/30 flex items-center gap-2 text-[#93000A] dark:text-rose-300 font-semibold transition-colors cursor-pointer"
               >
                 <Ban className="w-4 h-4" />
                 <span>Chặn người dùng</span>
@@ -468,7 +468,7 @@ const ConfirmActionModal: React.FC<ConfirmActionModalProps> = ({
             type="button"
             onClick={onClose}
             disabled={isLoading}
-            className="px-4 py-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold transition-colors"
+            className="px-4 py-2 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light dark:border-divider-dark text-orbi-ink dark:text-[#E7E3D9] font-semibold transition-colors"
           >
             Hủy
           </button>
@@ -476,9 +476,9 @@ const ConfirmActionModal: React.FC<ConfirmActionModalProps> = ({
             type="button"
             onClick={onConfirm}
             disabled={isLoading}
-            className={`px-4 py-2 rounded-lg text-white font-semibold flex items-center gap-1.5 transition-colors shadow-sm ${
+            className={`px-4 py-2 rounded-full text-white font-semibold flex items-center gap-1.5 transition-colors shadow-xs ${
               isDanger
-                ? 'bg-red-600 hover:bg-red-700'
+                ? 'bg-[#93000A] hover:bg-[#7A0008]'
                 : 'bg-fb-primary hover:bg-fb-primary-hover'
             }`}
           >

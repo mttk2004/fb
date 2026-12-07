@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate, Routes, Route, Navigate } from 'react-router-dom';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { Toaster, toast } from 'sonner';
+import { toast } from 'sonner';
+import { AppToaster } from '@/components/ui/AppToaster';
 import { ShieldCheck, RefreshCw } from 'lucide-react';
 import { TopNavbar } from '@/components/layout/TopNavbar';
 import { LeftSidebar } from '@/components/layout/LeftSidebar';
@@ -149,8 +150,8 @@ export const App: React.FC = () => {
   const isGuestRoot = !isAuthenticated && location.pathname === '/';
   if (isAuthRoute || isGuestRoot) {
     return (
-      <div className="min-h-screen bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-        <Toaster position="bottom-left" richColors />
+      <div className="min-h-screen bg-main-light dark:bg-main-dark text-orbi-ink dark:text-[#F5F1EB]">
+        <AppToaster />
         <Routes>
           <Route element={<AuthLayout />}>
             <Route path="/" element={<LoginPage />} />
@@ -177,22 +178,27 @@ export const App: React.FC = () => {
           <Route
             path="/"
             element={
-              <div className="py-6 px-4 max-w-2xl mx-auto space-y-4">
+              <div className="py-6 px-4 max-w-2xl mx-auto space-y-5">
                 {/* Moderator Notice Banner */}
-                <div className="p-3.5 rounded-xl bg-indigo-50/90 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 flex items-center justify-between gap-3 text-xs text-indigo-900 dark:text-indigo-200 shadow-xs animate-fade-in">
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
-                    <span>
-                      <strong>Chế độ Giám sát:</strong> Đang xem Bảng tin cộng đồng (Chỉ đọc & Kiểm duyệt).
-                    </span>
+                <div className="p-4 rounded-2xl bg-[#D6EFFA]/75 dark:bg-sky-950/40 border border-[#B0DDF0] dark:border-sky-800/60 flex flex-wrap items-center justify-between gap-3 text-xs text-[#003547] dark:text-sky-100 animate-fade-in">
+                  <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                    <ShieldCheck className="w-4.5 h-4.5 text-[#003547] dark:text-sky-300 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-display font-bold text-sm text-[#003547] dark:text-sky-100">
+                        Chế độ Giám sát (Read-only Monitor)
+                      </p>
+                      <p className="text-xs text-[#003547]/80 dark:text-sky-200/80 mt-0.5">
+                        Đang xem Bảng tin cộng đồng ở chế độ chỉ đọc &amp; kiểm duyệt.
+                      </p>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       onClick={() => {
                         refetchFeed();
                         toast.success('Đã làm mới bảng tin');
                       }}
-                      className="text-indigo-600 dark:text-indigo-400 hover:underline text-xs flex items-center gap-1 cursor-pointer font-medium"
+                      className="px-3.5 py-1.5 rounded-full bg-surface-light dark:bg-surface-dark border border-divider-light dark:border-divider-dark text-orbi-ink dark:text-[#F5F1EB] hover:bg-orbi-oat text-xs flex items-center gap-1.5 cursor-pointer font-semibold transition-colors"
                       title="Tải lại bài viết mới nhất"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
@@ -200,9 +206,9 @@ export const App: React.FC = () => {
                     </button>
                     <button
                       onClick={() => navigate('/admin')}
-                      className="font-bold underline hover:text-indigo-600 dark:hover:text-indigo-300 shrink-0 cursor-pointer text-xs"
+                      className="px-3.5 py-1.5 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold shrink-0 cursor-pointer text-xs transition-colors"
                     >
-                      Về Bảng điều khiển
+                      Bảng điều khiển
                     </button>
                   </div>
                 </div>
@@ -215,7 +221,7 @@ export const App: React.FC = () => {
                       <PostCardSkeleton />
                     </div>
                   ) : posts.length === 0 ? (
-                    <div className="p-12 text-center bg-surface-light dark:bg-surface-dark rounded-2xl border border-divider-light/60 dark:border-divider-dark text-slate-500 text-sm shadow-card">
+                    <div className="p-12 text-center bg-surface-light dark:bg-surface-dark rounded-2xl border border-divider-light dark:border-divider-dark text-orbi-muted dark:text-[#9A9086] text-sm shadow-card">
                       Chưa có bài viết nào trên bảng tin.
                     </div>
                   ) : (
@@ -269,6 +275,16 @@ export const App: React.FC = () => {
             }
           />
 
+          {/* Change Password View cho Admin */}
+          <Route
+            path="/change-password"
+            element={
+              <div className="py-6 px-4 max-w-2xl mx-auto">
+                <ChangePasswordPage />
+              </div>
+            }
+          />
+
           {/* Mọi route người dùng thường khác đều tự động chuyển hướng về trang Admin */}
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Routes>
@@ -277,11 +293,8 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-main-light dark:bg-main-dark flex flex-col text-slate-900 dark:text-slate-100">
-      <Toaster position="bottom-left" richColors />
-
-      {/* Gateway Connection Health Bar */}
-      <GatewayStatusBanner />
+    <div className="min-h-screen bg-main-light dark:bg-main-dark flex flex-col text-orbi-ink dark:text-[#F5F1EB]">
+      <AppToaster />
 
       {/* 56px Sticky Top Navbar */}
       <TopNavbar
@@ -294,7 +307,7 @@ export const App: React.FC = () => {
       />
 
       {/* Main Container - 3 Column Layout for authenticated, centered for guest public pages */}
-      <div className={`flex-1 flex max-w-7xl mx-auto w-full pb-16 md:pb-6 ${
+      <div className={`flex-1 flex max-w-[1360px] mx-auto w-full px-3 sm:px-5 pb-16 md:pb-8 gap-5 ${
         isAuthenticated ? 'justify-between' : 'justify-center'
       }`}>
         {/* Left Sidebar (chỉ hiển thị khi đã đăng nhập) */}
@@ -306,7 +319,7 @@ export const App: React.FC = () => {
         )}
 
         {/* Center Content Area */}
-        <main className={`flex-1 w-full px-2 sm:px-4 py-4 space-y-4 min-w-0 ${
+        <main className={`flex-1 w-full py-5 space-y-4 min-w-0 ${
           isAuthenticated ? 'max-w-[680px]' : 'max-w-4xl'
         }`}>
           <Routes>
@@ -326,11 +339,11 @@ export const App: React.FC = () => {
                           <PostCardSkeleton />
                         </div>
                       ) : posts.length === 0 ? (
-                        <div className="p-12 text-center bg-surface-light dark:bg-surface-dark rounded-2xl border border-divider-light/60 dark:border-divider-dark space-y-2 shadow-card">
-                          <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                        <div className="p-12 text-center bg-surface-light dark:bg-surface-dark rounded-2xl border border-divider-light dark:border-divider-dark space-y-2 shadow-card">
+                          <p className="font-display text-base font-bold text-orbi-ink dark:text-[#F5F1EB]">
                             Chưa có bài viết nào trên bảng tin
                           </p>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                          <p className="text-xs text-orbi-muted dark:text-[#9A9086]">
                             Hãy chia sẻ suy nghĩ đầu tiên của bạn hoặc kết bạn để xem thêm nội dung mới!
                           </p>
                         </div>
@@ -438,6 +451,11 @@ export const App: React.FC = () => {
 
         {/* Right Sidebar (chỉ hiển thị khi đã đăng nhập) */}
         {isAuthenticated && <RightSidebar />}
+      </div>
+
+      {/* Gateway Connection Health Bar (Footer) */}
+      <div className="pb-14 md:pb-0">
+        <GatewayStatusBanner />
       </div>
 
       {/* Mobile Bottom Navigation (chỉ hiển thị khi đã đăng nhập) */}

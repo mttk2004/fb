@@ -71,21 +71,30 @@ export const RightSidebar: React.FC = () => {
   if (!isAuthenticated) return null;
 
   return (
-    <aside className="w-68 xl:w-80 hidden lg:block shrink-0 sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto p-3 space-y-5">
-      {/* Pending Requests Widget */}
+    <aside className="w-72 xl:w-80 hidden lg:block shrink-0 sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto py-5 pl-2 space-y-4">
+      {/* Pending Requests Card */}
       {pendingRequests.length > 0 && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider">
-            <span>Lời mời kết bạn ({pendingRequests.length})</span>
+        <div className="p-4 rounded-2xl bg-surface-light dark:bg-surface-dark border border-divider-light dark:border-divider-dark shadow-card space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="font-display text-sm font-bold text-orbi-ink dark:text-[#F5F1EB]">
+              Lời mời kết bạn
+            </h3>
+            <button
+              type="button"
+              onClick={() => navigate('/friends')}
+              className="text-xs font-semibold text-fb-primary hover:underline cursor-pointer"
+            >
+              Xem tất cả
+            </button>
           </div>
 
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {pendingRequests.map((req: FriendResponse) => {
               const isVerified = Boolean(req.friend.isVerified);
               return (
                 <div
                   key={req.friendshipId}
-                  className="p-3 rounded-xl bg-surface-light dark:bg-surface-dark border border-divider-light/60 dark:border-divider-dark space-y-2 shadow-card"
+                  className="space-y-2.5 pt-2 first:pt-0 border-t first:border-t-0 border-divider-light/60 dark:border-divider-dark"
                 >
                   <div
                     onClick={() => navigate(`/profile/${req.friend.username || req.friend.id}`)}
@@ -93,13 +102,13 @@ export const RightSidebar: React.FC = () => {
                   >
                     <Avatar src={req.friend.avatarUrl} name={req.friend.fullName} size="md" isVerified={isVerified} />
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate group-hover:underline flex items-center gap-1">
-                        <span className={cn('truncate', isVerified && 'font-bold text-slate-900 dark:text-white')}>
+                      <p className="font-semibold text-sm text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">
+                        <span className={cn('truncate', isVerified && 'font-bold')}>
                           {req.friend.fullName}
                         </span>
                         {isVerified && <VerifiedBadge isVerified={true} size="xs" />}
                       </p>
-                      <div onClick={(e) => e.stopPropagation()} className="text-xs">
+                      <div onClick={(e) => e.stopPropagation()} className="text-xs text-orbi-muted dark:text-[#9A9086]">
                         <MutualFriendsHover
                           targetUserId={req.friend.id}
                           targetUsername={req.friend.username}
@@ -109,17 +118,17 @@ export const RightSidebar: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 pt-1">
+                  <div className="flex items-center gap-2">
                     <button
                       onClick={() => acceptMutation.mutate(req.friend.id)}
-                      className="flex-1 py-1.5 px-3 rounded-lg bg-fb-primary hover:bg-fb-primary-hover text-white text-xs font-semibold flex items-center justify-center gap-1 transition-colors"
+                      className="flex-1 py-1.5 px-3 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
                     >
                       <Check className="w-3.5 h-3.5" />
                       Xác nhận
                     </button>
                     <button
                       onClick={() => rejectMutation.mutate(req.friend.id)}
-                      className="flex-1 py-1.5 px-3 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1 transition-colors"
+                      className="flex-1 py-1.5 px-3 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light/80 dark:border-divider-dark hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover text-orbi-ink dark:text-[#E7E3D9] text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                       Xóa
@@ -132,20 +141,22 @@ export const RightSidebar: React.FC = () => {
         </div>
       )}
 
-      {/* Friend Suggestions */}
+      {/* Friend Suggestions Card */}
       {suggestions.length > 0 && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider">
-            <span>Những người bạn có thể biết</span>
+        <div className="p-4 rounded-2xl bg-surface-light dark:bg-surface-dark border border-divider-light dark:border-divider-dark shadow-card space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="font-display text-sm font-bold text-orbi-ink dark:text-[#F5F1EB]">
+              Gợi ý kết bạn
+            </h3>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {suggestions.slice(0, 3).map((sug: FriendResponse) => {
               const isVerified = Boolean(sug.friend.isVerified);
               return (
                 <div
                   key={sug.friend.id}
-                  className="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-slate-200/50 dark:hover:bg-slate-800 transition-colors"
+                  className="flex items-center justify-between gap-2 py-1"
                 >
                   <div
                     onClick={() => navigate(`/profile/${sug.friend.username || sug.friend.id}`)}
@@ -153,13 +164,13 @@ export const RightSidebar: React.FC = () => {
                   >
                     <Avatar src={sug.friend.avatarUrl} name={sug.friend.fullName} size="sm" isVerified={isVerified} />
                     <div className="min-w-0">
-                      <p className="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate group-hover:underline flex items-center gap-1">
-                        <span className={cn('truncate', isVerified && 'font-bold text-slate-900 dark:text-white')}>
+                      <p className="font-semibold text-xs text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">
+                        <span className={cn('truncate', isVerified && 'font-bold')}>
                           {sug.friend.fullName}
                         </span>
                         {isVerified && <VerifiedBadge isVerified={true} size="xs" />}
                       </p>
-                      <div onClick={(e) => e.stopPropagation()} className="text-caption">
+                      <div onClick={(e) => e.stopPropagation()} className="text-caption text-orbi-muted dark:text-[#9A9086]">
                         <MutualFriendsHover
                           targetUserId={sug.friend.id}
                           targetUsername={sug.friend.username}
@@ -170,7 +181,7 @@ export const RightSidebar: React.FC = () => {
                   </div>
                   <button
                     onClick={() => sendRequestMutation.mutate(sug.friend.id)}
-                    className="px-2.5 py-1 rounded-md bg-fb-primary/10 hover:bg-fb-primary text-fb-primary hover:text-white text-xs font-medium flex items-center gap-1 transition-colors shrink-0"
+                    className="px-3 py-1.5 rounded-full bg-[#D8EDE1] dark:bg-[#1F372B] hover:bg-[#3C6753] text-[#1E4634] dark:text-[#A9D7BE] hover:text-white text-xs font-semibold flex items-center gap-1 transition-colors shrink-0 cursor-pointer"
                   >
                     <UserPlus className="w-3 h-3" />
                     Kết bạn
@@ -182,10 +193,15 @@ export const RightSidebar: React.FC = () => {
         </div>
       )}
 
-      {/* Online Contacts list */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider">
-          <span>Người liên hệ ({contacts.length})</span>
+      {/* Online Contacts Card */}
+      <div className="p-4 rounded-2xl bg-surface-light dark:bg-surface-dark border border-divider-light dark:border-divider-dark shadow-card space-y-2.5">
+        <div className="flex items-center justify-between">
+          <h3 className="font-display text-sm font-bold text-orbi-ink dark:text-[#F5F1EB]">
+            Người liên hệ
+          </h3>
+          <span className="font-mono text-[11px] text-orbi-muted dark:text-[#9A9086]">
+            {contacts.length} bạn bè
+          </span>
         </div>
 
         <div className="space-y-1">
@@ -193,7 +209,7 @@ export const RightSidebar: React.FC = () => {
             <div
               key={c.friendshipId}
               onClick={() => navigate(`/profile/${c.friend.username || c.friend.id}`)}
-              className="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-200/50 dark:hover:bg-slate-800 transition-colors cursor-pointer group"
+              className="flex items-center gap-3 p-1.5 -mx-1.5 rounded-xl hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark transition-colors cursor-pointer group"
             >
               <Avatar
                 src={c.friend.avatarUrl}
@@ -202,7 +218,7 @@ export const RightSidebar: React.FC = () => {
                 isOnline
                 isVerified={c.friend.isVerified}
               />
-              <span className="text-sm font-medium text-slate-800 dark:text-slate-200 truncate group-hover:underline flex items-center gap-1 flex-1 min-w-0">
+              <span className="text-xs font-semibold text-orbi-ink dark:text-[#E7E3D9] truncate group-hover:text-fb-primary transition-colors flex items-center gap-1 flex-1 min-w-0">
                 <span className="truncate">{c.friend.fullName}</span>
                 <VerifiedBadge isVerified={c.friend.isVerified} size="xs" />
               </span>
@@ -216,7 +232,7 @@ export const RightSidebar: React.FC = () => {
                     avatarUrl: c.friend.avatarUrl ?? undefined,
                   });
                 }}
-                className="opacity-0 group-hover:opacity-100 p-1.5 rounded-full text-slate-400 hover:text-fb-primary hover:bg-fb-primary/10 transition-all shrink-0"
+                className="opacity-0 group-hover:opacity-100 p-1.5 rounded-full text-orbi-muted hover:text-fb-primary hover:bg-fb-primary/10 transition-all shrink-0 cursor-pointer"
                 title={`Nhắn tin cho ${c.friend.fullName}`}
               >
                 <MessageCircle className="w-4 h-4" />

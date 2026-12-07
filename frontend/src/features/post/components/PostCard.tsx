@@ -138,27 +138,27 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
       case PostVisibility.FRIENDS_ONLY:
         return (
           <span title="Bạn bè">
-            <Users className="w-3 h-3 text-slate-400" />
+            <Users className="w-3 h-3 text-orbi-muted dark:text-[#9A9086]" />
           </span>
         );
       case PostVisibility.PRIVATE:
         return (
           <span title="Chỉ mình tôi">
-            <Lock className="w-3 h-3 text-slate-400" />
+            <Lock className="w-3 h-3 text-orbi-muted dark:text-[#9A9086]" />
           </span>
         );
       case PostVisibility.PUBLIC:
       default:
         return (
           <span title="Công khai">
-            <Globe className="w-3 h-3 text-slate-400" />
+            <Globe className="w-3 h-3 text-orbi-muted dark:text-[#9A9086]" />
           </span>
         );
     }
   };
 
   return (
-    <article className="bg-surface-light dark:bg-surface-dark rounded-2xl shadow-card hover:shadow-md/40 border border-divider-light/60 dark:border-divider-dark/80 p-4 space-y-3 transition-shadow">
+    <article className="bg-surface-light dark:bg-surface-dark rounded-2xl shadow-card border border-divider-light dark:border-divider-dark p-5 space-y-3.5 transition-colors">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div
@@ -172,13 +172,13 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
             isVerified={post.author?.isVerified}
           />
           <div>
-            <h3 className="font-semibold text-sm text-slate-900 dark:text-slate-100 group-hover:underline leading-tight flex items-center gap-1.5">
-              <span className={post.author?.isVerified ? 'font-bold text-slate-900 dark:text-white' : ''}>
+            <h3 className="font-display font-semibold text-sm text-orbi-ink dark:text-[#F5F1EB] group-hover:text-fb-primary transition-colors leading-tight flex items-center gap-1.5">
+              <span className={post.author?.isVerified ? 'font-bold' : ''}>
                 {authorName}
               </span>
               {post.author?.isVerified && <VerifiedBadge size="sm" />}
             </h3>
-            <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-0.5">
+            <div className="flex items-center gap-1.5 text-xs text-orbi-muted dark:text-[#9A9086] mt-0.5">
               <span
                 title={formatFullDateTime(post.createdAt)}
                 className="cursor-pointer hover:underline"
@@ -197,7 +197,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               aria-label="Tùy chọn bài viết"
-              className="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition-colors cursor-pointer"
+              className="p-1.5 rounded-full hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark text-orbi-muted dark:text-[#9A9086] transition-colors cursor-pointer"
             >
               <MoreHorizontal className="w-5 h-5" />
             </button>
@@ -211,24 +211,24 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
                     setIsPrivacySubmenu(false);
                   }}
                 />
-                <div className="absolute right-0 top-full mt-1 w-56 rounded-lg bg-surface-light dark:bg-surface-dark shadow-popover border border-divider-light/60 dark:border-divider-dark py-1 z-20 animate-scale-in text-xs">
+                <div className="absolute right-0 top-full mt-1.5 w-60 rounded-2xl bg-surface-light dark:bg-surface-dark shadow-popover border border-divider-light dark:border-divider-dark p-1.5 z-20 animate-scale-in text-xs">
                   {!isPrivacySubmenu ? (
                     <>
                       {isAuthor && (
                         <>
                           <button
                             onClick={() => setIsPrivacySubmenu(true)}
-                            className="w-full flex items-center justify-between px-3 py-2 font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition-colors cursor-pointer"
+                            className="w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium text-orbi-ink dark:text-[#E7E3D9] hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark text-left transition-colors cursor-pointer"
                           >
                             <div className="flex items-center gap-2">
-                              <Shield className="w-4 h-4 text-slate-500" />
+                              <Shield className="w-4 h-4 text-orbi-muted dark:text-[#9A9086]" />
                               <span>Đổi quyền riêng tư</span>
                             </div>
-                            <span className="text-slate-400">
+                            <span>
                               {getVisibilityIcon(post.visibility)}
                             </span>
                           </button>
-                          <div className="h-px bg-divider-light/60 dark:bg-divider-dark my-1" />
+                          <div className="h-px bg-divider-light/80 dark:bg-divider-dark my-1" />
                         </>
                       )}
                       <button
@@ -236,7 +236,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
                           setIsMenuOpen(false);
                           setIsDeleteModalOpen(true);
                         }}
-                        className="w-full flex items-center gap-2 px-3 py-2 font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 text-left transition-colors cursor-pointer"
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl font-semibold text-[#93000A] dark:text-rose-300 hover:bg-[#FFDAD6]/60 dark:hover:bg-rose-950/30 text-left transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                         <span>{isAdmin && !isAuthor ? 'Xóa bài viết (Quản trị viên)' : 'Xóa bài viết'}</span>
@@ -244,7 +244,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
                     </>
                   ) : (
                     <div className="space-y-1">
-                      <div className="px-3 py-1 text-caption font-semibold text-slate-400 flex items-center justify-between border-b border-divider-light/60 dark:border-divider-dark pb-1 mb-1">
+                      <div className="px-3 py-1.5 text-caption font-semibold text-orbi-muted dark:text-[#9A9086] flex items-center justify-between border-b border-divider-light/80 dark:border-divider-dark mb-1">
                         <span>Ai có thể xem bài viết?</span>
                         <button
                           onClick={() => setIsPrivacySubmenu(false)}
@@ -257,15 +257,15 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
                       <button
                         onClick={() => updatePrivacyMutation.mutate(PostVisibility.PUBLIC)}
                         disabled={updatePrivacyMutation.isPending}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors ${
-                          post.visibility === PostVisibility.PUBLIC ? 'font-semibold text-fb-primary' : 'text-slate-700 dark:text-slate-200'
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark transition-colors ${
+                          post.visibility === PostVisibility.PUBLIC ? 'font-semibold text-fb-primary' : 'text-orbi-ink dark:text-[#E7E3D9]'
                         }`}
                       >
                         <div className="flex items-center gap-2">
-                          <Globe className="w-4 h-4 text-slate-500" />
+                          <Globe className="w-4 h-4 text-orbi-muted" />
                           <div>
                             <p>Công khai</p>
-                            <p className="text-micro text-slate-400 font-normal">Bất kỳ ai trên Facebook Mini</p>
+                            <p className="text-micro text-orbi-muted/80 font-normal">Bất kỳ ai trên Orbi</p>
                           </div>
                         </div>
                         {post.visibility === PostVisibility.PUBLIC && <Check className="w-4 h-4 text-fb-primary" />}
@@ -274,15 +274,15 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
                       <button
                         onClick={() => updatePrivacyMutation.mutate(PostVisibility.FRIENDS_ONLY)}
                         disabled={updatePrivacyMutation.isPending}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors ${
-                          post.visibility === PostVisibility.FRIENDS_ONLY ? 'font-semibold text-fb-primary' : 'text-slate-700 dark:text-slate-200'
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark transition-colors ${
+                          post.visibility === PostVisibility.FRIENDS_ONLY ? 'font-semibold text-fb-primary' : 'text-orbi-ink dark:text-[#E7E3D9]'
                         }`}
                       >
                         <div className="flex items-center gap-2">
-                          <Users className="w-4 h-4 text-slate-500" />
+                          <Users className="w-4 h-4 text-orbi-muted" />
                           <div>
                             <p>Bạn bè</p>
-                            <p className="text-micro text-slate-400 font-normal">Chỉ bạn bè của bạn</p>
+                            <p className="text-micro text-orbi-muted/80 font-normal">Chỉ bạn bè của bạn</p>
                           </div>
                         </div>
                         {post.visibility === PostVisibility.FRIENDS_ONLY && <Check className="w-4 h-4 text-fb-primary" />}
@@ -291,15 +291,15 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
                       <button
                         onClick={() => updatePrivacyMutation.mutate(PostVisibility.PRIVATE)}
                         disabled={updatePrivacyMutation.isPending}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors ${
-                          post.visibility === PostVisibility.PRIVATE ? 'font-semibold text-fb-primary' : 'text-slate-700 dark:text-slate-200'
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark transition-colors ${
+                          post.visibility === PostVisibility.PRIVATE ? 'font-semibold text-fb-primary' : 'text-orbi-ink dark:text-[#E7E3D9]'
                         }`}
                       >
                         <div className="flex items-center gap-2">
-                          <Lock className="w-4 h-4 text-slate-500" />
+                          <Lock className="w-4 h-4 text-orbi-muted" />
                           <div>
                             <p>Chỉ mình tôi</p>
-                            <p className="text-micro text-slate-400 font-normal">Chỉ riêng bạn có thể xem</p>
+                            <p className="text-micro text-orbi-muted/80 font-normal">Chỉ riêng bạn có thể xem</p>
                           </div>
                         </div>
                         {post.visibility === PostVisibility.PRIVATE && <Check className="w-4 h-4 text-fb-primary" />}
@@ -315,7 +315,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
 
       {/* Post Text Content */}
       {post.content && (
-        <p className="text-sm text-slate-900 dark:text-slate-100 leading-relaxed whitespace-pre-wrap break-words">
+        <p className="text-[14.5px] text-orbi-ink dark:text-[#F5F1EB] leading-relaxed whitespace-pre-wrap break-words">
           <RichTextContent text={post.content} />
         </p>
       )}
@@ -326,60 +326,66 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
       )}
 
       {/* Stats Bar */}
-      <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
-        <div className="flex items-center gap-1.5">
-          {likesCountLocally > 0 && (
-            <button
-              onClick={() => setIsLikesModalOpen(true)}
-              className="flex items-center gap-1.5 hover:underline focus:outline-hidden cursor-pointer"
-            >
-              <div className="w-4 h-4 rounded-full bg-fb-primary text-white flex items-center justify-center">
-                <ThumbsUp className="w-2.5 h-2.5 fill-white" />
-              </div>
-              <span>{likesCountLocally}</span>
-            </button>
-          )}
+      {(likesCountLocally > 0 || post.commentsCount > 0) && (
+        <div className="flex items-center justify-between text-xs text-orbi-muted dark:text-[#9A9086] pt-0.5">
+          <div className="flex items-center gap-1.5">
+            {likesCountLocally > 0 && (
+              <button
+                onClick={() => setIsLikesModalOpen(true)}
+                className="flex items-center gap-1.5 font-semibold text-fb-primary hover:underline focus:outline-hidden cursor-pointer"
+              >
+                <span className="w-4 h-4 rounded-full bg-fb-primary text-white flex items-center justify-center">
+                  <ThumbsUp className="w-2.5 h-2.5 fill-white" />
+                </span>
+                <span>{likesCountLocally}</span>
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-3">
+            {post.commentsCount > 0 && (
+              <button
+                onClick={() => setShowComments(!showComments)}
+                className="hover:underline font-medium cursor-pointer"
+              >
+                {post.commentsCount} bình luận
+              </button>
+            )}
+          </div>
         </div>
+      )}
 
-        <div className="flex items-center gap-3">
-          {post.commentsCount > 0 && (
-            <button
-              onClick={() => setShowComments(!showComments)}
-              className="hover:underline"
-            >
-              {post.commentsCount} bình luận
-            </button>
-          )}
+      {/* Pill Action Bar: Like / Comment / Share */}
+      <div className="flex items-center justify-between gap-2 pt-2 border-t border-divider-light/60 dark:border-divider-dark">
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleLikeClick}
+            className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              isLikedLocally
+                ? 'bg-fb-primary/15 text-fb-primary dark:bg-fb-primary/25 dark:text-[#F29A79]'
+                : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#E7E3D9] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
+            }`}
+          >
+            <ThumbsUp
+              className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                isLikedLocally ? 'fill-fb-primary dark:fill-[#F29A79]' : ''
+              } ${isLikePopping ? 'scale-125 -rotate-12' : 'scale-100'}`}
+            />
+            <span>Thích</span>
+          </button>
+
+          <button
+            onClick={() => setShowComments(!showComments)}
+            className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              showComments
+                ? 'bg-orbi-oat-hover dark:bg-orbi-oat-dark-hover text-orbi-ink dark:text-[#F5F1EB]'
+                : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#E7E3D9] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
+            }`}
+          >
+            <MessageCircle className="w-3.5 h-3.5" />
+            <span>Bình luận</span>
+          </button>
         </div>
-      </div>
-
-      <div className="h-px bg-divider-light/40 dark:bg-divider-dark" />
-
-      {/* Action Bar: Like / Comment / Share */}
-      <div className="flex items-center justify-around py-0.5">
-        <button
-          onClick={handleLikeClick}
-          className={`flex-1 flex items-center justify-center gap-2 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-            isLikedLocally
-              ? 'text-fb-primary hover:bg-fb-primary-soft'
-              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-          }`}
-        >
-          <ThumbsUp
-            className={`w-4 h-4 transition-transform duration-200 ${
-              isLikedLocally ? 'fill-fb-primary' : ''
-            } ${isLikePopping ? 'scale-125 -rotate-12' : 'scale-100'}`}
-          />
-          <span>Thích</span>
-        </button>
-
-        <button
-          onClick={() => setShowComments(!showComments)}
-          className="flex-1 flex items-center justify-center gap-2 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition-colors"
-        >
-          <MessageCircle className="w-4 h-4" />
-          <span>Bình luận</span>
-        </button>
 
         <button
           onClick={() => {
@@ -387,9 +393,9 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
             navigator.clipboard.writeText(postUrl);
             toast.success('Đã sao chép liên kết bài viết');
           }}
-          className="flex-1 flex items-center justify-center gap-2 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition-colors"
+          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-orbi-muted dark:text-[#B5ABA1] hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark hover:text-orbi-ink dark:hover:text-[#F5F1EB] text-xs font-semibold transition-colors cursor-pointer"
         >
-          <Share2 className="w-4 h-4" />
+          <Share2 className="w-3.5 h-3.5" />
           <span>Chia sẻ</span>
         </button>
       </div>
@@ -403,7 +409,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
         onClose={() => setIsDeleteModalOpen(false)}
         onConfirm={() => deletePostMutation.mutate()}
         title="Xóa bài viết?"
-        message="Bạn có chắc chắn muốn xóa bài viết này không? Bài viết và toàn bộ ảnh, tương tác liên quan sẽ bị xóa vĩnh viễn khỏi Facebook Mini."
+        message="Bạn có chắc chắn muốn xóa bài viết này không? Bài viết và toàn bộ ảnh, tương tác liên quan sẽ bị xóa vĩnh viễn."
         confirmText="Xóa bài viết"
         cancelText="Hủy"
         isLoading={deletePostMutation.isPending}

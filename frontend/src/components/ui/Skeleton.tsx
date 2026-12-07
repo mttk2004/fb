@@ -5,7 +5,7 @@ export const Skeleton: React.FC<{ className?: string }> = ({ className }) => {
   return (
     <div
       className={cn(
-        'animate-pulse rounded bg-slate-200 dark:bg-slate-700/70',
+        'animate-pulse rounded-lg bg-orbi-oat dark:bg-orbi-oat-dark',
         className
       )}
     />

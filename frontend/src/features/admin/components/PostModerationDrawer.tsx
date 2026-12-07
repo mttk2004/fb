@@ -115,24 +115,24 @@ export const PostModerationDrawer: React.FC<PostModerationDrawerProps> = ({
       {/* Backdrop */}
       <div
         onClick={onClose}
-        className="absolute inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity cursor-pointer"
+        className="absolute inset-0 bg-[#1F1B18]/45 backdrop-blur-xs transition-opacity cursor-pointer"
       />
 
       {/* Slide-over Sheet */}
       <div className="absolute inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
-        <div className="w-screen max-w-2xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col animate-slide-in-right">
+        <div className="w-screen max-w-2xl bg-surface-light dark:bg-surface-dark border-l border-divider-light dark:border-divider-dark shadow-modal flex flex-col animate-slide-in-right">
           {/* Header */}
-          <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between bg-slate-50/60 dark:bg-slate-900/60">
+          <div className="px-6 py-4 border-b border-divider-light dark:border-divider-dark flex items-center justify-between bg-orbi-oat/50 dark:bg-orbi-oat-dark/50">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-full bg-fb-primary/12 text-fb-primary flex items-center justify-center">
                 <FileText className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-tight">
-                  Chi tiết Bài viết & Kiểm duyệt Bình luận
+                <h3 className="font-display text-sm font-bold text-orbi-ink dark:text-[#F5F1EB] leading-tight">
+                  Chi tiết Bài viết &amp; Kiểm duyệt Bình luận
                 </h3>
-                <p className="text-[11px] text-slate-400">
-                  ID: {post.id.slice(0, 8)}... • {new Date(post.createdAt).toLocaleDateString('vi-VN')}
+                <p className="font-mono text-[11px] text-orbi-muted dark:text-[#9A9086]">
+                  ID: {post.id.slice(0, 8)}... · {new Date(post.createdAt).toLocaleDateString('vi-VN')}
                 </p>
               </div>
             </div>
@@ -656,7 +656,7 @@ export const PostModerationDrawer: React.FC<PostModerationDrawerProps> = ({
           </div>
 
           {/* Drawer Footer */}
-          <div className="p-4 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex justify-end">
+          <div className="p-4 border-t border-divider-light dark:border-divider-dark bg-orbi-oat/50 dark:bg-orbi-oat-dark/50 flex justify-end">
             <Button variant="outline" size="sm" onClick={onClose} className="text-xs">
               Đóng panel
             </Button>

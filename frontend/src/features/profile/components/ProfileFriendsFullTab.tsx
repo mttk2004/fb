@@ -73,17 +73,17 @@ export const ProfileFriendsFullTab: React.FC<ProfileFriendsFullTabProps> = ({
   );
 
   return (
-    <div className="bg-surface-light dark:bg-surface-dark rounded-xl p-5 shadow-card border border-divider-light/60 dark:border-divider-dark space-y-4">
+    <div className="bg-surface-light dark:bg-surface-dark rounded-2xl p-5 shadow-card border border-divider-light dark:border-divider-dark space-y-4">
       {/* Header Tabs & Search */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-divider-light/60 dark:border-divider-dark pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-divider-light/80 dark:border-divider-dark pb-3">
         {/* Sub-tabs */}
         <div className="flex items-center gap-2">
           <button
             onClick={() => setActiveSubTab('all')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors ${
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
               activeSubTab === 'all'
                 ? 'bg-fb-primary text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted dark:text-[#B5ABA1] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
             }`}
           >
             <Users className="w-3.5 h-3.5" />
@@ -93,13 +93,13 @@ export const ProfileFriendsFullTab: React.FC<ProfileFriendsFullTabProps> = ({
           {!isMyProfile && mutualCount > 0 && (
             <button
               onClick={() => setActiveSubTab('mutual')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                 activeSubTab === 'mutual'
-                  ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs ring-2 ring-blue-300 dark:ring-blue-800'
-                  : 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50'
+                  ? 'bg-[#3C6753] text-white shadow-xs'
+                  : 'bg-[#D8EDE1] dark:bg-[#1F372B] text-[#1E4634] dark:text-[#A9D7BE] hover:opacity-90'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              <Sparkles className="w-3.5 h-3.5" />
               <span>Bạn chung ({mutualCount})</span>
             </button>
           )}
@@ -107,22 +107,22 @@ export const ProfileFriendsFullTab: React.FC<ProfileFriendsFullTabProps> = ({
 
         {/* Search input */}
         <div className="relative w-full sm:w-64">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-orbi-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm kiếm bạn bè..."
-            className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border-none text-xs text-slate-900 dark:text-slate-100 focus:ring-1 focus:ring-fb-primary"
+            className="w-full pl-9 pr-3 py-1.5 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light dark:border-divider-dark text-xs text-orbi-ink dark:text-[#F5F1EB] focus:outline-hidden focus:ring-2 focus:ring-fb-primary/25"
           />
         </div>
       </div>
 
       {/* Banner dành cho khách vãng lai */}
       {!currentUser && (
-        <div className="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2.5 text-blue-800 dark:text-blue-200">
-            <Users className="w-4 h-4 text-fb-primary shrink-0" />
+        <div className="p-3.5 rounded-2xl bg-[#D6EFFA]/70 dark:bg-sky-950/40 border border-[#B0DDF0] dark:border-sky-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2.5 text-[#003547] dark:text-sky-100">
+            <Users className="w-4 h-4 shrink-0" />
             <span>
               Đăng nhập để xem bạn chung và kết nối với bạn bè của <strong>{targetUserName}</strong>.
             </span>
@@ -130,7 +130,7 @@ export const ProfileFriendsFullTab: React.FC<ProfileFriendsFullTabProps> = ({
           <button
             type="button"
             onClick={() => navigate(`/login?redirect=${encodeURIComponent(window.location.pathname)}`)}
-            className="px-3 py-1.5 rounded-lg bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shrink-0 self-start sm:self-auto cursor-pointer"
+            className="px-3.5 py-1.5 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shrink-0 self-start sm:self-auto cursor-pointer"
           >
             <LogIn className="w-3.5 h-3.5" />
             <span>Đăng nhập ngay</span>
@@ -140,8 +140,8 @@ export const ProfileFriendsFullTab: React.FC<ProfileFriendsFullTabProps> = ({
 
       {/* Hiển thị banner highlight nếu đang ở tab Bạn chung */}
       {activeSubTab === 'mutual' && (
-        <div className="p-3 rounded-xl bg-gradient-to-r from-blue-500/10 via-indigo-500/10 to-purple-500/10 border border-blue-300/40 dark:border-blue-700/40 flex items-center gap-2.5 text-xs text-blue-800 dark:text-blue-200">
-          <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
+        <div className="p-3 rounded-2xl bg-[#D8EDE1]/60 dark:bg-[#1F372B]/50 border border-[#3C6753]/25 flex items-center gap-2.5 text-xs text-[#1E4634] dark:text-[#A9D7BE]">
+          <Sparkles className="w-4 h-4 shrink-0" />
           <span>
             Dưới đây là <strong>{mutualCount} người bạn chung</strong> giữa bạn và{' '}
             <strong>{targetUserName}</strong>.
@@ -151,12 +151,12 @@ export const ProfileFriendsFullTab: React.FC<ProfileFriendsFullTabProps> = ({
 
       {/* Grid danh sách bạn bè */}
       {isLoading ? (
-        <div className="p-12 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
+        <div className="p-12 text-center text-xs text-orbi-muted flex items-center justify-center gap-2">
           <Loader2 className="w-4 h-4 animate-spin" />
           <span>Đang tải danh sách bạn bè...</span>
         </div>
       ) : filteredList.length === 0 ? (
-        <div className="p-8 text-center text-xs text-slate-500 bg-slate-50 dark:bg-slate-900/40 rounded-xl">
+        <div className="p-8 text-center text-xs text-orbi-muted bg-orbi-oat/50 dark:bg-orbi-oat-dark/40 rounded-2xl">
           {searchQuery
             ? 'Không tìm thấy bạn bè nào khớp với từ khóa tìm kiếm.'
             : activeSubTab === 'mutual'
@@ -169,7 +169,7 @@ export const ProfileFriendsFullTab: React.FC<ProfileFriendsFullTabProps> = ({
             <div
               key={friend.userId}
               onClick={() => navigate(`/profile/${friend.username || friend.userId}`)}
-              className="flex items-center justify-between p-3 rounded-xl bg-slate-50/70 dark:bg-slate-900/40 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-divider-light/60 dark:border-divider-dark cursor-pointer transition-all group"
+              className="flex items-center justify-between p-3.5 rounded-2xl bg-main-light/70 dark:bg-orbi-oat-dark/40 hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark border border-divider-light/80 dark:border-divider-dark cursor-pointer transition-all group"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <Avatar
@@ -180,19 +180,19 @@ export const ProfileFriendsFullTab: React.FC<ProfileFriendsFullTabProps> = ({
                   className="transition-all shrink-0"
                 />
                 <div className="min-w-0">
-                  <p className="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">
+                  <p className="font-semibold text-xs text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">
                     <span className="truncate">{friend.displayName}</span>
                     <VerifiedBadge isVerified={friend.isVerified} size="xs" />
                   </p>
-                  <p className="text-caption text-slate-400 truncate">
+                  <p className="text-caption text-orbi-muted dark:text-[#9A9086] truncate">
                     Xem trang cá nhân
                   </p>
                 </div>
               </div>
 
               <div className="shrink-0 pl-2">
-                <span className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 text-caption font-medium text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex items-center gap-1 shadow-2xs">
-                  <UserCheck className="w-3 h-3 text-fb-primary" />
+                <span className="px-2.5 py-1 rounded-full bg-surface-light dark:bg-surface-dark text-caption font-semibold text-orbi-muted dark:text-[#B5ABA1] border border-divider-light dark:border-divider-dark flex items-center gap-1">
+                  <UserCheck className="w-3 h-3 text-[#3C6753] dark:text-[#6EC299]" />
                   <span>Bạn bè</span>
                 </span>
               </div>

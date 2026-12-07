@@ -23,15 +23,19 @@
 
 body {
   margin: 0;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: 'Commissioner', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+h1, h2, h3, .font-display {
+  font-family: 'Bricolage Grotesque', 'Commissioner', 'Inter', sans-serif;
+}
+
 /* Custom scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
@@ -39,12 +43,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(150, 150, 150, 0.3);
+  background: rgba(125, 115, 106, 0.3);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(150, 150, 150, 0.5);
+  background: rgba(125, 115, 106, 0.5);
 }
 
 @keyframes fadeIn {
@@ -90,14 +94,155 @@ body {
 }
 
 .animate-neon-spin {
-  animation: neonSpin 3s linear infinite;
+  animation: neonSpin 3.4s linear infinite;
   will-change: transform;
 }
 
+/* Luminous warm editorial aura glow for Orbi Verified avatars */
+.verified-aura-sm {
+  filter: drop-shadow(0 0 2.5px rgba(217, 119, 6, 0.55)) drop-shadow(0 0 5px rgba(151, 51, 17, 0.35));
+}
+
+.verified-aura-lg {
+  filter: drop-shadow(0 0 5px rgba(217, 119, 6, 0.6)) drop-shadow(0 0 11px rgba(151, 51, 17, 0.4));
+}
+
 .neon-glow-sm {
-  filter: drop-shadow(0 0 2px rgba(0, 240, 255, 0.55)) drop-shadow(0 0 4.5px rgba(255, 0, 128, 0.35));
+  filter: drop-shadow(0 0 2px rgba(217, 119, 6, 0.55)) drop-shadow(0 0 4.5px rgba(151, 51, 17, 0.35));
 }
 
 .neon-glow-lg {
-  filter: drop-shadow(0 0 5px rgba(0, 240, 255, 0.6)) drop-shadow(0 0 10px rgba(255, 0, 128, 0.4));
+  filter: drop-shadow(0 0 5px rgba(217, 119, 6, 0.6)) drop-shadow(0 0 10px rgba(151, 51, 17, 0.4));
+}
+
+/* Synchronized Sonner Toast Theme (Warm Oat-Linen Light & Espresso Dark) */
+[data-sonner-toast].orbi-toast {
+  font-family: 'Commissioner', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #FFFFFF;
+  color: #1F1B18;
+  border: 1px solid #DDD6CB;
+  border-radius: 16px;
+  padding: 13px 16px;
+  box-shadow: 0 10px 28px rgba(31, 27, 24, 0.12), 0 2px 6px rgba(31, 27, 24, 0.05);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.dark [data-sonner-toast].orbi-toast {
+  background: #211D1A;
+  color: #F5F1EB;
+  border-color: #38312B;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+[data-sonner-toast].orbi-toast[data-type="success"] {
+  background: #F4FAF6;
+  border-color: #B7DEC8;
+  color: #1E4634;
+}
+
+[data-sonner-toast].orbi-toast[data-type="success"] [data-icon] {
+  color: #3C6753;
+}
+
+.dark [data-sonner-toast].orbi-toast[data-type="success"] {
+  background: #1A2821;
+  border-color: #2D4D3D;
+  color: #C7E8D5;
+}
+
+.dark [data-sonner-toast].orbi-toast[data-type="success"] [data-icon] {
+  color: #6EC299;
+}
+
+[data-sonner-toast].orbi-toast[data-type="error"] {
+  background: #FFF4F3;
+  border-color: #F4C0BA;
+  color: #93000A;
+}
+
+[data-sonner-toast].orbi-toast[data-type="error"] [data-icon] {
+  color: #B42318;
+}
+
+.dark [data-sonner-toast].orbi-toast[data-type="error"] {
+  background: #2B1A1A;
+  border-color: #5C282B;
+  color: #FECACA;
+}
+
+.dark [data-sonner-toast].orbi-toast[data-type="error"] [data-icon] {
+  color: #F87171;
+}
+
+[data-sonner-toast].orbi-toast[data-type="info"] {
+  background: #F2F9FD;
+  border-color: #B0DDF0;
+  color: #003547;
+}
+
+[data-sonner-toast].orbi-toast[data-type="info"] [data-icon] {
+  color: #0369A1;
+}
+
+.dark [data-sonner-toast].orbi-toast[data-type="info"] {
+  background: #17242C;
+  border-color: #26485C;
+  color: #CBEAFB;
+}
+
+.dark [data-sonner-toast].orbi-toast[data-type="info"] [data-icon] {
+  color: #7DD3FC;
+}
+
+[data-sonner-toast].orbi-toast[data-type="warning"] {
+  background: #FDF7F0;
+  border-color: #E8C7AC;
+  color: #7E2A0E;
+}
+
+[data-sonner-toast].orbi-toast[data-type="warning"] [data-icon] {
+  color: #973311;
+}
+
+.dark [data-sonner-toast].orbi-toast[data-type="warning"] {
+  background: #2A1F18;
+  border-color: #573824;
+  color: #F7D4BC;
+}
+
+.dark [data-sonner-toast].orbi-toast[data-type="warning"] [data-icon] {
+  color: #F29A79;
+}
+
+[data-sonner-toast] .orbi-toast-title {
+  font-weight: 600;
+}
+
+[data-sonner-toast] .orbi-toast-description {
+  opacity: 0.85;
+  font-size: 12px;
+}
+
+[data-sonner-toast] .orbi-toast-close {
+  background: #EFECE4;
+  border-color: #DDD6CB;
+  color: #574E47;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+[data-sonner-toast] .orbi-toast-close:hover {
+  background: #E7E3D9;
+  color: #1F1B18;
+}
+
+.dark [data-sonner-toast] .orbi-toast-close {
+  background: #2B2622;
+  border-color: #38312B;
+  color: #B5ABA1;
+}
+
+.dark [data-sonner-toast] .orbi-toast-close:hover {
+  background: #352F2A;
+  color: #F5F1EB;
 }

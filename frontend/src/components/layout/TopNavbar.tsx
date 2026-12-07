@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
+import { OrbiLogo } from '@/components/ui/OrbiLogo';
 import { VerifiedBadgeModal } from '@/features/payment/components/VerifiedBadgeModal';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 import { useThemeStore } from '@/features/theme/useThemeStore';
@@ -30,7 +31,7 @@ import { chatApi } from '@/features/chat/api/chatApi';
 import { friendApi } from '@/features/friendship/api/friendApi';
 import { authApi } from '@/features/auth/api/authApi';
 import { searchApi, UserSearchResult } from '@/features/search/api/searchApi';
-import { formatRelativeTime, cn } from '@/lib/utils';
+import { formatRelativeTime, formatFullDateTime, cn } from '@/lib/utils';
 
 interface TopNavbarProps {
   activeTab: 'feed' | 'friends' | 'profile' | 'none';
@@ -53,6 +54,25 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isVerifiedModalOpen, setIsVerifiedModalOpen] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isUserMenuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+        setIsUserMenuOpen(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsUserMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleEscape);
+    };
+  }, [isUserMenuOpen]);
 
   const handleLogout = async () => {
     setIsUserMenuOpen(false);
@@ -156,24 +176,19 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 h-14 bg-surface-light dark:bg-surface-dark border-b border-divider-light/60 dark:border-divider-dark px-4 shadow-xs">
-      <div className="max-w-7xl mx-auto h-full flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 h-14 bg-surface-light dark:bg-surface-dark border-b border-divider-light dark:border-divider-dark px-4">
+      <div className="max-w-[1360px] mx-auto h-full flex items-center justify-between gap-4">
         {/* Left: Brand Logo & Search */}
-        <div className="flex items-center gap-6 lg:gap-8">
+        <div className="flex items-center gap-4 lg:gap-6 flex-1 max-w-md min-w-0">
           <div
             onClick={() => setActiveTab('feed')}
-            className="flex items-center gap-2.5 cursor-pointer select-none shrink-0 group"
+            className="flex items-center cursor-pointer select-none shrink-0 group"
           >
-            <div className="w-10 h-10 rounded-full bg-fb-primary text-white flex items-center justify-center font-black text-[32px] leading-none pt-1 pr-0.5 shadow-sm group-hover:brightness-105 transition-all">
-              f
-            </div>
-            <span className="font-bold text-xl tracking-tight text-fb-primary hidden sm:inline">
-              facebook<span className="text-slate-700 dark:text-slate-200 text-sm font-medium ml-1">mini</span>
-            </span>
+            <OrbiLogo size="sm" />
           </div>
 
-          <div className="relative hidden md:block w-72 lg:w-96">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <div className="relative hidden md:block flex-1 max-w-xs">
+            <Search className="w-4 h-4 text-orbi-muted dark:text-[#9A9086] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               ref={searchInputRef}
               type="text"
@@ -187,17 +202,17 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                 }
               }}
               placeholder="Tìm kiếm người dùng hoặc bài viết..."
-              className="w-full h-9 pl-9 pr-14 rounded-full bg-slate-100 dark:bg-slate-800 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 border-none focus:outline-hidden focus:ring-2 focus:ring-fb-primary/40 transition-all"
+              className="w-full h-9 pl-9 pr-14 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark text-xs text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/75 dark:placeholder-[#9A9086] border border-divider-light dark:border-divider-dark focus:outline-hidden focus:ring-2 focus:ring-fb-primary/30 focus:border-fb-primary/50 transition-all"
             />
             {searchQuery ? (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-orbi-muted hover:text-orbi-ink dark:hover:text-[#F5F1EB]"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             ) : (
-              <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 hidden lg:inline-flex items-center gap-0.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 px-1.5 py-0.5 text-[10px] font-medium text-slate-400">
+              <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 hidden lg:inline-flex items-center gap-0.5 rounded-md border border-divider-light dark:border-divider-dark bg-surface-light dark:bg-surface-dark px-1.5 py-0.5 text-[10px] font-mono font-medium text-orbi-muted dark:text-[#B5ABA1]">
                 Ctrl K
               </kbd>
             )}
@@ -209,16 +224,16 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                   className="fixed inset-0 z-40"
                   onClick={() => setIsSearchFocused(false)}
                 />
-                <div className="absolute left-0 top-full mt-1.5 w-90 sm:w-96 bg-surface-light dark:bg-surface-dark rounded-xl shadow-popover border border-divider-light/60 dark:border-divider-dark p-2 z-50 max-h-96 overflow-y-auto">
+                <div className="absolute left-0 top-full mt-2 w-90 sm:w-96 bg-surface-light dark:bg-surface-dark rounded-2xl shadow-popover border border-divider-light dark:border-divider-dark p-2.5 z-50 max-h-96 overflow-y-auto animate-scale-in">
                   {/* Search tab switcher */}
-                  <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg mb-2">
+                  <div className="flex items-center gap-1 p-1 bg-orbi-oat dark:bg-orbi-oat-dark rounded-full mb-2 border border-divider-light/60 dark:border-divider-dark">
                     <button
                       type="button"
                       onClick={() => setSearchTab('users')}
-                      className={`flex-1 py-1 text-xs font-semibold rounded-md transition-colors ${
+                      className={`flex-1 py-1 text-xs font-semibold rounded-full transition-colors ${
                         searchTab === 'users'
-                          ? 'bg-white dark:bg-slate-700 text-fb-primary shadow-xs'
-                          : 'text-slate-600 dark:text-slate-400'
+                          ? 'bg-surface-light dark:bg-surface-dark text-fb-primary shadow-xs'
+                          : 'text-orbi-muted dark:text-[#B5ABA1]'
                       }`}
                     >
                       Mọi người ({uniqueSearchResults.length})
@@ -226,10 +241,10 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                     <button
                       type="button"
                       onClick={() => setSearchTab('posts')}
-                      className={`flex-1 py-1 text-xs font-semibold rounded-md transition-colors ${
+                      className={`flex-1 py-1 text-xs font-semibold rounded-full transition-colors ${
                         searchTab === 'posts'
-                          ? 'bg-white dark:bg-slate-700 text-fb-primary shadow-xs'
-                          : 'text-slate-600 dark:text-slate-400'
+                          ? 'bg-surface-light dark:bg-surface-dark text-fb-primary shadow-xs'
+                          : 'text-orbi-muted dark:text-[#B5ABA1]'
                       }`}
                     >
                       Bài viết ({postSearchResults.length})
@@ -238,7 +253,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
 
                   {searchTab === 'users' ? (
                     uniqueSearchResults.length === 0 ? (
-                      <div className="p-4 text-center text-xs text-slate-400">
+                      <div className="p-4 text-center text-xs text-orbi-muted dark:text-[#9A9086]">
                         Không tìm thấy người dùng nào phù hợp.
                       </div>
                     ) : (
@@ -246,24 +261,24 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                         <div
                           key={user.id || user.userId}
                           onClick={() => handleUserClick(user.username || user.userId || user.id)}
-                          className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+                          className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark cursor-pointer transition-colors"
                         >
                           <Avatar src={user.avatarUrl} name={user.fullName || user.username} size="sm" isVerified={Boolean(user.isVerified)} />
                           <div className="min-w-0 flex-1">
-                            <p className="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate flex items-center gap-1">
-                              <span className={cn('truncate', Boolean(user.isVerified) && 'font-bold text-slate-900 dark:text-white')}>
+                            <p className="font-semibold text-xs text-orbi-ink dark:text-[#F5F1EB] truncate flex items-center gap-1">
+                              <span className={cn('truncate', Boolean(user.isVerified) && 'font-bold')}>
                                 {user.fullName || user.username}
                               </span>
                               {Boolean(user.isVerified) && <VerifiedBadge size="sm" />}
                             </p>
-                            <p className="text-micro text-slate-500 truncate">@{user.username}</p>
+                            <p className="text-micro text-orbi-muted dark:text-[#9A9086] truncate">@{user.username}</p>
                           </div>
                         </div>
                       ))
                     )
                   ) : (
                     postSearchResults.length === 0 ? (
-                      <div className="p-4 text-center text-xs text-slate-400">
+                      <div className="p-4 text-center text-xs text-orbi-muted dark:text-[#9A9086]">
                         Không tìm thấy bài viết nào phù hợp.
                       </div>
                     ) : (
@@ -271,17 +286,20 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                         <div
                           key={post.id}
                           onClick={() => handlePostClick(post.id)}
-                          className="flex items-start gap-2.5 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+                          className="flex items-start gap-2.5 p-2 rounded-xl hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark cursor-pointer transition-colors"
                         >
-                          <div className="p-2 rounded-lg bg-fb-primary/10 text-fb-primary shrink-0 mt-0.5">
+                          <div className="p-2 rounded-xl bg-fb-primary/10 text-fb-primary shrink-0 mt-0.5">
                             <FileText className="w-4 h-4" />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="text-xs text-slate-900 dark:text-slate-100 line-clamp-2 leading-relaxed">
+                            <p className="text-xs text-orbi-ink dark:text-[#F5F1EB] line-clamp-2 leading-relaxed">
                               {post.content}
                             </p>
                             {post.createdAt && (
-                              <p className="text-micro text-slate-400 mt-0.5">
+                              <p
+                                title={formatFullDateTime(post.createdAt)}
+                                className="text-micro text-orbi-muted dark:text-[#9A9086] mt-0.5"
+                              >
                                 {formatRelativeTime(post.createdAt)}
                               </p>
                             )}
@@ -292,14 +310,14 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                   )}
 
                   {/* View all results button */}
-                  <div className="pt-2 mt-2 border-t border-divider-light/60 dark:border-divider-dark">
+                  <div className="pt-2 mt-2 border-t border-divider-light/80 dark:border-divider-dark">
                     <button
                       type="button"
                       onClick={() => {
                         setIsSearchFocused(false);
                         navigate(`/search?q=${encodeURIComponent(debouncedQuery)}`);
                       }}
-                      className="w-full py-1.5 px-2 rounded-lg text-xs font-semibold text-fb-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full py-1.5 px-3 rounded-full text-xs font-semibold text-fb-primary hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Search className="w-3.5 h-3.5" />
                       <span>Xem tất cả kết quả cho "{debouncedQuery}"</span>
@@ -311,68 +329,59 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           </div>
         </div>
 
-        {/* Center: Main Navigation Tabs (chỉ hiển thị khi đã đăng nhập) */}
+        {/* Center: Pill Segmented Main Navigation Tabs (chỉ hiển thị khi đã đăng nhập) */}
         {isAuthenticated && (
-          <nav className="flex items-center h-full gap-1 sm:gap-2">
+          <nav className="hidden sm:flex items-center gap-1 p-1 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light dark:border-divider-dark">
             <button
               onClick={() => setActiveTab('feed')}
               title="Bảng tin"
-              className={`h-full px-5 sm:px-8 flex items-center justify-center relative transition-colors ${
+              className={`px-4 py-1.5 rounded-full flex items-center gap-2 text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === 'feed'
-                  ? 'text-fb-primary border-b-[3px] border-fb-primary font-semibold'
-                  : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg h-11 my-auto'
+                  ? 'bg-surface-light dark:bg-surface-dark text-fb-primary border border-divider-light/70 dark:border-divider-dark shadow-xs'
+                  : 'text-orbi-muted dark:text-[#B5ABA1] hover:text-orbi-ink dark:hover:text-[#F5F1EB] border border-transparent'
               }`}
             >
-              <Home className="w-6 h-6" />
+              <Home className="w-4 h-4" />
+              <span>Bảng tin</span>
             </button>
 
             <button
               onClick={() => setActiveTab('friends')}
               title="Bạn bè"
-              className={`h-full px-5 sm:px-8 flex items-center justify-center relative transition-colors ${
+              className={`px-4 py-1.5 rounded-full flex items-center gap-2 text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === 'friends'
-                  ? 'text-fb-primary border-b-[3px] border-fb-primary font-semibold'
-                  : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg h-11 my-auto'
+                  ? 'bg-surface-light dark:bg-surface-dark text-fb-primary border border-divider-light/70 dark:border-divider-dark shadow-xs'
+                  : 'text-orbi-muted dark:text-[#B5ABA1] hover:text-orbi-ink dark:hover:text-[#F5F1EB] border border-transparent'
               }`}
             >
-              <div className="relative">
-                <Users className="w-6 h-6" />
-                {pendingFriendsCount > 0 && (
-                  <span className="absolute -top-1.5 -right-2 bg-red-500 text-white text-micro font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center">
-                    {pendingFriendsCount}
-                  </span>
-                )}
-              </div>
+              <Users className="w-4 h-4" />
+              <span>Bạn bè</span>
+              {pendingFriendsCount > 0 && (
+                <span className="bg-fb-primary text-white text-[11px] font-semibold rounded-full h-5 min-w-[20px] px-1.5 flex items-center justify-center">
+                  {pendingFriendsCount}
+                </span>
+              )}
             </button>
           </nav>
         )}
 
         {/* Right: Actions, Badges & Profile Menu */}
         <div className="flex items-center gap-2">
-          {/* Dark / Light Toggle */}
-          <button
-            onClick={toggleTheme}
-            aria-label="Chuyển chế độ sáng tối"
-            className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-colors cursor-pointer"
-          >
-            {theme === 'dark' ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
-          </button>
-
           {/* Chat Messages Button (chỉ hiển thị khi đã đăng nhập) */}
           {isAuthenticated && (
             <div className="relative">
               <button
                 onClick={() => setIsChatOpen(!isChatOpen)}
                 aria-label="Tin nhắn"
-                className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors relative cursor-pointer ${
+                className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors relative cursor-pointer ${
                   isChatOpen
                     ? 'bg-fb-primary text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+                    : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
                 }`}
               >
-                <MessageCircle className="w-5 h-5" />
+                <MessageCircle className="w-4.5 h-4.5" />
                 {unreadChatCount > 0 && !isChatOpen && (
-                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-micro font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 bg-fb-primary text-white text-[10px] font-semibold rounded-full h-4.5 min-w-[18px] px-1 flex items-center justify-center ring-2 ring-surface-light dark:ring-surface-dark">
                     {unreadChatCount}
                   </span>
                 )}
@@ -388,15 +397,15 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
               <button
                 onClick={() => setIsNotifOpen(!isNotifOpen)}
                 aria-label="Thông báo"
-                className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors relative cursor-pointer ${
+                className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors relative cursor-pointer ${
                   isNotifOpen
                     ? 'bg-fb-primary text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+                    : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
                 }`}
               >
-                <Bell className="w-5 h-5" />
+                <Bell className="w-4.5 h-4.5" />
                 {unreadNotifCount > 0 && !isNotifOpen && (
-                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-micro font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 bg-fb-primary text-white text-[10px] font-semibold rounded-full h-4.5 min-w-[18px] px-1 flex items-center justify-center ring-2 ring-surface-light dark:ring-surface-dark">
                     {unreadNotifCount}
                   </span>
                 )}
@@ -406,40 +415,52 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             </div>
           )}
 
+          {/* Dark / Light Toggle */}
+          <button
+            onClick={toggleTheme}
+            aria-label="Chuyển chế độ sáng tối"
+            className="w-9 h-9 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover flex items-center justify-center transition-colors cursor-pointer"
+          >
+            {theme === 'dark' ? <Sun className="w-4.5 h-4.5 text-amber-400" /> : <Moon className="w-4.5 h-4.5" />}
+          </button>
+
           {/* User Profile / Menu */}
           {isAuthenticated && currentUser ? (
-            <div className="relative">
+            <div ref={userMenuRef} className="relative">
               <button
                 onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                className="flex items-center gap-1.5 p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light dark:border-divider-dark hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover transition-colors cursor-pointer"
               >
-                <Avatar src={currentUser.avatarUrl} name={currentUser.fullName || currentUser.username} size="sm" isOnline isVerified={currentUser.isVerified} />
-                <ChevronDown className="w-3.5 h-3.5 text-slate-500 hidden sm:block" />
+                <Avatar src={currentUser.avatarUrl} name={currentUser.fullName || currentUser.username} size="xs" isOnline isVerified={currentUser.isVerified} />
+                <span className="text-xs font-semibold text-orbi-ink dark:text-[#F5F1EB] max-w-[96px] truncate hidden sm:inline">
+                  {(currentUser.fullName || currentUser.username).split(' ').slice(-1)[0]}
+                </span>
+                <ChevronDown className="w-3.5 h-3.5 text-orbi-muted dark:text-[#B5ABA1] hidden sm:block" />
               </button>
 
               {isUserMenuOpen && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setIsUserMenuOpen(false)} />
-                  <div className="absolute right-0 top-full mt-2 w-72 rounded-xl bg-surface-light dark:bg-surface-dark shadow-popover border border-divider-light/60 dark:border-divider-dark p-2 z-50 animate-scale-in">
+                  <div className="absolute right-0 top-full mt-2 w-72 rounded-2xl bg-surface-light dark:bg-surface-dark shadow-popover border border-divider-light dark:border-divider-dark p-2 z-50 animate-scale-in">
                     {/* User header */}
                     <div
                       onClick={() => {
                         handleUserClick(currentUser.username || currentUser.userId);
                         setIsUserMenuOpen(false);
                       }}
-                      className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+                      className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark cursor-pointer transition-colors"
                     >
                       <Avatar src={currentUser.avatarUrl} name={currentUser.fullName || currentUser.username} size="md" isVerified={currentUser.isVerified} />
                       <div className="min-w-0 flex-1">
-                        <p className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate flex items-center gap-1">
+                        <p className="font-semibold text-sm text-orbi-ink dark:text-[#F5F1EB] truncate flex items-center gap-1">
                           <span className="truncate">{currentUser.fullName || currentUser.username}</span>
                           {currentUser.isVerified && <VerifiedBadge size="sm" />}
                         </p>
-                        <p className="text-xs text-slate-500 truncate">@{currentUser.username}</p>
+                        <p className="text-xs text-orbi-muted dark:text-[#9A9086] truncate">@{currentUser.username}</p>
                       </div>
                     </div>
 
-                    <div className="h-px bg-divider-light/60 dark:bg-divider-dark my-1.5" />
+                    <div className="h-px bg-divider-light/80 dark:bg-divider-dark my-1.5" />
 
                     {!currentUser.isVerified && (
                       <button
@@ -447,13 +468,13 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                           setIsUserMenuOpen(false);
                           setIsVerifiedModalOpen(true);
                         }}
-                        className="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-fb-primary hover:bg-blue-50 dark:hover:bg-blue-950/30 rounded-lg transition-colors cursor-pointer mb-1"
+                        className="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-[#1E4634] dark:text-[#A9D7BE] bg-[#D8EDE1]/60 dark:bg-[#1F372B]/50 hover:bg-[#D8EDE1] dark:hover:bg-[#1F372B] rounded-xl transition-colors cursor-pointer mb-1"
                       >
                         <span className="flex items-center gap-2.5">
-                          <BadgeCheck className="w-4 h-4 fill-fb-primary text-white" />
+                          <BadgeCheck className="w-4 h-4 fill-[#3C6753] text-white" />
                           Đăng ký Tích Xanh
                         </span>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-bold">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] bg-surface-light dark:bg-surface-dark text-[#3C6753] dark:text-[#A9D7BE] font-bold">
                           Mới
                         </span>
                       </button>
@@ -464,9 +485,9 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                         handleUserClick(currentUser.username || currentUser.userId);
                         setIsUserMenuOpen(false);
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-orbi-ink dark:text-[#E7E3D9] hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark rounded-xl transition-colors"
                     >
-                      <UserIcon className="w-4 h-4" />
+                      <UserIcon className="w-4 h-4 text-orbi-muted dark:text-[#9A9086]" />
                       Xem trang cá nhân
                     </button>
 
@@ -475,9 +496,9 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                         setIsUserMenuOpen(false);
                         navigate('/change-password');
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-orbi-ink dark:text-[#E7E3D9] hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark rounded-xl transition-colors cursor-pointer"
                     >
-                      <KeyRound className="w-4 h-4" />
+                      <KeyRound className="w-4 h-4 text-orbi-muted dark:text-[#9A9086]" />
                       Đổi mật khẩu
                     </button>
 
@@ -486,15 +507,17 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                         setIsUserMenuOpen(false);
                         navigate('/settings/blocking');
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-orbi-ink dark:text-[#E7E3D9] hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark rounded-xl transition-colors cursor-pointer"
                     >
-                      <ShieldAlert className="w-4 h-4" />
+                      <ShieldAlert className="w-4 h-4 text-orbi-muted dark:text-[#9A9086]" />
                       Quản lý chặn
                     </button>
 
+                    <div className="h-px bg-divider-light/80 dark:bg-divider-dark my-1.5" />
+
                     <button
                       onClick={handleLogout}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-lg transition-colors cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#93000A] dark:text-rose-300 hover:bg-[#FFDAD6]/60 dark:hover:bg-rose-950/30 rounded-xl transition-colors cursor-pointer"
                     >
                       <LogOut className="w-4 h-4" />
                       Đăng xuất
@@ -508,14 +531,14 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
               <button
                 type="button"
                 onClick={onOpenAuthModal}
-                className="px-3.5 py-1.5 rounded-lg bg-fb-primary hover:bg-fb-primary-hover text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                className="px-4 py-1.5 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
               >
                 Đăng nhập
               </button>
               <button
                 type="button"
                 onClick={() => navigate('/register')}
-                className="hidden sm:inline-flex px-3.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
+                className="hidden sm:inline-flex px-4 py-1.5 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light dark:border-divider-dark hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover text-orbi-ink dark:text-[#F5F1EB] text-xs font-semibold transition-colors cursor-pointer"
               >
                 Đăng ký
               </button>

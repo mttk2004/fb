@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -40,11 +41,11 @@ export const Modal: React.FC<ModalProps> = ({
     xl: 'max-w-4xl',
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity animate-fade-in"
+        className="fixed inset-0 bg-[#1F1B18]/45 dark:bg-black/65 backdrop-blur-xs transition-opacity animate-fade-in"
         onClick={onClose}
       />
 
@@ -53,28 +54,29 @@ export const Modal: React.FC<ModalProps> = ({
         role="dialog"
         aria-modal="true"
         className={cn(
-          'relative w-full rounded-xl bg-surface-light dark:bg-surface-dark shadow-modal border border-divider-light/60 dark:border-divider-dark overflow-hidden z-10 animate-scale-in',
+          'relative w-full rounded-3xl bg-surface-light dark:bg-surface-dark shadow-modal border border-divider-light dark:border-divider-dark overflow-hidden z-10 animate-scale-in',
           maxWidthClasses[maxWidth]
         )}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3.5 border-b border-divider-light/60 dark:border-divider-dark">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-divider-light/80 dark:border-divider-dark">
           <div className="w-8" />
-          <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 text-center flex-1">
+          <h2 className="font-display text-lg font-bold text-orbi-ink dark:text-[#F5F1EB] text-center flex-1">
             {title}
           </h2>
           <button
             onClick={onClose}
             aria-label="Đóng cửa sổ"
-            className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted dark:text-[#B5ABA1] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover hover:text-orbi-ink dark:hover:text-[#F5F1EB] flex items-center justify-center transition-colors"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Content */}
         <div className="max-h-[85vh] overflow-y-auto">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

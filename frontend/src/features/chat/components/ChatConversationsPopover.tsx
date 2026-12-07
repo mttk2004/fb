@@ -8,7 +8,7 @@ import { useChatStore } from '@/features/chat/stores/useChatStore';
 import { Avatar } from '@/components/ui/Avatar';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
-import { formatRelativeTime } from '@/lib/utils';
+import { formatRelativeTime, formatFullDateTime } from '@/lib/utils';
 import { ConversationSummary, UserProfile } from '@/types';
 
 interface ChatConversationsPopoverProps {
@@ -77,34 +77,34 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
   return (
     <>
       <div className="fixed inset-0 z-40" onClick={onClose} />
-      <div className="absolute right-0 top-full mt-2 w-90 sm:w-96 rounded-xl bg-surface-light dark:bg-surface-dark shadow-popover border border-divider-light/60 dark:border-divider-dark z-50 overflow-hidden animate-scale-in">
+      <div className="absolute right-0 top-full mt-2 w-90 sm:w-96 rounded-2xl bg-surface-light dark:bg-surface-dark shadow-popover border border-divider-light dark:border-divider-dark z-50 overflow-hidden animate-scale-in">
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-divider-light/60 dark:border-divider-dark">
-          <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+        <div className="flex items-center justify-between px-4 py-3.5 border-b border-divider-light dark:border-divider-dark">
+          <h3 className="font-display text-base font-bold text-orbi-ink dark:text-[#F5F1EB] flex items-center gap-2">
             <MessageSquare className="w-4 h-4 text-fb-primary" />
             Đoạn chat
           </h3>
         </div>
 
         {/* List */}
-        <div className="max-h-[420px] overflow-y-auto divide-y divide-divider-light/30 dark:divide-divider-dark/40">
+        <div className="max-h-[420px] overflow-y-auto divide-y divide-divider-light/60 dark:divide-divider-dark">
           {isLoading ? (
             <div className="p-4 space-y-3">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="flex gap-3 animate-pulse">
-                  <div className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700" />
+                  <div className="w-10 h-10 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark" />
                   <div className="flex-1 space-y-2">
-                    <div className="h-3 bg-slate-200 dark:bg-slate-700 rounded w-3/4" />
-                    <div className="h-2 bg-slate-200 dark:bg-slate-700 rounded w-1/4" />
+                    <div className="h-3 bg-orbi-oat dark:bg-orbi-oat-dark rounded-full w-3/4" />
+                    <div className="h-2 bg-orbi-oat dark:bg-orbi-oat-dark rounded-full w-1/4" />
                   </div>
                 </div>
               ))}
             </div>
           ) : conversations.length === 0 ? (
-            <div className="py-12 text-center text-slate-500">
-              <MessageCircle className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600 mb-2" />
-              <p className="text-sm font-medium">Chưa có cuộc trò chuyện nào</p>
-              <p className="text-xs text-slate-400 mt-1">Truy cập trang cá nhân của bạn bè để bắt đầu nhắn tin</p>
+            <div className="py-12 text-center text-orbi-muted dark:text-[#9A9086]">
+              <MessageCircle className="w-10 h-10 mx-auto text-orbi-muted/35 mb-2" />
+              <p className="text-sm font-medium text-orbi-ink dark:text-[#F5F1EB]">Chưa có cuộc trò chuyện nào</p>
+              <p className="text-xs text-orbi-muted mt-1">Truy cập trang cá nhân của bạn bè để bắt đầu nhắn tin</p>
             </div>
           ) : (
             conversations.map((conv: ConversationSummary) => {
@@ -123,29 +123,32 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
                     });
                     onClose();
                   }}
-                  className={`group flex items-start gap-3 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer relative ${
-                    conv.unreadCount > 0 ? 'bg-blue-50/50 dark:bg-blue-950/20 font-semibold' : ''
+                  className={`group flex items-start gap-3 p-3.5 hover:bg-orbi-oat/60 dark:hover:bg-orbi-oat-dark/60 transition-colors cursor-pointer relative ${
+                    conv.unreadCount > 0 ? 'bg-fb-primary/[0.06] font-semibold' : ''
                   }`}
                 >
                   <Avatar src={avatarUrl || undefined} name={displayName} size="md" isVerified={profile?.isVerified} />
                   <div className="flex-1 min-w-0 pr-6">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1 min-w-0 pr-2">
-                        <h5 className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
+                        <h5 className="text-xs font-semibold text-orbi-ink dark:text-[#F5F1EB] truncate">
                           {displayName}
                         </h5>
                         <VerifiedBadge isVerified={profile?.isVerified} size="sm" />
                         {profile?.isActive === false && (
-                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400 font-medium shrink-0">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#FFDAD6] text-[#93000A] dark:bg-rose-950/60 dark:text-rose-300 font-medium shrink-0">
                             Bị khóa
                           </span>
                         )}
                       </div>
-                      <span className="text-micro text-slate-400 shrink-0">
+                      <span
+                        title={formatFullDateTime(conv.lastMessageAt)}
+                        className="text-micro text-orbi-muted dark:text-[#9A9086] shrink-0"
+                      >
                         {formatRelativeTime(conv.lastMessageAt)}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 truncate mt-0.5">
+                    <p className="text-xs text-orbi-muted dark:text-[#B5ABA1] truncate mt-0.5">
                       {conv.lastMessage}
                     </p>
                   </div>
@@ -155,7 +158,7 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
                     )}
                     <button
                       onClick={(e) => handleDeleteConversation(e, conv.otherUserId, displayName)}
-                      className="p-1.5 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-rose-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="p-1.5 rounded-full hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover text-orbi-muted hover:text-[#93000A] opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                       title="Xóa cuộc trò chuyện"
                     >
                       <Trash2 className="w-3.5 h-3.5" />

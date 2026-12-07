@@ -56,22 +56,22 @@ export const PostLikesModal: React.FC<PostLikesModalProps> = ({ postId, isOpen, 
               <div
                 key={user.id}
                 onClick={() => handleUserClick(user.id, user.username)}
-                className="py-2.5 flex items-center justify-between gap-3 cursor-pointer group hover:bg-slate-50 dark:hover:bg-slate-800/40 px-2 rounded-lg transition-colors"
+                className="py-2.5 flex items-center justify-between gap-3 cursor-pointer group hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark px-2.5 rounded-xl transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="relative">
                     <Avatar src={user.avatarUrl || undefined} name={user.displayName || user.fullName} size="md" isVerified={user.isVerified} />
-                    <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-fb-primary text-white flex items-center justify-center">
+                    <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-fb-primary text-white flex items-center justify-center ring-2 ring-surface-light dark:ring-surface-dark">
                       <ThumbsUp className="w-2.5 h-2.5" />
                     </span>
                   </div>
                   <div className="min-w-0">
-                    <p className="text-body-sm font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">
+                    <p className="text-body-sm font-semibold text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">
                       <span className="truncate">{user.displayName || user.fullName}</span>
                       <VerifiedBadge isVerified={user.isVerified} size="xs" />
                     </p>
                     {user.username && (
-                      <p className="text-micro text-slate-400 truncate">@{user.username}</p>
+                      <p className="text-micro text-orbi-muted dark:text-[#9A9086] truncate">@{user.username}</p>
                     )}
                   </div>
                 </div>

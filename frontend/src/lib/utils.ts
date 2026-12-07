@@ -8,6 +8,7 @@ export function cn(...inputs: ClassValue[]) {
 export function formatRelativeTime(dateString?: string): string {
   if (!dateString) return '';
   const date = new Date(dateString);
+  if (isNaN(date.getTime())) return '';
   const now = new Date();
   const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
 
@@ -16,21 +17,26 @@ export function formatRelativeTime(dateString?: string): string {
   }
   const diffInMinutes = Math.floor(diffInSeconds / 60);
   if (diffInMinutes < 60) {
-    return `${diffInMinutes} phút`;
+    return `${diffInMinutes} phút trước`;
   }
   const diffInHours = Math.floor(diffInMinutes / 60);
   if (diffInHours < 24) {
-    return `${diffInHours} giờ`;
+    return `${diffInHours} giờ trước`;
   }
   const diffInDays = Math.floor(diffInHours / 24);
   if (diffInDays < 7) {
-    return `${diffInDays} ngày`;
+    return `${diffInDays} ngày trước`;
   }
-  return date.toLocaleDateString('vi-VN', {
-    day: 'numeric',
-    month: 'numeric',
-    year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined,
-  });
+  const diffInWeeks = Math.floor(diffInDays / 7);
+  if (diffInDays < 30) {
+    return `${diffInWeeks} tuần trước`;
+  }
+  const diffInMonths = Math.floor(diffInDays / 30);
+  if (diffInDays < 365) {
+    return `${diffInMonths} tháng trước`;
+  }
+  const diffInYears = Math.floor(diffInDays / 365);
+  return `${diffInYears} năm trước`;
 }
 
 export function formatFullDateTime(dateString?: string): string {

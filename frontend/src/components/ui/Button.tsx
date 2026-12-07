@@ -29,21 +29,21 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      'inline-flex items-center justify-center font-semibold transition-colors duration-150 rounded-lg cursor-pointer select-none focus:outline-hidden disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none active:scale-[0.98] disabled:active:scale-100';
+      'inline-flex items-center justify-center font-semibold transition-all duration-150 rounded-full cursor-pointer select-none focus:outline-hidden disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none active:scale-[0.98] disabled:active:scale-100';
 
     const variants = {
       primary: 'bg-fb-primary text-white hover:bg-fb-primary-hover shadow-xs',
       secondary:
-        'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700',
-      danger: 'bg-rose-600 text-white hover:bg-rose-700 shadow-xs',
+        'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover border border-divider-light/80 dark:border-divider-dark',
+      danger: 'bg-[#93000A] text-white hover:bg-[#7A0008] shadow-xs',
       outline:
-        'border border-divider-light/80 dark:border-divider-dark bg-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800',
+        'border border-divider-light dark:border-divider-dark bg-surface-light dark:bg-surface-dark text-orbi-ink dark:text-[#F5F1EB] hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark',
       ghost:
-        'bg-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800',
+        'bg-transparent text-orbi-muted dark:text-[#B5ABA1] hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark',
     };
 
     const sizes = {
-      sm: 'text-xs px-3 py-1.5 gap-1.5',
+      sm: 'text-xs px-3.5 py-1.5 gap-1.5',
       md: 'text-xs px-4 py-2 gap-2',
       lg: 'text-sm px-5 py-2.5 gap-2',
       icon: 'p-2 rounded-full',

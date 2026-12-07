@@ -49,85 +49,85 @@ export const VerifiedBadgeModal: React.FC<VerifiedBadgeModalProps> = ({
       <div className="p-5 sm:p-6 space-y-5">
         {/* Header Branding */}
         <div className="text-center space-y-2">
-          <div className="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-blue-950/50 text-fb-primary flex items-center justify-center mx-auto border border-blue-200 dark:border-blue-900/60 shadow-xs">
-            <BadgeCheck className="w-8 h-8 fill-fb-primary text-white" />
+          <div className="w-14 h-14 rounded-full bg-[#D8EDE1] dark:bg-[#1F372B] text-[#3C6753] dark:text-[#6EC299] flex items-center justify-center mx-auto">
+            <BadgeCheck className="w-8 h-8 fill-[#3C6753] dark:fill-[#6EC299] text-white dark:text-[#171412]" />
           </div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 flex items-center justify-center gap-1.5">
-            Đăng ký Meta Verified
+          <h2 className="font-display text-xl font-bold text-orbi-ink dark:text-[#F5F1EB] flex items-center justify-center gap-1.5">
+            Đăng ký Tích Xanh Verified
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-            Khẳng định uy tín cá nhân với huy hiệu dấu tích xanh chính chủ trên toàn bộ hệ thống Facebook Mini.
+          <p className="text-xs text-orbi-muted dark:text-[#B5ABA1] max-w-sm mx-auto">
+            Khẳng định uy tín cá nhân với huy hiệu xác minh chính chủ trên toàn bộ hệ thống Orbi.
           </p>
         </div>
 
         {/* Benefits list */}
-        <div className="space-y-2.5 bg-slate-50 dark:bg-slate-900/60 p-3.5 rounded-xl border border-divider-light/80 dark:border-divider-dark text-xs">
+        <div className="space-y-2.5 bg-orbi-oat dark:bg-orbi-oat-dark p-4 rounded-2xl border border-divider-light dark:border-divider-dark text-xs">
           <div className="flex items-start gap-2.5">
-            <span className="p-1 rounded-full bg-blue-100 dark:bg-blue-950 text-fb-primary mt-0.5">
-              <Check className="w-3.5 h-3.5" />
+            <span className="p-1 rounded-full bg-[#D8EDE1] dark:bg-[#1F372B] text-[#3C6753] dark:text-[#6EC299] mt-0.5">
+              <Check className="w-3 h-3" />
             </span>
-            <span className="text-slate-700 dark:text-slate-300">
-              <strong className="text-slate-900 dark:text-slate-100">Dấu tích xanh chính chủ:</strong> Xuất hiện bên cạnh tên bạn trên trang cá nhân, bảng tin, bình luận và thanh tìm kiếm.
+            <span className="text-orbi-muted dark:text-[#B5ABA1]">
+              <strong className="text-orbi-ink dark:text-[#F5F1EB]">Huy hiệu xác minh chính chủ:</strong> Xuất hiện bên cạnh tên bạn trên trang cá nhân, bảng tin, bình luận và tin nhắn.
             </span>
           </div>
 
           <div className="flex items-start gap-2.5">
-            <span className="p-1 rounded-full bg-blue-100 dark:bg-blue-950 text-fb-primary mt-0.5">
-              <Check className="w-3.5 h-3.5" />
+            <span className="p-1 rounded-full bg-[#D8EDE1] dark:bg-[#1F372B] text-[#3C6753] dark:text-[#6EC299] mt-0.5">
+              <Check className="w-3 h-3" />
             </span>
-            <span className="text-slate-700 dark:text-slate-300">
-              <strong className="text-slate-900 dark:text-slate-100">Chống mạo danh:</strong> Bảo vệ tài khoản và khẳng định quyền sở hữu thương hiệu cá nhân.
+            <span className="text-orbi-muted dark:text-[#B5ABA1]">
+              <strong className="text-orbi-ink dark:text-[#F5F1EB]">Chống mạo danh:</strong> Bảo vệ tài khoản và khẳng định quyền sở hữu thương hiệu cá nhân.
             </span>
           </div>
 
           <div className="flex items-start gap-2.5">
-            <span className="p-1 rounded-full bg-blue-100 dark:bg-blue-950 text-fb-primary mt-0.5">
-              <Check className="w-3.5 h-3.5" />
+            <span className="p-1 rounded-full bg-[#D8EDE1] dark:bg-[#1F372B] text-[#3C6753] dark:text-[#6EC299] mt-0.5">
+              <Check className="w-3 h-3" />
             </span>
-            <span className="text-slate-700 dark:text-slate-300">
-              <strong className="text-slate-900 dark:text-slate-100">Ưu tiên tương tác:</strong> Bài viết và bình luận của bạn nổi bật hơn trong cộng đồng bạn bè.
+            <span className="text-orbi-muted dark:text-[#B5ABA1]">
+              <strong className="text-orbi-ink dark:text-[#F5F1EB]">Ưu tiên tìm kiếm &amp; tương tác:</strong> Hồ sơ nổi bật hơn trong kết quả tìm kiếm mọi người.
             </span>
           </div>
         </div>
 
         {/* Price Card: Lifetime 50.000 VND */}
-        <div className="p-4 rounded-xl border-2 border-fb-primary bg-blue-50/40 dark:bg-blue-950/20 relative">
+        <div className="p-4 rounded-2xl border-2 border-fb-primary bg-fb-primary/[0.05] relative">
           <span className="absolute -top-2.5 right-4 px-2.5 py-0.5 rounded-full bg-fb-primary text-white text-micro font-bold uppercase tracking-wider shadow-xs">
             Gói trọn đời
           </span>
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-bold text-sm text-slate-900 dark:text-slate-100">
-                Meta Verified Trọn Đời
+              <p className="font-display font-bold text-sm text-orbi-ink dark:text-[#F5F1EB]">
+                Verified Badge Trọn Đời
               </p>
-              <p className="text-caption text-slate-500">
+              <p className="text-caption text-orbi-muted dark:text-[#9A9086]">
                 Thanh toán 1 lần duy nhất • Sở hữu vĩnh viễn
               </p>
             </div>
             <div className="text-right">
-              <span className="text-xl font-extrabold text-fb-primary">50.000</span>
-              <span className="text-xs font-semibold text-slate-500 ml-1">VNĐ</span>
+              <span className="font-display text-xl font-extrabold text-fb-primary">50.000</span>
+              <span className="text-xs font-semibold text-orbi-muted ml-1">VNĐ</span>
             </div>
           </div>
         </div>
 
         {/* Test credentials info */}
-        <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40 text-amber-900 dark:text-amber-200 text-xs space-y-1.5">
-          <div className="flex items-center gap-1.5 font-semibold text-amber-800 dark:text-amber-300">
+        <div className="p-3.5 rounded-2xl bg-[#D6EFFA]/65 dark:bg-sky-950/40 border border-[#B0DDF0] dark:border-sky-800/60 text-[#003547] dark:text-sky-100 text-xs space-y-1.5">
+          <div className="flex items-center gap-1.5 font-semibold">
             <Info className="w-4 h-4 flex-shrink-0" />
             <span>Thông tin thẻ ATM Test VNPay Sandbox:</span>
           </div>
-          <div className="grid grid-cols-2 gap-1 text-caption text-slate-600 dark:text-slate-300 pl-5">
-            <div>• Ngân hàng: <strong className="text-slate-800 dark:text-slate-100">NCB</strong></div>
-            <div>• Số thẻ: <strong className="text-slate-800 dark:text-slate-100">9704198526191432198</strong></div>
-            <div>• Tên chủ thẻ: <strong className="text-slate-800 dark:text-slate-100">NGUYEN VAN A</strong></div>
-            <div>• Ngày phát hành: <strong className="text-slate-800 dark:text-slate-100">07/15</strong></div>
-            <div>• OTP SMS: <strong className="text-slate-800 dark:text-slate-100">123456</strong></div>
+          <div className="grid grid-cols-2 gap-1 text-caption opacity-90 pl-5 font-mono">
+            <div>• Ngân hàng: <strong>NCB</strong></div>
+            <div>• Số thẻ: <strong>9704198526191432198</strong></div>
+            <div>• Chủ thẻ: <strong>NGUYEN VAN A</strong></div>
+            <div>• Phát hành: <strong>07/15</strong></div>
+            <div>• OTP SMS: <strong>123456</strong></div>
           </div>
         </div>
 
         {errorMessage && (
-          <p className="text-xs text-rose-500 font-medium text-center">{errorMessage}</p>
+          <p className="text-xs text-[#93000A] dark:text-rose-300 font-medium text-center">{errorMessage}</p>
         )}
 
         {/* Actions */}

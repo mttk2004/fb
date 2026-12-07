@@ -303,7 +303,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
       onClose={onClose}
       title={
         mode === 'login'
-          ? 'Đăng nhập vào Facebook Mini'
+          ? 'Đăng nhập vào Orbi'
           : mode === 'register'
           ? 'Tạo tài khoản mới'
           : mode === 'verify'
@@ -707,17 +707,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
               <button
                 type="button"
                 onClick={fillQuickTestAccount}
-                className="py-1.5 px-2 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-transparent hover:border-slate-300 dark:hover:border-slate-600"
+                className="py-1.5 px-3 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted dark:text-[#B5ABA1] hover:text-orbi-ink dark:hover:text-[#F5F1EB] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-divider-light dark:border-divider-dark"
               >
-                <Sparkles className="w-3 h-3 text-amber-500/80" />
+                <Sparkles className="w-3 h-3 text-fb-primary" />
                 <span>Test (kiettest)</span>
               </button>
               <button
                 type="button"
                 onClick={fillQuickAdminAccount}
-                className="py-1.5 px-2 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-transparent hover:border-slate-300 dark:hover:border-slate-600"
+                className="py-1.5 px-3 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted dark:text-[#B5ABA1] hover:text-orbi-ink dark:hover:text-[#F5F1EB] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-divider-light dark:border-divider-dark"
               >
-                <ShieldCheck className="w-3 h-3 text-indigo-500/80" />
+                <ShieldCheck className="w-3 h-3 text-[#3C6753] dark:text-[#6EC299]" />
                 <span>Admin (admin)</span>
               </button>
             </div>

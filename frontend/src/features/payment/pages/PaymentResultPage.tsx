@@ -77,72 +77,68 @@ export const PaymentResultPage: React.FC = () => {
   const bankCode = searchParams.get('vnp_BankCode');
 
   return (
-    <div className="max-w-xl mx-auto py-6 px-4">
-      <div className="bg-surface-light dark:bg-surface-dark rounded-2xl shadow-card border border-divider-light/80 dark:border-divider-dark p-6 sm:p-8 animate-scale-in text-center">
+    <div className="max-w-lg mx-auto py-8 px-4">
+      <div className="bg-surface-light dark:bg-surface-dark rounded-3xl shadow-card border border-divider-light dark:border-divider-dark p-7 sm:p-9 animate-scale-in text-center">
         {isLoading ? (
           <div className="py-12 space-y-4">
             <div className="w-12 h-12 border-4 border-fb-primary border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+            <p className="text-sm font-semibold text-orbi-ink dark:text-[#F5F1EB]">
               Đang xác thực giao dịch từ VNPay...
             </p>
           </div>
         ) : result?.success ? (
           <div className="space-y-6">
-            <div className="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto border-2 border-emerald-200 dark:border-emerald-800 animate-bounce">
-              <CheckCircle2 className="w-10 h-10" />
+            <div className="w-16 h-16 rounded-full bg-[#D8EDE1] dark:bg-[#1F372B] text-[#1E4634] dark:text-[#6EC299] flex items-center justify-center mx-auto">
+              <BadgeCheck className="w-9 h-9 fill-[#1E4634] dark:fill-[#6EC299] text-[#D8EDE1] dark:text-[#1F372B]" />
             </div>
 
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/40 text-fb-primary text-xs font-semibold border border-blue-200 dark:border-blue-900/50">
-                <BadgeCheck className="w-4 h-4 fill-fb-primary text-white" />
-                <span>Meta Verified Trọn Đời</span>
-              </div>
-              <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-                Thanh toán thành công!
+            <div className="space-y-1.5">
+              <h1 className="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-orbi-ink dark:text-[#F5F1EB]">
+                Đã kích hoạt Tích Xanh!
               </h1>
-              <p className="text-xs text-slate-600 dark:text-slate-300 max-w-sm mx-auto leading-relaxed">
-                Chúc mừng bạn đã nâng cấp thành công. Huy hiệu dấu tích xanh chính chủ đã được gắn vào tài khoản của bạn.
+              <p className="text-xs sm:text-sm text-orbi-muted dark:text-[#B5ABA1] max-w-sm mx-auto leading-relaxed">
+                Thanh toán VNPay thành công và huy hiệu xác minh trọn đời của bạn đã được kích hoạt.
               </p>
             </div>
 
-            {/* Receipt Summary Card */}
-            <div className="bg-slate-50 dark:bg-slate-900/50 rounded-xl p-4 border border-divider-light/80 dark:border-divider-dark text-xs space-y-2.5 text-left">
-              <div className="flex justify-between items-center py-1 border-b border-divider-light/40 dark:border-divider-dark/40">
-                <span className="text-slate-500">Gói dịch vụ</span>
-                <span className="font-semibold text-slate-900 dark:text-slate-100">Meta Verified (Vĩnh viễn)</span>
+            {/* Warm Oat Receipt Summary Card (Orbi) */}
+            <div className="bg-orbi-oat dark:bg-orbi-oat-dark rounded-2xl p-5 border border-divider-light dark:border-divider-dark text-xs space-y-2.5 text-left">
+              <div className="flex justify-between items-center py-1">
+                <span className="text-orbi-muted dark:text-[#9A9086]">Gói dịch vụ</span>
+                <span className="font-semibold text-orbi-ink dark:text-[#F5F1EB]">Verified Badge (Trọn đời)</span>
               </div>
-              <div className="flex justify-between items-center py-1 border-b border-divider-light/40 dark:border-divider-dark/40">
-                <span className="text-slate-500">Số tiền thanh toán</span>
-                <span className="font-bold text-fb-primary">50.000 VNĐ</span>
+              <div className="flex justify-between items-center py-1 pb-2.5 border-b border-divider-light dark:border-divider-dark">
+                <span className="text-orbi-muted dark:text-[#9A9086]">Số tiền thanh toán</span>
+                <span className="font-display text-sm font-bold text-fb-primary">50.000 VNĐ</span>
               </div>
               {orderCode && (
-                <div className="flex justify-between items-center py-1 border-b border-divider-light/40 dark:border-divider-dark/40">
-                  <span className="text-slate-500">Mã đơn hàng</span>
-                  <span className="font-mono text-slate-700 dark:text-slate-300">{orderCode}</span>
+                <div className="flex justify-between items-center pt-1">
+                  <span className="text-orbi-muted dark:text-[#9A9086]">Mã đơn hàng</span>
+                  <span className="font-mono font-semibold text-orbi-ink dark:text-[#F5F1EB]">{orderCode}</span>
                 </div>
               )}
               {transactionNo && (
-                <div className="flex justify-between items-center py-1 border-b border-divider-light/40 dark:border-divider-dark/40">
-                  <span className="text-slate-500">Mã giao dịch VNPay</span>
-                  <span className="font-mono text-slate-700 dark:text-slate-300">{transactionNo}</span>
+                <div className="flex justify-between items-center">
+                  <span className="text-orbi-muted dark:text-[#9A9086]">Mã giao dịch VNPay</span>
+                  <span className="font-mono font-semibold text-orbi-ink dark:text-[#F5F1EB]">{transactionNo}</span>
                 </div>
               )}
               {bankCode && (
-                <div className="flex justify-between items-center py-1">
-                  <span className="text-slate-500">Ngân hàng</span>
-                  <span className="font-semibold text-slate-700 dark:text-slate-300">{bankCode}</span>
+                <div className="flex justify-between items-center">
+                  <span className="text-orbi-muted dark:text-[#9A9086]">Ngân hàng</span>
+                  <span className="font-mono font-semibold text-orbi-ink dark:text-[#F5F1EB]">{bankCode}</span>
                 </div>
               )}
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row items-center gap-3 pt-1">
               <Button
                 type="button"
                 variant="primary"
                 size="lg"
                 onClick={() => navigate(currentUser?.username ? `/profile/${currentUser.username}` : '/profile')}
                 leftIcon={<UserIcon className="w-4 h-4" />}
-                className="w-full font-bold"
+                className="w-full font-semibold"
               >
                 Xem trang cá nhân
               </Button>
@@ -161,15 +157,15 @@ export const PaymentResultPage: React.FC = () => {
           </div>
         ) : (
           <div className="space-y-6">
-            <div className="w-16 h-16 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto border-2 border-rose-200 dark:border-rose-800">
-              <XCircle className="w-10 h-10" />
+            <div className="w-16 h-16 rounded-full bg-[#FFDAD6] dark:bg-rose-950/50 text-[#93000A] dark:text-rose-300 flex items-center justify-center mx-auto">
+              <XCircle className="w-9 h-9" />
             </div>
 
             <div className="space-y-2">
-              <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
+              <h1 className="font-display text-2xl font-bold text-orbi-ink dark:text-[#F5F1EB]">
                 Giao dịch chưa hoàn tất
               </h1>
-              <p className="text-xs text-rose-600 dark:text-rose-400 max-w-sm mx-auto leading-relaxed">
+              <p className="text-xs text-[#93000A] dark:text-rose-300 max-w-sm mx-auto leading-relaxed">
                 {result?.message || 'Giao dịch thanh toán đã bị hủy hoặc xảy ra sự cố xác thực.'}
               </p>
             </div>

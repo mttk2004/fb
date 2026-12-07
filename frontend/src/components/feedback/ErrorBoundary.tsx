@@ -36,22 +36,22 @@ export class ErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <div className="min-h-screen flex items-center justify-center bg-main-light dark:bg-main-dark p-6">
-          <div className="max-w-md w-full bg-surface-light dark:bg-surface-dark rounded-2xl border border-divider-light/80 dark:border-divider-dark shadow-modal p-6 text-center space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
+          <div className="max-w-md w-full bg-surface-light dark:bg-surface-dark rounded-3xl border border-divider-light dark:border-divider-dark shadow-modal p-7 text-center space-y-4">
+            <div className="w-12 h-12 rounded-full bg-[#FFDAD6] dark:bg-rose-950/50 text-[#93000A] dark:text-rose-300 flex items-center justify-center mx-auto">
               <AlertTriangle className="w-6 h-6" />
             </div>
             <div className="space-y-1.5">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+              <h2 className="font-display text-lg font-bold text-orbi-ink dark:text-[#F5F1EB]">
                 Ôi! Có sự cố hiển thị
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-orbi-muted dark:text-[#B5ABA1] leading-relaxed">
                 {this.state.errorMessage}
               </p>
             </div>
             <button
               type="button"
               onClick={this.handleReload}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-fb-primary hover:bg-fb-primary-hover text-white text-sm font-semibold transition-colors shadow-xs cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white text-sm font-semibold transition-colors shadow-xs cursor-pointer"
             >
               <RefreshCw className="w-4 h-4" />
               Tải lại trang

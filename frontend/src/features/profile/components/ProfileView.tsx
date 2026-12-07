@@ -306,7 +306,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
       )}
 
       {/* Cover & Avatar Header Card */}
-      <div className="bg-surface-light dark:bg-surface-dark rounded-xl overflow-hidden shadow-card border border-divider-light/60 dark:border-divider-dark">
+      <div className="bg-surface-light dark:bg-surface-dark rounded-3xl overflow-hidden shadow-card border border-divider-light dark:border-divider-dark">
         {/* Cover Photo */}
         <div
           onClick={() => {
@@ -317,7 +317,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
               });
             }
           }}
-          className={`relative h-48 sm:h-72 w-full bg-slate-300 dark:bg-slate-800 ${
+          className={`relative h-48 sm:h-64 w-full bg-orbi-oat dark:bg-orbi-oat-dark ${
             profile?.coverUrl ? 'cursor-pointer group' : ''
           }`}
           title={profile?.coverUrl ? 'Nhấp để xem ảnh bìa' : undefined}
@@ -337,9 +337,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
                 coverInputRef.current?.click();
               }}
               disabled={isUploadingCover}
-              className="absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-black/60 hover:bg-black/80 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm disabled:opacity-50 z-10"
+              className="absolute bottom-3.5 right-3.5 px-3.5 py-1.5 rounded-full bg-[#1F1B18]/70 hover:bg-[#1F1B18]/85 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors backdrop-blur-xs disabled:opacity-50 z-10 cursor-pointer"
             >
-              {isUploadingCover ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
+              {isUploadingCover ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
               <span>{isUploadingCover ? 'Đang tải lên...' : 'Chỉnh sửa ảnh bìa'}</span>
             </button>
           )}
@@ -351,8 +351,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
             {/* Avatar */}
             <div className="relative">
               {profile?.isVerified && (
-                <div className="absolute -inset-[2.5px] rounded-full overflow-hidden pointer-events-none z-0 neon-glow-lg">
-                  <div className="w-[200%] h-[200%] -top-[50%] -left-[50%] absolute animate-neon-spin bg-[conic-gradient(from_0deg,#00f0ff,#0070f3,#7928ca,#ff0080,#ff4d4d,#00dfd8,#00f0ff)]" />
+                <div className="absolute -inset-[3.5px] rounded-full overflow-hidden pointer-events-none z-0 verified-aura-lg">
+                  <div className="w-[200%] h-[200%] -top-[50%] -left-[50%] absolute animate-neon-spin bg-[conic-gradient(from_0deg,#973311,#E07A2F,#F59E0B,#FDE68A,#3C6753,#10B981,#D97706,#973311)]" />
                 </div>
               )}
               <div
@@ -364,7 +364,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
                     });
                   }
                 }}
-                className={`relative z-10 w-32 h-32 sm:w-36 sm:h-36 rounded-full border-4 border-surface-light dark:border-surface-dark overflow-hidden bg-slate-200 shadow-md flex items-center justify-center ${
+                className={`relative z-10 w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-surface-light dark:border-surface-dark overflow-hidden bg-orbi-oat dark:bg-orbi-oat-dark shadow-card flex items-center justify-center ${
                   profile?.avatarUrl ? 'cursor-pointer hover:opacity-95 transition-all' : ''
                 }`}
                 title={profile?.avatarUrl ? 'Nhấp để xem ảnh đại diện phóng to' : undefined}
@@ -385,7 +385,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
                   }}
                   disabled={isUploadingAvatar}
                   title="Đổi ảnh đại diện"
-                  className="absolute bottom-2 right-2 p-2 rounded-full bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 shadow-sm transition-colors disabled:opacity-50 z-10"
+                  className="absolute bottom-1 right-1 p-2 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light dark:border-divider-dark hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover text-orbi-ink dark:text-[#F5F1EB] shadow-xs transition-colors disabled:opacity-50 z-10 cursor-pointer"
                 >
                   {isUploadingAvatar ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
                 </button>
@@ -395,16 +395,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
             {/* Profile Action button */}
             {isMyProfile ? (
               <div className="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
-                {!profile?.isVerified && (
-                  <button
-                    onClick={() => setIsVerifiedModalOpen(true)}
-                    className="px-3.5 py-2 rounded-lg bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-fb-primary font-semibold text-xs flex items-center gap-1.5 transition-colors border border-blue-200 dark:border-blue-900/60 shadow-xs cursor-pointer"
-                    title="Đăng ký Meta Verified (Dấu tích xanh)"
-                  >
-                    <BadgeCheck className="w-4 h-4 fill-fb-primary text-white" />
-                    <span>Đăng ký Tích Xanh</span>
-                  </button>
-                )}
                 <button
                   onClick={() => {
                     setFullName(profile?.fullName || '');
@@ -414,25 +404,35 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
                     setDob(profile?.dob || '');
                     setIsEditModalOpen(true);
                   }}
-                  className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm"
+                  className="px-4 py-2 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light dark:border-divider-dark hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover text-orbi-ink dark:text-[#F5F1EB] font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
                   <span>Chỉnh sửa trang cá nhân</span>
                 </button>
+                {!profile?.isVerified && (
+                  <button
+                    onClick={() => setIsVerifiedModalOpen(true)}
+                    className="px-4 py-2 rounded-full bg-[#D8EDE1] dark:bg-[#1F372B] hover:bg-[#3C6753] text-[#1E4634] dark:text-[#A9D7BE] hover:text-white font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                    title="Đăng ký tài khoản xác minh (Verified)"
+                  >
+                    <BadgeCheck className="w-4 h-4" />
+                    <span>Đăng ký Tích Xanh</span>
+                  </button>
+                )}
               </div>
             ) : !currentUser ? (
               <button
                 type="button"
                 onClick={() => navigate(`/login?redirect=${encodeURIComponent(window.location.pathname)}`)}
-                className="px-4 py-2 rounded-xl bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs flex items-center gap-2 transition-all shadow-sm hover:shadow-md active:scale-95 cursor-pointer"
+                className="px-4 py-2 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs flex items-center gap-2 transition-all shadow-xs cursor-pointer"
               >
                 <LogIn className="w-4 h-4" />
                 <span>Đăng nhập để kết nối với {profile?.fullName || 'người dùng này'}</span>
               </button>
             ) : profile?.isActive === false ? (
               <div className="flex items-center gap-2">
-                <div className="px-3.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-semibold text-xs flex items-center gap-1.5 border border-slate-200 dark:border-slate-700 select-none">
-                  <Lock className="w-3.5 h-3.5 text-slate-400" />
+                <div className="px-3.5 py-2 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted font-semibold text-xs flex items-center gap-1.5 border border-divider-light dark:border-divider-dark select-none">
+                  <Lock className="w-3.5 h-3.5" />
                   <span>Tài khoản bị khóa</span>
                 </div>
               </div>
@@ -452,7 +452,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
                         avatarUrl: profile?.avatarUrl,
                       });
                     }}
-                    className="px-3.5 py-2 rounded-lg bg-fb-primary hover:bg-fb-primary/90 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+                    className="px-4 py-2 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
                     title="Gửi tin nhắn"
                   >
                     <MessageCircle className="w-3.5 h-3.5" />
@@ -464,52 +464,53 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
           </div>
 
           {/* User Bio & Meta */}
-          <div className="mt-3 text-center sm:text-left space-y-1.5">
+          <div className="mt-4 text-center sm:text-left space-y-2">
             <div>
               <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2 flex-wrap">
+                <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-orbi-ink dark:text-[#F5F1EB] flex items-center gap-2 flex-wrap">
                   <span>{profile?.fullName}</span>
                   {profile?.isVerified && <VerifiedBadge size="lg" />}
                   {profile?.isActive === false && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400 border border-rose-200 dark:border-rose-800">
-                      <Lock className="w-3 h-3 text-rose-500" />
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FFDAD6] text-[#93000A] dark:bg-rose-950/60 dark:text-rose-300">
+                      <Lock className="w-3 h-3" />
                       Đã bị khóa
                     </span>
                   )}
                 </h1>
               </div>
-              <p className="text-xs text-slate-400 font-medium mt-0.5">@{profile?.username}</p>
+              <p className="text-xs text-orbi-muted dark:text-[#9A9086] font-medium mt-0.5">@{profile?.username}</p>
             </div>
 
             {profile?.isVerified && (
               <div className="flex items-center justify-center sm:justify-start pt-0.5">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/50 dark:to-indigo-950/40 text-fb-primary border border-blue-200/80 dark:border-blue-800/80 shadow-xs">
-                  <BadgeCheck className="w-4 h-4 fill-fb-primary text-white" />
-                  <span>Tài khoản chính chủ đã xác minh (Meta Verified)</span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#D8EDE1] dark:bg-[#1F372B] text-[#1E4634] dark:text-[#A9D7BE]">
+                  <BadgeCheck className="w-4 h-4 fill-[#3C6753] text-white dark:fill-[#5BA07F] dark:text-[#171412]" />
+                  <span>Tài khoản đã xác minh (Verified Badge)</span>
                 </span>
               </div>
             )}
 
-            {/* Friends count summary */}
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs text-slate-500 font-medium pt-0.5">
-              <span className="hover:underline cursor-pointer" onClick={() => setActiveTab('friends')}>
-                <strong className="text-slate-800 dark:text-slate-200 font-bold">{friendsCount}</strong> người bạn
-              </span>
-            </div>
-
             {profile?.bio && (
-              <p className="text-sm text-slate-700 dark:text-slate-300 max-w-xl pt-1">
+              <p className="text-sm text-orbi-ink/90 dark:text-[#E7E3D9] max-w-xl leading-relaxed pt-0.5">
                 {profile.bio}
               </p>
             )}
 
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs text-slate-500 pt-2">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs text-orbi-muted dark:text-[#9A9086] pt-1">
+              <button
+                type="button"
+                onClick={() => setActiveTab('friends')}
+                className="flex items-center gap-1.5 hover:text-fb-primary transition-colors cursor-pointer"
+              >
+                <Users className="w-3.5 h-3.5" />
+                <span><strong className="font-semibold text-orbi-ink dark:text-[#F5F1EB]">{friendsCount}</strong> bạn bè</span>
+              </button>
               {profile?.createdAt && (
                 <div className="flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                  <Calendar className="w-3.5 h-3.5" />
                   <span>
-                    Gia nhập vào{' '}
-                    <strong className="font-semibold text-slate-700 dark:text-slate-300">
+                    Gia nhập{' '}
+                    <strong className="font-semibold text-orbi-ink dark:text-[#E7E3D9]">
                       {formatJoinDate(profile.createdAt)}
                     </strong>
                   </span>
@@ -517,34 +518,34 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
               )}
               {profile?.location && (
                 <div className="flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Sống tại <strong className="font-semibold text-slate-700 dark:text-slate-300">{profile.location}</strong></span>
+                  <MapPin className="w-3.5 h-3.5" />
+                  <span>Sống tại <strong className="font-semibold text-orbi-ink dark:text-[#E7E3D9]">{profile.location}</strong></span>
                 </div>
               )}
               {profile?.dob && (
                 <div className="flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Ngày sinh: <strong className="font-semibold text-slate-700 dark:text-slate-300">{formatDob(profile.dob)}</strong></span>
+                  <Calendar className="w-3.5 h-3.5" />
+                  <span>Sinh ngày <strong className="font-semibold text-orbi-ink dark:text-[#E7E3D9]">{formatDob(profile.dob)}</strong></span>
                 </div>
               )}
               {profile?.gender && (
                 <div className="flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Giới tính: <strong className="font-semibold text-slate-700 dark:text-slate-300">{formatGender(profile.gender)}</strong></span>
+                  <User className="w-3.5 h-3.5" />
+                  <span>Giới tính: <strong className="font-semibold text-orbi-ink dark:text-[#E7E3D9]">{formatGender(profile.gender)}</strong></span>
                 </div>
               )}
             </div>
 
-            {/* Dòng hiển thị bạn chung phía dưới ngày sinh, giới tính */}
+            {/* Dòng hiển thị bạn chung */}
             {!isMyProfile && !isBlocked && mutualCount > 0 && (
-              <div className="flex items-center justify-center sm:justify-start gap-1.5 text-xs text-blue-600 dark:text-blue-400 font-medium pt-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+              <div className="flex items-center justify-center sm:justify-start gap-1.5 text-xs text-fb-primary font-medium pt-1">
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   <strong>{profile?.fullName}</strong> có{' '}
                   <button
                     type="button"
                     onClick={() => setActiveTab('friends')}
-                    className="font-bold underline hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
+                    className="font-bold underline hover:opacity-80 transition-opacity cursor-pointer"
                   >
                     {mutualCount} bạn chung
                   </button>{' '}
@@ -554,58 +555,65 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
             )}
           </div>
         </div>
-
-        {/* Profile Navigation Tabs (Bài viết | Bạn bè) */}
-        {!isBlocked && (
-          <div className="px-6 border-t border-divider-light/60 dark:border-divider-dark flex items-center gap-2 bg-slate-50/50 dark:bg-slate-900/20">
-            <button
-              onClick={() => setActiveTab('posts')}
-              className={`px-4 py-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition-all ${
-                activeTab === 'posts'
-                  ? 'border-fb-primary text-fb-primary'
-                  : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-              }`}
-            >
-              <FileText className="w-3.5 h-3.5" />
-              <span>Bài viết</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('friends')}
-              className={`px-4 py-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition-all ${
-                activeTab === 'friends'
-                  ? 'border-fb-primary text-fb-primary'
-                  : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-              }`}
-            >
-              <Users className="w-3.5 h-3.5" />
-              <span>Bạn bè</span>
-            </button>
-          </div>
-        )}
       </div>
 
-      {/* Call to action (CTA): Khuyến khích đăng ký Tích Xanh chính chủ (Meta Verified) */}
+      {/* Profile Pill Navigation Tabs (Bài viết | Bạn bè) */}
+      {!isBlocked && (
+        <div className="flex items-center gap-2 pb-3 border-b border-divider-light dark:border-divider-dark">
+          <button
+            onClick={() => setActiveTab('posts')}
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+              activeTab === 'posts'
+                ? 'bg-fb-primary text-white shadow-xs'
+                : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted dark:text-[#B5ABA1] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
+            }`}
+          >
+            <FileText className="w-3.5 h-3.5" />
+            <span>Bài viết</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('friends')}
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+              activeTab === 'friends'
+                ? 'bg-fb-primary text-white shadow-xs'
+                : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted dark:text-[#B5ABA1] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
+            }`}
+          >
+            <Users className="w-3.5 h-3.5" />
+            <span>Bạn bè ({friendsCount})</span>
+          </button>
+        </div>
+      )}
+
+      {/* Call to action (CTA): Khuyến khích đăng ký Tích Xanh chính chủ */}
       {isMyProfile && !profile?.isVerified && !isVerifiedBannerDismissed && (
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-50/90 via-sky-50/80 to-indigo-50/80 dark:from-blue-950/40 dark:via-slate-900/80 dark:to-indigo-950/40 border border-blue-200/80 dark:border-blue-900/60 p-5 sm:p-6 shadow-xs animate-fade-in">
+        <div className="relative overflow-hidden rounded-2xl bg-surface-light dark:bg-surface-dark border border-divider-light dark:border-divider-dark p-5 sm:p-6 shadow-card animate-fade-in">
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-2 flex-1 pr-6 sm:pr-0">
-              <div className="flex items-center gap-2">
-                <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <span>Bạn chưa kích hoạt dấu tích xanh</span>
-                  <BadgeCheck className="w-5 h-5 fill-fb-primary text-white shrink-0" />
-                </h3>
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-full bg-[#D8EDE1] dark:bg-[#1F372B] text-[#3C6753] dark:text-[#6EC299] flex items-center justify-center shrink-0">
+                  <BadgeCheck className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-display text-base font-bold text-orbi-ink dark:text-[#F5F1EB]">
+                    Nâng cấp Tích Xanh vĩnh viễn
+                  </h3>
+                  <p className="font-mono text-[11px] text-[#3C6753] dark:text-[#6EC299] font-medium">
+                    50,000 VND · Thanh toán một lần qua VNPay
+                  </p>
+                </div>
               </div>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
-                Nhận tích xanh chính chủ để khẳng định uy tín, mở rộng phạm vi tiếp cận bài viết và trải nghiệm các tính năng độc quyền. Nâng cấp hồ sơ của bạn ngay hôm nay.
+              <p className="text-xs sm:text-sm text-orbi-muted dark:text-[#B5ABA1] max-w-2xl leading-relaxed">
+                Nhận tích xanh chính chủ trên toàn bộ bảng tin, tìm kiếm và tin nhắn, ưu tiên hiển thị hồ sơ và kích hoạt tức thì.
               </p>
-              <div className="pt-2">
+              <div className="pt-1.5">
                 <button
                   type="button"
                   onClick={() => setIsVerifiedModalOpen(true)}
-                  className="px-5 py-2.5 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white font-bold text-xs sm:text-sm shadow-xs hover:shadow-md transition-all active:scale-95 cursor-pointer inline-flex items-center gap-2"
+                  className="px-5 py-2 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-95 cursor-pointer inline-flex items-center gap-2"
                 >
-                  <BadgeCheck className="w-4 h-4 fill-white text-fb-primary" />
+                  <BadgeCheck className="w-4 h-4" />
                   <span>Nhận tích xanh ngay</span>
                 </button>
               </div>
@@ -618,7 +626,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
                 setIsVerifiedBannerDismissed(true);
                 sessionStorage.setItem('dismissed_verified_banner', 'true');
               }}
-              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors absolute top-4 right-4 sm:static"
+              className="text-orbi-muted hover:text-orbi-ink dark:hover:text-[#F5F1EB] p-1.5 rounded-full hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark transition-colors absolute top-4 right-4 sm:static cursor-pointer"
               title="Ẩn thông báo"
             >
               <X className="w-4 h-4" />
@@ -748,7 +756,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
             <button
               type="button"
               onClick={() => setIsEditModalOpen(false)}
-              className="px-4 py-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold"
+              className="px-4 py-2 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light dark:border-divider-dark text-orbi-ink dark:text-[#E7E3D9] font-semibold cursor-pointer"
             >
               Hủy
             </button>
@@ -756,7 +764,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
               type="button"
               onClick={() => updateProfileMutation.mutate()}
               disabled={updateProfileMutation.isPending}
-              className="px-4 py-2 rounded-lg bg-fb-primary text-white font-semibold hover:bg-fb-primary-hover"
+              className="px-5 py-2 rounded-full bg-fb-primary text-white font-semibold hover:bg-fb-primary-hover cursor-pointer"
             >
               {updateProfileMutation.isPending ? 'Đang lưu...' : 'Lưu thay đổi'}
             </button>

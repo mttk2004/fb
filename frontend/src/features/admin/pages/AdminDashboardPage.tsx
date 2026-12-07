@@ -178,81 +178,73 @@ export const AdminDashboardPage: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50/70 dark:bg-slate-950 py-6 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto space-y-6">
-        {/* Minimalist Tab Navigation Bar */}
-        <div className="bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center gap-1 overflow-x-auto">
+    <div className="min-h-screen bg-main-light dark:bg-main-dark py-6 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1360px] mx-auto space-y-6">
+        {/* Header */}
+        <div className="space-y-1">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-orbi-ink dark:text-[#F5F1EB]">
+            Kiểm duyệt &amp; Phân tích
+          </h1>
+          <p className="text-xs sm:text-sm text-orbi-muted dark:text-[#B5ABA1]">
+            Giám sát sức khỏe hệ thống, trạng thái tài khoản, kiểm duyệt bài viết và giao dịch VNPay.
+          </p>
+        </div>
+
+        {/* Pill Tab Navigation Bar */}
+        <div className="flex items-center gap-2 pb-3 border-b border-divider-light dark:border-divider-dark overflow-x-auto">
           <button
             onClick={() => setActiveTab('overview')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
               activeTab === 'overview'
-                ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/20'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                ? 'bg-fb-primary text-white shadow-xs'
+                : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted dark:text-[#B5ABA1] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
             }`}
           >
-            <TrendingUp className="w-4 h-4" />
+            <TrendingUp className="w-3.5 h-3.5" />
             Tổng quan
           </button>
 
           <button
             onClick={() => setActiveTab('users')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
               activeTab === 'users'
-                ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/20'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                ? 'bg-fb-primary text-white shadow-xs'
+                : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted dark:text-[#B5ABA1] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
             }`}
           >
-            <Users className="w-4 h-4" />
+            <Users className="w-3.5 h-3.5" />
             Người dùng
-            <span
-              className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                activeTab === 'users'
-                  ? 'bg-white/20 text-white'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-              }`}
-            >
+            <span className="font-mono text-[11px] opacity-85">
               {usersData?.totalElements ?? '...'}
             </span>
           </button>
 
           <button
             onClick={() => setActiveTab('posts')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
               activeTab === 'posts'
-                ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/20'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                ? 'bg-fb-primary text-white shadow-xs'
+                : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted dark:text-[#B5ABA1] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
             }`}
           >
-            <FileText className="w-4 h-4" />
+            <FileText className="w-3.5 h-3.5" />
             Kiểm duyệt bài viết
-            <span
-              className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                activeTab === 'posts'
-                  ? 'bg-white/20 text-white'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-              }`}
-            >
+            <span className="font-mono text-[11px] opacity-85">
               {postsData?.totalElements ?? '...'}
             </span>
           </button>
 
           <button
             onClick={() => setActiveTab('payments')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
               activeTab === 'payments'
-                ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/20'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                ? 'bg-fb-primary text-white shadow-xs'
+                : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted dark:text-[#B5ABA1] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
             }`}
           >
-            <CreditCard className="w-4 h-4" />
+            <CreditCard className="w-3.5 h-3.5" />
             Lịch sử VIP
-            <span
-              className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                activeTab === 'payments'
-                  ? 'bg-white/20 text-white'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-              }`}
-            >
+            <span className="font-mono text-[11px] opacity-85">
               {stats?.totalVipOrders ?? '...'}
             </span>
           </button>
@@ -266,22 +258,22 @@ export const AdminDashboardPage: React.FC = () => {
               {/* Thẻ 1: Tổng người dùng */}
               <div
                 onClick={() => setActiveTab('users')}
-                className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-indigo-300 dark:hover:border-indigo-800 transition-all cursor-pointer group"
+                className="bg-surface-light dark:bg-surface-dark p-5 rounded-2xl border border-divider-light dark:border-divider-dark shadow-card hover:border-fb-primary/50 transition-all cursor-pointer group"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  <span className="text-xs font-semibold text-orbi-muted dark:text-[#9A9086]">
                     Tổng người dùng
                   </span>
-                  <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <div className="w-9 h-9 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] flex items-center justify-center group-hover:scale-105 transition-transform">
                     <Users className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-2xl font-bold text-slate-900 dark:text-white mt-3">
+                <div className="font-display text-2xl sm:text-3xl font-bold text-orbi-ink dark:text-[#F5F1EB] mt-3">
                   {statsLoading ? '...' : (stats?.totalUsers ?? 0).toLocaleString()}
                 </div>
-                <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px]">
-                  <span className="text-slate-400">Quản lý tài khoản</span>
-                  <span className="text-indigo-600 dark:text-indigo-400 font-semibold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                <div className="flex items-center justify-between mt-3 pt-3 border-t border-divider-light/60 dark:border-divider-dark text-[11px]">
+                  <span className="text-[#3C6753] dark:text-[#6EC299] font-medium">Quản lý tài khoản</span>
+                  <span className="text-fb-primary font-semibold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
                     Xem danh sách <ArrowRight className="w-3 h-3" />
                   </span>
                 </div>
@@ -290,22 +282,22 @@ export const AdminDashboardPage: React.FC = () => {
               {/* Thẻ 2: Tổng bài viết */}
               <div
                 onClick={() => setActiveTab('posts')}
-                className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-emerald-300 dark:hover:border-emerald-800 transition-all cursor-pointer group"
+                className="bg-surface-light dark:bg-surface-dark p-5 rounded-2xl border border-divider-light dark:border-divider-dark shadow-card hover:border-fb-primary/50 transition-all cursor-pointer group"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  <span className="text-xs font-semibold text-orbi-muted dark:text-[#9A9086]">
                     Tổng bài viết
                   </span>
-                  <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <div className="w-9 h-9 rounded-full bg-[#D8EDE1] dark:bg-[#1F372B] text-[#1E4634] dark:text-[#A9D7BE] flex items-center justify-center group-hover:scale-105 transition-transform">
                     <FileText className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-2xl font-bold text-slate-900 dark:text-white mt-3">
+                <div className="font-display text-2xl sm:text-3xl font-bold text-orbi-ink dark:text-[#F5F1EB] mt-3">
                   {statsLoading ? '...' : (stats?.totalPosts ?? 0).toLocaleString()}
                 </div>
-                <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px]">
-                  <span className="text-slate-400">Kiểm duyệt nội dung</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                <div className="flex items-center justify-between mt-3 pt-3 border-t border-divider-light/60 dark:border-divider-dark text-[11px]">
+                  <span className="text-[#3C6753] dark:text-[#6EC299] font-medium">Kiểm duyệt nội dung</span>
+                  <span className="text-fb-primary font-semibold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
                     Kiểm duyệt <ArrowRight className="w-3 h-3" />
                   </span>
                 </div>
@@ -314,22 +306,22 @@ export const AdminDashboardPage: React.FC = () => {
               {/* Thẻ 3: Đơn hàng VIP */}
               <div
                 onClick={() => setActiveTab('payments')}
-                className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-purple-300 dark:hover:border-purple-800 transition-all cursor-pointer group"
+                className="bg-surface-light dark:bg-surface-dark p-5 rounded-2xl border border-divider-light dark:border-divider-dark shadow-card hover:border-fb-primary/50 transition-all cursor-pointer group"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  <span className="text-xs font-semibold text-orbi-muted dark:text-[#9A9086]">
                     Giao dịch tích xanh
                   </span>
-                  <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <div className="w-9 h-9 rounded-full bg-[#D6EFFA] dark:bg-sky-950/60 text-[#003547] dark:text-sky-300 flex items-center justify-center group-hover:scale-105 transition-transform">
                     <CreditCard className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-2xl font-bold text-slate-900 dark:text-white mt-3">
+                <div className="font-display text-2xl sm:text-3xl font-bold text-orbi-ink dark:text-[#F5F1EB] mt-3">
                   {statsLoading ? '...' : (stats?.totalVipOrders ?? 0).toLocaleString()}
                 </div>
-                <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px]">
-                  <span className="text-slate-400">Gói VIP 30 ngày</span>
-                  <span className="text-purple-600 dark:text-purple-400 font-semibold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                <div className="flex items-center justify-between mt-3 pt-3 border-t border-divider-light/60 dark:border-divider-dark text-[11px]">
+                  <span className="text-orbi-muted dark:text-[#9A9086]">Verified trọn đời</span>
+                  <span className="text-fb-primary font-semibold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
                     Lịch sử <ArrowRight className="w-3 h-3" />
                   </span>
                 </div>
@@ -338,22 +330,22 @@ export const AdminDashboardPage: React.FC = () => {
               {/* Thẻ 4: Doanh thu VNPay */}
               <div
                 onClick={() => setActiveTab('payments')}
-                className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-amber-300 dark:hover:border-amber-800 transition-all cursor-pointer group"
+                className="bg-surface-light dark:bg-surface-dark p-5 rounded-2xl border border-divider-light dark:border-divider-dark shadow-card hover:border-fb-primary/50 transition-all cursor-pointer group"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    Doanh thu thanh toán
+                  <span className="text-xs font-semibold text-orbi-muted dark:text-[#9A9086]">
+                    Doanh thu VNPay
                   </span>
-                  <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <div className="w-9 h-9 rounded-full bg-fb-primary/12 text-fb-primary flex items-center justify-center group-hover:scale-105 transition-transform">
                     <TrendingUp className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-xl font-bold text-amber-600 dark:text-amber-400 mt-3 truncate">
+                <div className="font-display text-2xl font-bold text-fb-primary mt-3 truncate">
                   {statsLoading ? '...' : formatVnd(stats?.totalRevenue ?? 0)}
                 </div>
-                <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px]">
-                  <span className="text-slate-400">Cổng VNPay Sandbox</span>
-                  <span className="text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                <div className="flex items-center justify-between mt-3 pt-3 border-t border-divider-light/60 dark:border-divider-dark text-[11px]">
+                  <span className="text-[#3C6753] dark:text-[#6EC299] font-medium">50,000 VND / trọn đời</span>
+                  <span className="text-fb-primary font-semibold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
                     Chi tiết <ArrowRight className="w-3 h-3" />
                   </span>
                 </div>
@@ -361,18 +353,18 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
 
             {/* Quick Status Strip */}
-            <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
-              <div className="flex items-center justify-between">
+            <div className="bg-surface-light dark:bg-surface-dark p-6 rounded-2xl border border-divider-light dark:border-divider-dark shadow-card space-y-4">
+              <div className="flex items-center justify-between flex-wrap gap-2">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                    Trạng thái Hệ thống & Hạ tầng Microservices
+                  <h3 className="font-display text-sm font-bold text-orbi-ink dark:text-[#F5F1EB]">
+                    Trạng thái Hệ thống &amp; Hạ tầng Microservices
                   </h3>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    Hệ sinh thái dịch vụ phân tán kết nối qua Kafka Message Broker & Redis In-Memory Cache
+                  <p className="text-xs text-orbi-muted dark:text-[#9A9086] mt-0.5">
+                    Hệ sinh thái dịch vụ phân tán kết nối qua Kafka Message Broker &amp; Redis In-Memory Cache
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#D8EDE1] text-[#1E4634] dark:bg-[#1F372B] dark:text-[#A9D7BE]">
+                  <span className="w-2 h-2 rounded-full bg-[#3C6753] animate-pulse" />
                   Hạ tầng hoạt động bình thường
                 </span>
               </div>
@@ -390,13 +382,13 @@ export const AdminDashboardPage: React.FC = () => {
                 ].map((s) => (
                   <div
                     key={s.name}
-                    className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800/80 flex items-center justify-between"
+                    className="p-3.5 rounded-2xl bg-main-light dark:bg-orbi-oat-dark/70 border border-divider-light/80 dark:border-divider-dark flex items-center justify-between"
                   >
                     <div>
-                      <div className="font-semibold text-slate-800 dark:text-slate-200">{s.name}</div>
-                      <div className="text-[10px] text-slate-400 font-mono">Port :{s.port}</div>
+                      <div className="font-semibold text-orbi-ink dark:text-[#F5F1EB]">{s.name}</div>
+                      <div className="text-[10px] text-orbi-muted dark:text-[#9A9086] font-mono">Port :{s.port}</div>
                     </div>
-                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    <span className="w-2 h-2 rounded-full bg-[#3C6753] dark:bg-[#6EC299]" />
                   </div>
                 ))}
               </div>
@@ -406,32 +398,32 @@ export const AdminDashboardPage: React.FC = () => {
 
         {/* ================= TAB 2: QUẢN LÝ NGƯỜI DÙNG ================= */}
         {activeTab === 'users' && (
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+          <div className="bg-surface-light dark:bg-surface-dark rounded-2xl border border-divider-light dark:border-divider-dark shadow-card overflow-hidden">
             {/* Table Header & Search */}
-            <div className="p-5 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/40 dark:bg-slate-900/40">
+            <div className="p-5 border-b border-divider-light dark:border-divider-dark flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                <h3 className="font-display text-base font-bold text-orbi-ink dark:text-[#F5F1EB]">
                   Danh sách Người dùng ({usersData?.totalElements ?? 0})
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-orbi-muted dark:text-[#9A9086] mt-0.5">
                   Quản lý quyền hạn, xem chi tiết hồ sơ và khóa/mở khóa tài khoản theo thời gian thực.
                 </p>
               </div>
 
               {/* Search bar with instant clear */}
               <div className="relative w-full sm:w-72">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-orbi-muted" />
                 <input
                   type="text"
                   placeholder="Tìm tên, @username hoặc ID..."
                   value={userSearch}
                   onChange={(e) => setUserSearch(e.target.value)}
-                  className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-colors"
+                  className="w-full pl-9 pr-8 py-2 text-xs rounded-full border border-divider-light dark:border-divider-dark bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] placeholder:text-orbi-muted/70 focus:outline-none focus:ring-2 focus:ring-fb-primary/25 transition-colors"
                 />
                 {userSearch && (
                   <button
                     onClick={() => setUserSearch('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-orbi-muted hover:text-orbi-ink p-0.5 cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -442,25 +434,25 @@ export const AdminDashboardPage: React.FC = () => {
             {/* Users Table */}
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-slate-50/70 dark:bg-slate-800/50 border-b border-slate-200/80 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                <thead className="bg-orbi-oat dark:bg-orbi-oat-dark border-b border-divider-light dark:border-divider-dark text-xs font-semibold text-orbi-muted dark:text-[#B5ABA1]">
                   <tr>
-                    <th className="px-6 py-3.5">Người dùng</th>
-                    <th className="px-6 py-3.5">Username</th>
-                    <th className="px-6 py-3.5">Vai trò</th>
-                    <th className="px-6 py-3.5">Trạng thái</th>
-                    <th className="px-6 py-3.5 text-right">Thao tác</th>
+                    <th className="px-6 py-3">Người dùng</th>
+                    <th className="px-6 py-3">Username</th>
+                    <th className="px-6 py-3">Vai trò</th>
+                    <th className="px-6 py-3">Trạng thái</th>
+                    <th className="px-6 py-3 text-right">Thao tác</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-divider-light/70 dark:divide-divider-dark">
                   {usersLoading ? (
                     <tr>
-                      <td colSpan={5} className="px-6 py-12 text-center text-xs text-slate-400">
+                      <td colSpan={5} className="px-6 py-12 text-center text-xs text-orbi-muted">
                         Đang tải danh sách người dùng...
                       </td>
                     </tr>
                   ) : filteredUsers.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-6 py-12 text-center text-xs text-slate-400">
+                      <td colSpan={5} className="px-6 py-12 text-center text-xs text-orbi-muted">
                         Không tìm thấy người dùng nào phù hợp với tìm kiếm
                       </td>
                     </tr>
@@ -474,7 +466,7 @@ export const AdminDashboardPage: React.FC = () => {
                       return (
                         <tr
                           key={u.id || u.userId}
-                          className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+                          className="hover:bg-orbi-oat/40 dark:hover:bg-orbi-oat-dark/40 transition-colors"
                         >
                           <td className="px-6 py-3.5 whitespace-nowrap">
                             <div className="flex items-center gap-3">
@@ -482,36 +474,37 @@ export const AdminDashboardPage: React.FC = () => {
                                 src={u.avatarUrl || undefined}
                                 name={u.fullName}
                                 size="sm"
-                                className="w-9 h-9 rounded-full ring-2 ring-slate-100 dark:ring-slate-800 shrink-0"
+                                isVerified={u.isVerified}
+                                className="shrink-0"
                               />
                               <div>
-                                <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5 text-xs">
+                                <div className="font-semibold text-orbi-ink dark:text-[#F5F1EB] flex items-center gap-1.5 text-xs">
                                   {u.fullName || 'Người dùng'}
                                   {u.isVerified && <VerifiedBadge size="sm" />}
                                   {isMe && (
-                                    <span className="text-[10px] px-1.5 py-0.2 bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400 rounded-md font-semibold">
+                                    <span className="text-[10px] px-2 py-0.5 bg-fb-primary/12 text-fb-primary rounded-full font-semibold">
                                       Bạn
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-[11px] text-slate-400 font-mono">
+                                <div className="text-[11px] text-orbi-muted font-mono">
                                   ID: {u.userId.slice(0, 8)}...
                                 </div>
                               </div>
                             </div>
                           </td>
 
-                          <td className="px-6 py-3.5 whitespace-nowrap text-xs text-slate-600 dark:text-slate-300 font-medium">
+                          <td className="px-6 py-3.5 whitespace-nowrap text-xs text-orbi-muted dark:text-[#B5ABA1] font-medium">
                             @{u.username || 'unknown'}
                           </td>
 
                           <td className="px-6 py-3.5 whitespace-nowrap">
                             {isAdmin ? (
-                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400 border border-indigo-200/80 dark:border-indigo-800/80">
+                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#D8EDE1] text-[#1E4634] dark:bg-[#1F372B] dark:text-[#A9D7BE]">
                                 Quản trị viên
                               </span>
                             ) : (
-                              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-orbi-oat text-orbi-muted dark:bg-orbi-oat-dark dark:text-[#B5ABA1]">
                                 Người dùng
                               </span>
                             )}
@@ -519,13 +512,13 @@ export const AdminDashboardPage: React.FC = () => {
 
                           <td className="px-6 py-3.5 whitespace-nowrap">
                             {isActive ? (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#D8EDE1] text-[#1E4634] dark:bg-[#1F372B] dark:text-[#A9D7BE]">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#3C6753] dark:bg-[#6EC299]" />
                                 Hoạt động
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-400 border border-rose-200 dark:border-rose-800">
-                                <Lock className="w-3 h-3 text-rose-500" />
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FFDAD6] text-[#93000A] dark:bg-rose-950/60 dark:text-rose-300">
+                                <Lock className="w-3 h-3" />
                                 Đã bị khóa
                               </span>
                             )}
@@ -538,17 +531,17 @@ export const AdminDashboardPage: React.FC = () => {
                                 variant="outline"
                                 size="sm"
                                 onClick={() => setSelectedUserForDetails(u)}
-                                className="h-7 text-xs px-2.5 gap-1 text-slate-700 dark:text-slate-200"
+                                className="h-7 text-xs px-3 gap-1"
                                 title="Xem chi tiết hồ sơ tài khoản"
                               >
-                                <Eye className="w-3.5 h-3.5 text-indigo-500" />
+                                <Eye className="w-3.5 h-3.5 text-fb-primary" />
                                 Chi tiết
                               </Button>
 
                               {/* Nút Cảnh báo -> Mở WarningDialog */}
                               {!isMe && (
                                 <Button
-                                  variant="outline"
+                                  variant="secondary"
                                   size="sm"
                                   onClick={() =>
                                     setTableWarningTarget({
@@ -557,10 +550,10 @@ export const AdminDashboardPage: React.FC = () => {
                                       fullName: u.fullName,
                                     })
                                   }
-                                  className="h-7 text-xs px-2.5 gap-1 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800/80 hover:bg-amber-50 dark:hover:bg-amber-950/30"
+                                  className="h-7 text-xs px-3 gap-1"
                                   title="Gửi cảnh báo tới người dùng"
                                 >
-                                  <AlertTriangle className="w-3.5 h-3.5" />
+                                  <AlertTriangle className="w-3.5 h-3.5 text-fb-primary" />
                                   Cảnh báo
                                 </Button>
                               )}
@@ -576,7 +569,7 @@ export const AdminDashboardPage: React.FC = () => {
                                       onClick={() => {
                                         statusMutation.mutate({ userId: u.userId, active: !isActive });
                                       }}
-                                      className="h-7 text-xs px-2"
+                                      className="h-7 text-xs px-2.5"
                                     >
                                       {isActive ? 'Khóa ngay?' : 'Mở ngay?'}
                                     </Button>
@@ -584,7 +577,7 @@ export const AdminDashboardPage: React.FC = () => {
                                       variant="outline"
                                       size="sm"
                                       onClick={() => setConfirmingLockUserId(null)}
-                                      className="h-7 text-xs px-2"
+                                      className="h-7 text-xs px-2.5"
                                     >
                                       Hủy
                                     </Button>
@@ -594,7 +587,7 @@ export const AdminDashboardPage: React.FC = () => {
                                     variant={isActive ? 'danger' : 'primary'}
                                     size="sm"
                                     onClick={() => setConfirmingLockUserId(u.userId)}
-                                    className="h-7 text-xs px-2.5 gap-1"
+                                    className="h-7 text-xs px-3 gap-1"
                                   >
                                     {isActive ? (
                                       <>
@@ -622,8 +615,8 @@ export const AdminDashboardPage: React.FC = () => {
 
             {/* Phân trang Users */}
             {usersData && usersData.totalPages > 1 && (
-              <div className="p-4 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
-                <div>
+              <div className="p-4 border-t border-divider-light dark:border-divider-dark flex items-center justify-between text-xs text-orbi-muted">
+                <div className="font-mono">
                   Trang {userPage + 1} / {usersData.totalPages} ({usersData.totalElements} người dùng)
                 </div>
                 <div className="flex gap-1.5">
@@ -653,23 +646,23 @@ export const AdminDashboardPage: React.FC = () => {
 
         {/* ================= TAB 3: KIỂM DUYỆT BÀI VIẾT ================= */}
         {activeTab === 'posts' && (
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
-            <div className="p-5 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between bg-slate-50/40 dark:bg-slate-900/40">
+          <div className="bg-surface-light dark:bg-surface-dark rounded-2xl border border-divider-light dark:border-divider-dark shadow-card overflow-hidden">
+            <div className="p-5 border-b border-divider-light dark:border-divider-dark flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                <h3 className="font-display text-base font-bold text-orbi-ink dark:text-[#F5F1EB]">
                   Kiểm duyệt Bài viết ({postsData?.totalElements ?? 0})
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-orbi-muted dark:text-[#9A9086] mt-0.5">
                   Xem chi tiết bài đăng, duyệt cây bình luận phân cấp và xóa bỏ nội dung vi phạm.
                 </p>
               </div>
             </div>
 
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="divide-y divide-divider-light/70 dark:divide-divider-dark">
               {postsLoading ? (
-                <div className="p-12 text-center text-xs text-slate-400">Đang tải danh sách bài viết...</div>
+                <div className="p-12 text-center text-xs text-orbi-muted">Đang tải danh sách bài viết...</div>
               ) : !postsData?.content || postsData.content.length === 0 ? (
-                <div className="p-12 text-center text-xs text-slate-400">Không có bài viết nào trong hệ thống</div>
+                <div className="p-12 text-center text-xs text-orbi-muted">Không có bài viết nào trong hệ thống</div>
               ) : (
                 postsData.content.map((post) => {
                   const author = post.author;
@@ -678,7 +671,7 @@ export const AdminDashboardPage: React.FC = () => {
                   return (
                     <div
                       key={post.id}
-                      className="p-5 hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors"
+                      className="p-5 hover:bg-orbi-oat/35 dark:hover:bg-orbi-oat-dark/35 transition-colors"
                     >
                       <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                         <div className="flex items-start gap-3 flex-1 min-w-0">
@@ -686,24 +679,25 @@ export const AdminDashboardPage: React.FC = () => {
                             src={author?.avatarUrl || undefined}
                             name={author?.displayName || 'Tác giả'}
                             size="md"
-                            className="w-10 h-10 rounded-full shrink-0 ring-2 ring-slate-100 dark:ring-slate-800"
+                            isVerified={author?.isVerified}
+                            className="shrink-0"
                           />
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="font-semibold text-slate-900 dark:text-white text-xs">
+                              <span className="font-semibold text-orbi-ink dark:text-[#F5F1EB] text-xs">
                                 {author?.displayName || author?.fullName || 'Người dùng'}
                               </span>
                               {author?.isVerified && <VerifiedBadge size="sm" />}
-                              <span className="text-[11px] text-slate-400">@{author?.username || 'user'}</span>
-                              <span className="text-slate-300 dark:text-slate-700">•</span>
-                              <span className="text-[11px] text-slate-400">
+                              <span className="text-[11px] text-orbi-muted">@{author?.username || 'user'}</span>
+                              <span className="text-divider-light dark:text-divider-dark">·</span>
+                              <span className="text-[11px] text-orbi-muted">
                                 {new Date(post.createdAt).toLocaleString('vi-VN')}
                               </span>
                             </div>
 
                             {/* Post Snippet */}
-                            <p className="text-xs text-slate-800 dark:text-slate-200 mt-2 whitespace-pre-wrap line-clamp-3 leading-relaxed">
-                              {post.content || <span className="text-slate-400 italic">(Không có nội dung văn bản)</span>}
+                            <p className="text-xs text-orbi-ink/90 dark:text-[#E7E3D9] mt-2 whitespace-pre-wrap line-clamp-3 leading-relaxed">
+                              {post.content || <span className="text-orbi-muted italic">(Không có nội dung văn bản)</span>}
                             </p>
 
                             {/* Media preview */}
@@ -715,14 +709,14 @@ export const AdminDashboardPage: React.FC = () => {
                                     href={url}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="block relative rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 w-16 h-16 group"
+                                    className="block relative rounded-xl overflow-hidden border border-divider-light dark:border-divider-dark w-16 h-16 group"
                                   >
                                     <img
                                       src={url}
                                       alt={`Media ${idx + 1}`}
                                       className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                                     />
-                                    <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white">
+                                    <div className="absolute inset-0 bg-[#1F1B18]/35 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white">
                                       <ExternalLink className="w-3.5 h-3.5" />
                                     </div>
                                   </a>
@@ -731,14 +725,14 @@ export const AdminDashboardPage: React.FC = () => {
                             )}
 
                             {/* Stats */}
-                            <div className="flex items-center gap-3 text-[11px] text-slate-400 mt-2.5">
+                            <div className="flex items-center gap-3 text-[11px] text-orbi-muted mt-2.5">
                               <span>{post.likesCount || 0} lượt thích</span>
-                              <span>•</span>
-                              <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                              <span>·</span>
+                              <span className="font-semibold text-fb-primary">
                                 {post.commentsCount || 0} bình luận
                               </span>
-                              <span>•</span>
-                              <span className="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[10px]">
+                              <span>·</span>
+                              <span className="px-2 py-0.5 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark font-mono text-[10px]">
                                 {post.visibility}
                               </span>
                             </div>
@@ -751,15 +745,15 @@ export const AdminDashboardPage: React.FC = () => {
                             variant="outline"
                             size="sm"
                             onClick={() => setSelectedPostForComments(post)}
-                            className="h-7 text-xs px-2.5 gap-1.5 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-900/60 hover:bg-indigo-50 dark:hover:bg-indigo-950/30"
+                            className="h-7 text-xs px-3 gap-1.5"
                           >
-                            <MessageSquare className="w-3.5 h-3.5" />
+                            <MessageSquare className="w-3.5 h-3.5 text-fb-primary" />
                             Duyệt bình luận ({post.commentsCount || 0})
                           </Button>
 
                           {author && (
                             <Button
-                              variant="outline"
+                              variant="secondary"
                               size="sm"
                               onClick={() =>
                                 setTableWarningTarget({
@@ -768,10 +762,10 @@ export const AdminDashboardPage: React.FC = () => {
                                   fullName: author.displayName || author.fullName || 'Tác giả',
                                 })
                               }
-                              className="h-7 text-xs px-2.5 gap-1 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800/80 hover:bg-amber-50"
+                              className="h-7 text-xs px-3 gap-1"
                               title="Gửi cảnh báo tới tác giả bài viết"
                             >
-                              <AlertTriangle className="w-3.5 h-3.5" />
+                              <AlertTriangle className="w-3.5 h-3.5 text-fb-primary" />
                               Cảnh báo
                             </Button>
                           )}
@@ -785,7 +779,7 @@ export const AdminDashboardPage: React.FC = () => {
                                 onClick={() => {
                                   deletePostMutation.mutate(post.id);
                                 }}
-                                className="h-7 text-xs px-2"
+                                className="h-7 text-xs px-2.5"
                               >
                                 Xóa ngay?
                               </Button>
@@ -793,7 +787,7 @@ export const AdminDashboardPage: React.FC = () => {
                                 variant="outline"
                                 size="sm"
                                 onClick={() => setConfirmingDeletePostId(null)}
-                                className="h-7 text-xs px-2"
+                                className="h-7 text-xs px-2.5"
                               >
                                 Hủy
                               </Button>
@@ -803,7 +797,7 @@ export const AdminDashboardPage: React.FC = () => {
                               variant="outline"
                               size="sm"
                               onClick={() => setConfirmingDeletePostId(post.id)}
-                              className="h-7 text-xs px-2.5 gap-1 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800/80 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                              className="h-7 text-xs px-3 gap-1 bg-[#FFDAD6]/60 dark:bg-rose-950/40 text-[#93000A] dark:text-rose-300 border-[#F5B7B1] dark:border-rose-800/80 hover:bg-[#FFDAD6]"
                               title="Xóa bài viết"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -820,8 +814,8 @@ export const AdminDashboardPage: React.FC = () => {
 
             {/* Phân trang Posts */}
             {postsData && postsData.totalPages > 1 && (
-              <div className="p-4 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
-                <div>
+              <div className="p-4 border-t border-divider-light dark:border-divider-dark flex items-center justify-between text-xs text-orbi-muted">
+                <div className="font-mono">
                   Trang {postPage + 1} / {postsData.totalPages} ({postsData.totalElements} bài viết)
                 </div>
                 <div className="flex gap-1.5">
@@ -851,42 +845,42 @@ export const AdminDashboardPage: React.FC = () => {
 
         {/* ================= TAB 4: LỊCH SỬ MUA TÍCH XANH ================= */}
         {activeTab === 'payments' && (
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
-            <div className="p-5 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between bg-slate-50/40 dark:bg-slate-900/40">
+          <div className="bg-surface-light dark:bg-surface-dark rounded-2xl border border-divider-light dark:border-divider-dark shadow-card overflow-hidden">
+            <div className="p-5 border-b border-divider-light dark:border-divider-dark flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                <h3 className="font-display text-base font-bold text-orbi-ink dark:text-[#F5F1EB]">
                   Lịch sử Mua Tích Xanh VIP ({stats?.totalVipOrders ?? 0})
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Nhật ký giao dịch nâng cấp tài khoản tích xanh VIP thanh toán qua VNPay.
+                <p className="text-xs text-orbi-muted dark:text-[#9A9086] mt-0.5">
+                  Nhật ký giao dịch nâng cấp tài khoản tích xanh thanh toán qua VNPay.
                 </p>
               </div>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-slate-50/70 dark:bg-slate-800/50 border-b border-slate-200/80 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                <thead className="bg-orbi-oat dark:bg-orbi-oat-dark border-b border-divider-light dark:border-divider-dark text-xs font-semibold text-orbi-muted dark:text-[#B5ABA1]">
                   <tr>
-                    <th className="px-6 py-3.5">Mã đơn hàng</th>
-                    <th className="px-6 py-3.5">Người dùng</th>
-                    <th className="px-6 py-3.5">Gói VIP</th>
-                    <th className="px-6 py-3.5">Số tiền</th>
-                    <th className="px-6 py-3.5">Cổng GD</th>
-                    <th className="px-6 py-3.5">Mã GD / Ngân hàng</th>
-                    <th className="px-6 py-3.5">Trạng thái</th>
-                    <th className="px-6 py-3.5 text-right">Thời gian</th>
+                    <th className="px-6 py-3">Mã đơn hàng</th>
+                    <th className="px-6 py-3">Người dùng</th>
+                    <th className="px-6 py-3">Gói VIP</th>
+                    <th className="px-6 py-3">Số tiền</th>
+                    <th className="px-6 py-3">Cổng GD</th>
+                    <th className="px-6 py-3">Mã GD / Ngân hàng</th>
+                    <th className="px-6 py-3">Trạng thái</th>
+                    <th className="px-6 py-3 text-right">Thời gian</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-divider-light/70 dark:divide-divider-dark">
                   {paymentsLoading ? (
                     <tr>
-                      <td colSpan={8} className="px-6 py-12 text-center text-xs text-slate-400">
+                      <td colSpan={8} className="px-6 py-12 text-center text-xs text-orbi-muted">
                         Đang tải danh sách giao dịch...
                       </td>
                     </tr>
                   ) : !paymentsData?.content || paymentsData.content.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="px-6 py-12 text-center text-xs text-slate-400">
+                      <td colSpan={8} className="px-6 py-12 text-center text-xs text-orbi-muted">
                         Chưa có giao dịch tích xanh nào được ghi nhận
                       </td>
                     </tr>
@@ -898,9 +892,9 @@ export const AdminDashboardPage: React.FC = () => {
                       return (
                         <tr
                           key={order.id}
-                          className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+                          className="hover:bg-orbi-oat/40 dark:hover:bg-orbi-oat-dark/40 transition-colors"
                         >
-                          <td className="px-6 py-3.5 whitespace-nowrap font-mono text-xs font-bold text-slate-800 dark:text-slate-200">
+                          <td className="px-6 py-3.5 whitespace-nowrap font-mono text-xs font-bold text-orbi-ink dark:text-[#F5F1EB]">
                             #{order.orderCode}
                           </td>
                           <td className="px-6 py-3.5 whitespace-nowrap">
@@ -908,51 +902,51 @@ export const AdminDashboardPage: React.FC = () => {
                               <Avatar
                                 src={order.avatarUrl || undefined}
                                 name={order.fullName}
-                                size="sm"
-                                className="w-7 h-7 rounded-full shrink-0"
+                                size="xs"
+                                className="shrink-0"
                               />
                               <div>
-                                <div className="font-semibold text-slate-900 dark:text-white text-xs">
+                                <div className="font-semibold text-orbi-ink dark:text-[#F5F1EB] text-xs">
                                   {order.fullName}
                                 </div>
-                                <div className="text-[11px] text-slate-400">@{order.username}</div>
+                                <div className="text-[11px] text-orbi-muted">@{order.username}</div>
                               </div>
                             </div>
                           </td>
-                          <td className="px-6 py-3.5 whitespace-nowrap text-xs text-slate-700 dark:text-slate-300">
+                          <td className="px-6 py-3.5 whitespace-nowrap text-xs text-orbi-muted dark:text-[#B5ABA1]">
                             {order.packageType === 'ONE_MONTH' ? 'Gói 1 tháng (30 ngày)' : order.packageType}
                           </td>
-                          <td className="px-6 py-3.5 whitespace-nowrap text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+                          <td className="px-6 py-3.5 whitespace-nowrap text-xs font-bold text-fb-primary font-mono">
                             {formatVnd(order.amount)}
                           </td>
                           <td className="px-6 py-3.5 whitespace-nowrap text-xs">
-                            <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 font-semibold text-[11px]">
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#D6EFFA] dark:bg-sky-950/50 text-[#003547] dark:text-sky-200 font-semibold text-[11px]">
                               {order.paymentMethod || 'VNPAY'}
                             </span>
                           </td>
-                          <td className="px-6 py-3.5 whitespace-nowrap text-xs text-slate-500 font-mono">
+                          <td className="px-6 py-3.5 whitespace-nowrap text-xs text-orbi-muted font-mono">
                             <div>GD: {order.transactionNo || '—'}</div>
-                            <div className="text-[10px] text-slate-400">NH: {order.bankCode || '—'}</div>
+                            <div className="text-[10px] opacity-80">NH: {order.bankCode || '—'}</div>
                           </td>
                           <td className="px-6 py-3.5 whitespace-nowrap">
                             {isSuccess ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#D8EDE1] text-[#1E4634] dark:bg-[#1F372B] dark:text-[#A9D7BE]">
+                                <CheckCircle2 className="w-3.5 h-3.5" />
                                 Thành công
                               </span>
                             ) : isPending ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400 border border-amber-200 dark:border-amber-800">
-                                <Clock className="w-3.5 h-3.5 text-amber-500" />
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orbi-oat text-orbi-muted dark:bg-orbi-oat-dark dark:text-[#B5ABA1]">
+                                <Clock className="w-3.5 h-3.5" />
                                 Chờ xử lý
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-400 border border-rose-200 dark:border-rose-800">
-                                <XCircle className="w-3.5 h-3.5 text-rose-500" />
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FFDAD6] text-[#93000A] dark:bg-rose-950/60 dark:text-rose-300">
+                                <XCircle className="w-3.5 h-3.5" />
                                 Thất bại
                               </span>
                             )}
                           </td>
-                          <td className="px-6 py-3.5 whitespace-nowrap text-right text-xs text-slate-400">
+                          <td className="px-6 py-3.5 whitespace-nowrap text-right text-xs text-orbi-muted">
                             {new Date(order.createdAt).toLocaleString('vi-VN')}
                           </td>
                         </tr>
@@ -965,8 +959,8 @@ export const AdminDashboardPage: React.FC = () => {
 
             {/* Phân trang Payments */}
             {paymentsData && paymentsData.totalPages > 1 && (
-              <div className="p-4 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
-                <div>
+              <div className="p-4 border-t border-divider-light dark:border-divider-dark flex items-center justify-between text-xs text-orbi-muted">
+                <div className="font-mono">
                   Trang {paymentPage + 1} / {paymentsData.totalPages} ({paymentsData.totalElements} giao dịch)
                 </div>
                 <div className="flex gap-1.5">

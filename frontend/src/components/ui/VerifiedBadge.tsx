@@ -27,15 +27,15 @@ export const VerifiedBadge: React.FC<VerifiedBadgeProps> = ({
   return (
     <span
       className={cn(
-        'inline-flex items-center justify-center shrink-0 align-middle text-fb-primary transition-transform duration-200 hover:scale-115 select-none',
+        'inline-flex items-center justify-center shrink-0 align-middle text-[#3C6753] dark:text-[#5BA07F] transition-transform duration-200 hover:scale-110 select-none',
         className
       )}
-      title={showTooltip ? 'Đã xác minh chính chủ (Meta Verified)' : undefined}
+      title={showTooltip ? 'Tài khoản đã xác minh (Verified)' : undefined}
     >
       <BadgeCheck
         className={cn(
           sizeClasses[size],
-          'fill-fb-primary text-white drop-shadow-[0_1px_2.5px_rgba(8,102,255,0.45)]'
+          'fill-[#3C6753] dark:fill-[#5BA07F] text-white dark:text-[#171412]'
         )}
       />
     </span>

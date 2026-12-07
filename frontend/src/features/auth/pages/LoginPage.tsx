@@ -125,21 +125,21 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="text-center space-y-1">
-        <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
-          Đăng nhập
+      <div className="space-y-1">
+        <h2 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-orbi-ink dark:text-[#F5F1EB]">
+          Chào mừng trở lại
         </h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
-          Nhập thông tin tài khoản để truy cập vào hệ thống
+        <p className="text-xs sm:text-sm text-orbi-muted dark:text-[#B5ABA1]">
+          Đăng nhập bằng tên người dùng hoặc địa chỉ email của bạn.
         </p>
       </div>
 
       {isLocked && (
-        <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2.5">
-          <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" />
+        <div className="p-3.5 rounded-2xl bg-[#FFDAD6]/70 dark:bg-rose-950/40 border border-[#F5B7B1] dark:border-rose-800 text-xs text-[#93000A] dark:text-rose-200 flex items-start gap-2.5">
+          <AlertTriangle className="w-4 h-4 shrink-0 text-[#93000A] dark:text-rose-300 mt-0.5" />
           <div className="space-y-0.5">
             <span className="font-semibold block">Tài khoản đã bị tạm khóa</span>
-            <span className="text-[11px] text-rose-600/90 dark:text-rose-400/90 leading-relaxed block">
+            <span className="text-[11px] opacity-90 leading-relaxed block">
               Tài khoản này đã bị Quản trị viên vô hiệu hóa do vi phạm chính sách hoặc tiêu chuẩn cộng đồng. Mọi phiên đăng nhập hiện tại đã bị thu hồi.
             </span>
           </div>
@@ -147,15 +147,15 @@ export const LoginPage: React.FC = () => {
       )}
 
       {generalError && (
-        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 text-xs animate-shake">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+        <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-[#FFDAD6]/70 dark:bg-rose-950/40 border border-[#F5B7B1] dark:border-rose-900/50 text-[#93000A] dark:text-rose-200 text-xs animate-shake">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#93000A] dark:text-rose-300" />
           <div className="flex-1 font-medium">{generalError}</div>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div>
-          <label className="font-semibold text-xs text-slate-700 dark:text-slate-300 block mb-1">
+          <label className="font-semibold text-xs text-orbi-ink dark:text-[#E7E3D9] block mb-1.5">
             Email hoặc Tên đăng nhập
           </label>
           <input
@@ -167,22 +167,22 @@ export const LoginPage: React.FC = () => {
               clearFieldError('username', 'usernameOrEmail');
             }}
             placeholder="kiettest hoặc name@example.com"
-            className={`w-full px-3.5 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs transition-colors ${
+            className={`w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/60 dark:placeholder-[#8E847A] text-sm transition-all focus:outline-hidden ${
               fieldErrors.username || fieldErrors.usernameOrEmail
-                ? 'border border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
-                : 'border border-transparent focus:ring-1 focus:ring-fb-primary'
+                ? 'border border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25 bg-[#FFDAD6]/20 dark:bg-rose-950/20'
+                : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
             }`}
           />
           {(fieldErrors.username || fieldErrors.usernameOrEmail) && (
-            <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in">
+            <p className="text-caption text-[#93000A] dark:text-rose-300 font-medium mt-1 animate-fade-in">
               {fieldErrors.username || fieldErrors.usernameOrEmail}
             </p>
           )}
         </div>
 
         <div>
-          <div className="flex items-center justify-between mb-1">
-            <label className="font-semibold text-xs text-slate-700 dark:text-slate-300">
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="font-semibold text-xs text-orbi-ink dark:text-[#E7E3D9]">
               Mật khẩu
             </label>
             <Link
@@ -202,23 +202,23 @@ export const LoginPage: React.FC = () => {
                 clearFieldError('password');
               }}
               placeholder="••••••••"
-              className={`w-full px-3.5 py-2.5 pr-10 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs transition-colors ${
+              className={`w-full px-3.5 py-2.5 pr-10 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/60 dark:placeholder-[#8E847A] text-sm transition-all focus:outline-hidden ${
                 fieldErrors.password
-                  ? 'border border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20 dark:bg-rose-950/20'
-                  : 'border border-transparent focus:ring-1 focus:ring-fb-primary'
+                  ? 'border border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25 bg-[#FFDAD6]/20 dark:bg-rose-950/20'
+                  : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
               }`}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-orbi-muted hover:text-orbi-ink dark:hover:text-[#F5F1EB] transition-colors"
               tabIndex={-1}
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
           {fieldErrors.password && (
-            <p className="text-caption text-rose-500 font-medium mt-1 animate-fade-in">
+            <p className="text-caption text-[#93000A] dark:text-rose-300 font-medium mt-1 animate-fade-in">
               {fieldErrors.password}
             </p>
           )}
@@ -231,18 +231,18 @@ export const LoginPage: React.FC = () => {
           disabled={isSubmitDisabled}
           isLoading={loginMutation.isPending || googleLoginMutation.isPending}
           loadingText="Đang đăng nhập..."
-          className="w-full mt-2"
+          className="w-full mt-1"
         >
           Đăng nhập
         </Button>
 
         {/* Hoặc tiếp tục với Google */}
-        <div className="relative flex py-1.5 items-center">
-          <div className="flex-grow border-t border-divider-light/80 dark:border-divider-dark"></div>
-          <span className="flex-shrink mx-3 text-caption text-slate-400 font-medium uppercase tracking-wider">
-            hoặc
+        <div className="relative flex py-1 items-center">
+          <div className="flex-grow border-t border-divider-light dark:border-divider-dark"></div>
+          <span className="flex-shrink mx-3 text-caption text-orbi-muted dark:text-[#9A9086] font-medium">
+            hoặc tiếp tục với
           </span>
-          <div className="flex-grow border-t border-divider-light/80 dark:border-divider-dark"></div>
+          <div className="flex-grow border-t border-divider-light dark:border-divider-dark"></div>
         </div>
 
         <div className="w-full flex justify-center">
@@ -252,7 +252,7 @@ export const LoginPage: React.FC = () => {
             theme="outline"
             size="large"
             text="signin_with"
-            shape="rectangular"
+            shape="pill"
             width="384"
           />
         </div>
@@ -262,33 +262,33 @@ export const LoginPage: React.FC = () => {
             <button
               type="button"
               onClick={fillQuickTestAccount}
-              className="flex-1 py-1.5 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="flex-1 py-1.5 px-3 rounded-full border border-divider-light dark:border-divider-dark bg-orbi-oat/70 dark:bg-orbi-oat-dark hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover text-orbi-muted dark:text-[#B5ABA1] text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
-              <Sparkles className="w-3 h-3 text-slate-400" />
+              <Sparkles className="w-3 h-3 text-fb-primary" />
               Điền nhanh kiettest
             </button>
             <button
               type="button"
               onClick={fillQuickAdminAccount}
-              className="flex-1 py-1.5 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="flex-1 py-1.5 px-3 rounded-full border border-divider-light dark:border-divider-dark bg-orbi-oat/70 dark:bg-orbi-oat-dark hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover text-orbi-muted dark:text-[#B5ABA1] text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
-              <ShieldCheck className="w-3 h-3 text-slate-400" />
+              <ShieldCheck className="w-3 h-3 text-[#3C6753] dark:text-[#6EC299]" />
               Điền nhanh admin
             </button>
           </div>
         )}
       </form>
 
-      <div className="pt-4 border-t border-divider-light/80 dark:border-divider-dark text-center space-y-3">
-        <p className="text-xs text-slate-600 dark:text-slate-400">
-          Chưa có tài khoản?
+      <div className="pt-4 border-t border-divider-light dark:border-divider-dark text-center space-y-2.5">
+        <p className="text-xs text-orbi-muted dark:text-[#9A9086]">
+          Chưa có tài khoản trên Orbi?
         </p>
-        <Link to="/register">
+        <Link to="/register" className="block">
           <Button
             type="button"
             variant="secondary"
             size="lg"
-            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+            className="w-full font-semibold"
           >
             Tạo tài khoản mới
           </Button>
