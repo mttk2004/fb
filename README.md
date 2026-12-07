@@ -1,11 +1,11 @@
-# Facebook Mini — Event-Driven Microservices Social Network
+# Orbi — Event-Driven Microservices Social Network
 
 [![CI](https://github.com/mttk2004/fb/actions/workflows/ci.yml/badge.svg)](https://github.com/mttk2004/fb/actions/workflows/ci.yml)
 ![Java](https://img.shields.io/badge/Java-21%20(Virtual%20Threads)-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.0-6DB33F?logo=springboot&logoColor=white)
 ![React](https://img.shields.io/badge/React-18%20%2B%20TypeScript-61DAFB?logo=react&logoColor=black)
 ![Docker](https://img.shields.io/badge/Docker-Compose%20(13%20Containers)-2496ED?logo=docker&logoColor=white)
-![Tests](https://img.shields.io/badge/Automated%20Tests-291%20Passing-brightgreen)
+![Tests](https://img.shields.io/badge/Automated%20Tests-348%20Passing-brightgreen)
 
 A full-stack, production-hardened social network platform built with an **Event-Driven Microservices Architecture** (Java 21 + Spring Boot 3.3 + Spring Cloud Gateway + Apache Kafka + PostgreSQL + Redis + Elasticsearch + MinIO) and a modern **React 18 + TypeScript + TailwindCSS** SPA frontend.
 
@@ -97,8 +97,8 @@ flowchart TB
 | `media-service` | `8085` | S3/MinIO Multi-file Upload, Presigned URLs, Magic-Byte Validation | 7 |
 | `notification-service` | `8086` | Real-time Notifications (Kafka + STOMP WS) & 1-on-1 Direct Chat | 23 |
 | `search-service` | `8087` | Elasticsearch User & Post Full-Text Search (filters suspended & blocked users) | 13 |
-| `frontend` | `3000` | React 18, TypeScript, TanStack Query v5, Zustand, TailwindCSS, Vitest + RTL | 29 |
-| **Total** | | **10 Modules · 291 Automated Tests · 100% Passing** | **291** |
+| `frontend` | `3000` | React 18, TypeScript, TanStack Query v5, Zustand, TailwindCSS, Vitest + RTL | 86 |
+| **Total** | | **10 Modules · 348 Automated Tests · 100% Passing** | **348** |
 
 ---
 

@@ -1,6 +1,6 @@
-# Facebook Mini - Frontend SPA (React + TypeScript + Vite)
+# Orbi - Frontend SPA (React + TypeScript + Vite)
 
-Ứng dụng web Single Page Application (SPA) mô phỏng mạng xã hội Facebook Mini, kết nối tới hệ sinh thái Spring Boot Microservices thông qua API Gateway.
+Ứng dụng web Single Page Application (SPA) cho mạng xã hội **Orbi**, kết nối tới hệ sinh thái Spring Boot Microservices thông qua API Gateway.
 
 ---
 
