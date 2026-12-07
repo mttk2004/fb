@@ -21,6 +21,7 @@ import java.io.IOException;
 import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -32,23 +33,13 @@ public class MediaService {
     private static final int MAX_BATCH_FILE_COUNT = 10;
     private static final long MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
     private static final Duration PRESIGNED_URL_DURATION = Duration.ofMinutes(5);
-    private static final Set<String> ALLOWED_MIME_TYPES = Set.of(
-            "image/jpeg",
-            "image/png",
-            "image/webp",
-            "image/gif",
-            "video/mp4",
-            "video/quicktime"
-    );
-
-    private static final Set<String> ALLOWED_EXTENSIONS = Set.of(
-            ".jpg",
-            ".jpeg",
-            ".png",
-            ".webp",
-            ".gif",
-            ".mp4",
-            ".mov"
+    private static final Map<String, Set<String>> MIME_TO_EXTENSIONS = Map.of(
+            "image/jpeg", Set.of(".jpg", ".jpeg"),
+            "image/png", Set.of(".png"),
+            "image/webp", Set.of(".webp"),
+            "image/gif", Set.of(".gif"),
+            "video/mp4", Set.of(".mp4"),
+            "video/quicktime", Set.of(".mov")
     );
 
     private final S3Client s3Client;
@@ -61,17 +52,9 @@ public class MediaService {
     private String publicUrl;
 
     public PresignedUrlResponse generatePresignedUrl(PresignedUrlRequest request, String userId) {
-        String contentType = request.contentType();
-        if (contentType == null || !ALLOWED_MIME_TYPES.contains(contentType.toLowerCase(Locale.ROOT))) {
-            log.warn("MIME type presigned URL không được hỗ trợ: {}", contentType);
-            throw new BusinessException(ErrorCode.INVALID_FILE_TYPE);
-        }
-
-        String extension = getExtension(request.fileName());
-        if (extension.isEmpty() || !ALLOWED_EXTENSIONS.contains(extension.toLowerCase(Locale.ROOT))) {
-            log.warn("Đuôi tệp presigned URL không hợp lệ: {}", extension);
-            throw new BusinessException(ErrorCode.INVALID_FILE_TYPE);
-        }
+        String normalizedMime = normalizeAndValidateMime(request.contentType());
+        String extension = validateAndMatchExtension(request.fileName(), normalizedMime);
+        String contentType = normalizedMime;
 
         String uniqueFileName = UUID.randomUUID() + extension;
 
@@ -164,22 +147,36 @@ public class MediaService {
             throw new BusinessException(ErrorCode.FILE_TOO_LARGE);
         }
 
-        String contentType = file.getContentType();
-        if (contentType == null || !ALLOWED_MIME_TYPES.contains(contentType.toLowerCase(Locale.ROOT))) {
+        String normalizedMime = normalizeAndValidateMime(file.getContentType());
+        validateAndMatchExtension(file.getOriginalFilename(), normalizedMime);
+
+        validateMagicBytes(file, normalizedMime);
+    }
+
+    private String normalizeAndValidateMime(String contentType) {
+        if (contentType == null) {
+            log.warn("MIME type không được hỗ trợ hoặc bị thiếu");
+            throw new BusinessException(ErrorCode.INVALID_FILE_TYPE);
+        }
+        String normalized = contentType.toLowerCase(Locale.ROOT);
+        if (!MIME_TO_EXTENSIONS.containsKey(normalized)) {
             log.warn("MIME type không được hỗ trợ hoặc độc hại: {}", contentType);
             throw new BusinessException(ErrorCode.INVALID_FILE_TYPE);
         }
-
-        String extension = getExtension(file.getOriginalFilename());
-        if (extension.isEmpty() || !ALLOWED_EXTENSIONS.contains(extension.toLowerCase(Locale.ROOT))) {
-            log.warn("Đuôi mở rộng tập tin không hợp lệ: {}", extension);
-            throw new BusinessException(ErrorCode.INVALID_FILE_TYPE);
-        }
-
-        validateMagicBytes(file);
+        return normalized;
     }
 
-    private void validateMagicBytes(MultipartFile file) {
+    private String validateAndMatchExtension(String fileName, String normalizedMime) {
+        String extension = getExtension(fileName);
+        Set<String> expectedExtensions = MIME_TO_EXTENSIONS.get(normalizedMime);
+        if (extension.isEmpty() || !expectedExtensions.contains(extension)) {
+            log.warn("Đuôi mở rộng '{}' không hợp lệ hoặc không khớp MIME type '{}'", extension, normalizedMime);
+            throw new BusinessException(ErrorCode.INVALID_FILE_TYPE);
+        }
+        return extension;
+    }
+
+    private void validateMagicBytes(MultipartFile file, String normalizedMime) {
         byte[] header = new byte[16];
         int bytesRead;
         try (var is = file.getInputStream()) {
@@ -189,73 +186,54 @@ public class MediaService {
             throw new BusinessException(ErrorCode.UNCATEGORIZED_EXCEPTION);
         }
 
-        if (bytesRead < 4 || !isAllowedBinaryHeader(header, bytesRead)) {
-            log.warn("Nội dung nhị phân (Magic Bytes) không hợp lệ hoặc không khớp với định dạng tệp được phép");
+        if (bytesRead < 4 || !matchesExpectedBinaryHeader(normalizedMime, header, bytesRead)) {
+            log.warn("Nội dung nhị phân (Magic Bytes) không khớp với MIME type khai báo: {}", normalizedMime);
             throw new BusinessException(ErrorCode.INVALID_FILE_TYPE);
         }
     }
 
-    private boolean isAllowedBinaryHeader(byte[] header, int length) {
-        // 1. JPEG: FF D8 FF
-        if (length >= 3 && (header[0] & 0xFF) == 0xFF && (header[1] & 0xFF) == 0xD8 && (header[2] & 0xFF) == 0xFF) {
-            return true;
-        }
+    private boolean matchesExpectedBinaryHeader(String normalizedMime, byte[] header, int length) {
+        return switch (normalizedMime) {
+            case "image/jpeg" -> (header[0] & 0xFF) == 0xFF
+                    && (header[1] & 0xFF) == 0xD8
+                    && (header[2] & 0xFF) == 0xFF;
+            case "image/png" -> length >= 8
+                    && (header[0] & 0xFF) == 0x89
+                    && header[1] == 0x50 // 'P'
+                    && header[2] == 0x4E // 'N'
+                    && header[3] == 0x47 // 'G'
+                    && header[4] == 0x0D
+                    && header[5] == 0x0A
+                    && header[6] == 0x1A
+                    && header[7] == 0x0A;
+            case "image/gif" -> header[0] == 0x47 // 'G'
+                    && header[1] == 0x49 // 'I'
+                    && header[2] == 0x46 // 'F'
+                    && header[3] == 0x38; // '8'
+            case "image/webp" -> length >= 12
+                    && header[0] == 0x52 // 'R'
+                    && header[1] == 0x49 // 'I'
+                    && header[2] == 0x46 // 'F'
+                    && header[3] == 0x46 // 'F'
+                    && header[8] == 0x57 // 'W'
+                    && header[9] == 0x45 // 'E'
+                    && header[10] == 0x42 // 'B'
+                    && header[11] == 0x50; // 'P'
+            case "video/mp4" -> isBoxType(header, length, 0x66, 0x74, 0x79, 0x70); // ftyp
+            case "video/quicktime" -> isBoxType(header, length, 0x66, 0x74, 0x79, 0x70) // ftyp
+                    || isBoxType(header, length, 0x6D, 0x6F, 0x6F, 0x76) // moov
+                    || isBoxType(header, length, 0x77, 0x69, 0x64, 0x65) // wide
+                    || isBoxType(header, length, 0x6D, 0x64, 0x61, 0x74); // mdat
+            default -> false;
+        };
+    }
 
-        // 2. PNG: 89 50 4E 47 0D 0A 1A 0A
-        if (length >= 8
-                && (header[0] & 0xFF) == 0x89
-                && header[1] == 0x50 // 'P'
-                && header[2] == 0x4E // 'N'
-                && header[3] == 0x47 // 'G'
-                && header[4] == 0x0D
-                && header[5] == 0x0A
-                && header[6] == 0x1A
-                && header[7] == 0x0A) {
-            return true;
-        }
-
-        // 3. GIF: GIF8 (47 49 46 38)
-        if (length >= 4
-                && header[0] == 0x47 // 'G'
-                && header[1] == 0x49 // 'I'
-                && header[2] == 0x46 // 'F'
-                && header[3] == 0x38) { // '8'
-            return true;
-        }
-
-        // 4. WEBP: RIFF....WEBP (Bytes 0-3: "RIFF", Bytes 8-11: "WEBP")
-        if (length >= 12
-                && header[0] == 0x52 // 'R'
-                && header[1] == 0x49 // 'I'
-                && header[2] == 0x46 // 'F'
-                && header[3] == 0x46 // 'F'
-                && header[8] == 0x57 // 'W'
-                && header[9] == 0x45 // 'E'
-                && header[10] == 0x42 // 'B'
-                && header[11] == 0x50) { // 'P'
-            return true;
-        }
-
-        // 5. MP4 / MOV: ISO Box Header chứa 'ftyp' tại byte 4-7
-        if (length >= 8
-                && header[4] == 0x66 // 'f'
-                && header[5] == 0x74 // 't'
-                && header[6] == 0x79 // 'y'
-                && header[7] == 0x70) { // 'p'
-            return true;
-        }
-
-        // 6. QuickTime MOV khác: moov / wide / mdat tại byte 4-7
-        if (length >= 8) {
-            boolean isMoov = header[4] == 0x6D && header[5] == 0x6F && header[6] == 0x6F && header[7] == 0x76; // moov
-            boolean isWide = header[4] == 0x77 && header[5] == 0x69 && header[6] == 0x64 && header[7] == 0x65; // wide
-            boolean isMdat = header[4] == 0x6D && header[5] == 0x64 && header[6] == 0x61 && header[7] == 0x74; // mdat
-            if (isMoov || isWide || isMdat) {
-                return true;
-            }
-        }
-
-        return false;
+    private boolean isBoxType(byte[] header, int length, int b4, int b5, int b6, int b7) {
+        return length >= 8
+                && header[4] == b4
+                && header[5] == b5
+                && header[6] == b6
+                && header[7] == b7;
     }
 
     private String getExtension(String fileName) {

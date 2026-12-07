@@ -35,9 +35,10 @@ public class UserController {
 
     @PostMapping("/batch")
     public ResponseEntity<ApiResponse<List<UserProfileResponse>>> getBatchProfiles(
-            @Valid @RequestBody BatchUserRequest request
+            @Valid @RequestBody BatchUserRequest request,
+            @CurrentUserId(required = false) String currentUserId
     ) {
-        List<UserProfileResponse> profiles = userProfileService.getBatchProfiles(request.userIds());
+        List<UserProfileResponse> profiles = userProfileService.getBatchProfiles(request.userIds(), currentUserId);
         return ResponseEntity.ok(ApiResponse.success(profiles));
     }
 

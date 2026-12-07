@@ -53,5 +53,5 @@ application:
   outbox:
     retention: ${OUTBOX_RETENTION:7d}
   payment:
-    mock-enabled: ${PAYMENT_MOCK_ENABLED:true}
+    mock-enabled: ${PAYMENT_MOCK_ENABLED:false}
 

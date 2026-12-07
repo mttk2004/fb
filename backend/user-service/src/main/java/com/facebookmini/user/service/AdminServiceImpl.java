@@ -72,6 +72,11 @@ public class AdminServiceImpl implements AdminService {
         UserProfile profile = userProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
 
+        if (!active && "ROLE_ADMIN".equals(profile.getRole())) {
+            log.warn("Từ chối khóa tài khoản quản trị viên: userId={}", userId);
+            throw new BusinessException(ErrorCode.FORBIDDEN);
+        }
+
         profile.setIsActive(active);
         userProfileRepository.save(profile);
 

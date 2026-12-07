@@ -22,7 +22,7 @@ public class PaymentController {
 
     private final PaymentService paymentService;
 
-    @Value("${application.payment.mock-enabled:true}")
+    @Value("${application.payment.mock-enabled:false}")
     private boolean mockPaymentEnabled;
 
     @PostMapping("/vnpay/create")

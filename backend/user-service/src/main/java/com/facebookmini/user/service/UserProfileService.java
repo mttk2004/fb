@@ -189,11 +189,22 @@ public class UserProfileService {
 
     @Transactional(readOnly = true)
     public List<UserProfileResponse> getBatchProfiles(List<String> userIds) {
+        return getBatchProfiles(userIds, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<UserProfileResponse> getBatchProfiles(List<String> userIds, String currentUserId) {
         if (userIds == null || userIds.isEmpty()) {
             return Collections.emptyList();
         }
+        boolean isGuest = currentUserId == null || currentUserId.isBlank();
         return userProfileRepository.findByUserIdIn(userIds).stream()
-                .map(UserProfileResponse::from)
+                .filter(profile -> isGuest
+                        || currentUserId.equals(profile.getUserId())
+                        || !friendshipClient.isBlocked(currentUserId, profile.getUserId()))
+                .map(profile -> isGuest
+                        ? UserProfileResponse.from(profile).sanitizeForGuest()
+                        : UserProfileResponse.from(profile))
                 .toList();
     }
 }
