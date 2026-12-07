@@ -235,9 +235,17 @@ public class AuthService {
             if (userByEmail.isPresent()) {
                 // Người dùng đã có tài khoản theo email -> Liên kết tài khoản với Google
                 user = userByEmail.get();
+                // Không cho phép tài khoản đã bị quản trị viên khóa tự mở khóa qua Google OAuth
+                if (!Boolean.TRUE.equals(user.getIsActive())) {
+                    Boolean isLocked = stringRedisTemplate.hasKey(RedisCacheConstants.LOCKED_USER_PREFIX + user.getId());
+                    if (Boolean.TRUE.equals(isLocked) || user.getRegistrationFullName() == null) {
+                        log.warn("Từ chối liên kết Google cho tài khoản đã bị khóa: userId={}", user.getId());
+                        throw new BusinessException(ErrorCode.ACCOUNT_LOCKED);
+                    }
+                }
                 user.setAuthProvider("GOOGLE");
                 user.setProviderId(googleSub);
-                user.setIsActive(true); // Kích hoạt tài khoản vì Google đã xác thực email
+                user.setIsActive(true); // Kích hoạt tài khoản chưa xác thực vì Google đã xác thực email
                 user = userRepository.save(user);
                 log.info("Đã liên kết tài khoản email {} với Google sub {}", normalizedEmail, googleSub);
             } else {
@@ -692,6 +700,10 @@ public class AuthService {
     public void updateUserStatusInternal(String userId, boolean active) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+        if (!active && "ROLE_ADMIN".equals(user.getRole())) {
+            log.warn("Từ chối khóa tài khoản quản trị viên: userId={}", userId);
+            throw new BusinessException(ErrorCode.FORBIDDEN);
+        }
         user.setIsActive(active);
         userRepository.save(user);
         if (!active) {

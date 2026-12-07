@@ -58,7 +58,15 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         ServerHttpRequest request = exchange.getRequest();
         String path = request.getURI().getPath();
+        String normalizedPath = path.replaceAll("/+", "/");
         HttpMethod method = request.getMethod();
+
+        // 0. Chặn tuyệt đối mọi endpoint nội bộ (/internal/**) đi từ bên ngoài qua API Gateway
+        // (giao tiếp nội bộ phải gọi trực tiếp giữa các microservice trong mạng riêng kèm X-Internal-Secret)
+        if (isInternalOnlyPath(normalizedPath)) {
+            log.warn("Từ chối truy cập endpoint nội bộ qua API Gateway: {} {}", method, path);
+            return onError(exchange, ErrorCode.FORBIDDEN);
+        }
 
         // 1. Chống Header Spoofing: Xóa sạch header do client bên ngoài tự ý gửi lên
         ServerHttpRequest.Builder requestBuilder = request.mutate()
@@ -73,25 +81,25 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
 
         // 2. Nhóm STRICT_PUBLIC: Bỏ qua xác thực cho Preflight OPTIONS, API Auth công khai, và WebSocket Handshake
         // WebSocket Handshake được xác thực token trong STOMP CONNECT frame bởi WebSocketConfig
-        boolean isProtectedAuthPath = PATH_MATCHER.match("/api/v1/auth/password", path)
-                || PATH_MATCHER.match("/api/v1/auth/password/**", path)
-                || PATH_MATCHER.match("/api/v1/auth/logout", path)
-                || PATH_MATCHER.match("/api/v1/auth/logout/**", path);
+        boolean isProtectedAuthPath = PATH_MATCHER.match("/api/v1/auth/password", normalizedPath)
+                || PATH_MATCHER.match("/api/v1/auth/password/**", normalizedPath)
+                || PATH_MATCHER.match("/api/v1/auth/logout", normalizedPath)
+                || PATH_MATCHER.match("/api/v1/auth/logout/**", normalizedPath);
 
-        boolean isPublicPaymentPath = PATH_MATCHER.match("/api/v1/payments/vnpay/callback", path)
-                || PATH_MATCHER.match("/api/v1/payments/vnpay/callback/**", path);
+        boolean isPublicPaymentPath = PATH_MATCHER.match("/api/v1/payments/vnpay/callback", normalizedPath)
+                || PATH_MATCHER.match("/api/v1/payments/vnpay/callback/**", normalizedPath);
 
         if (HttpMethod.OPTIONS.equals(method)
-                || (path.startsWith("/api/v1/auth") && !isProtectedAuthPath)
+                || (normalizedPath.startsWith("/api/v1/auth") && !isProtectedAuthPath)
                 || isPublicPaymentPath
-                || path.startsWith("/ws/notifications")
-                || path.startsWith("/actuator")) {
+                || normalizedPath.startsWith("/ws/notifications")
+                || normalizedPath.startsWith("/actuator")) {
             return chain.filter(exchange.mutate().request(requestBuilder.build()).build());
         }
 
-        boolean isOptionalAuth = isOptionalAuthPath(path, method);
-        boolean isLogoutPath = PATH_MATCHER.match("/api/v1/auth/logout", path)
-                || PATH_MATCHER.match("/api/v1/auth/logout/**", path);
+        boolean isOptionalAuth = isOptionalAuthPath(normalizedPath, method);
+        boolean isLogoutPath = PATH_MATCHER.match("/api/v1/auth/logout", normalizedPath)
+                || PATH_MATCHER.match("/api/v1/auth/logout/**", normalizedPath);
 
         // 3. Trích xuất Authorization Header
         String authHeader = request.getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
@@ -114,11 +122,18 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
             final String role = (tokenRole != null && !tokenRole.isBlank()) ? tokenRole : "ROLE_USER";
 
             // Kiểm tra phân quyền RBAC: Chỉ tài khoản có vai trò ROLE_ADMIN mới được gọi /api/v1/admin/**
-            if (path.startsWith("/api/v1/admin")) {
+            if (normalizedPath.startsWith("/api/v1/admin")) {
                 if (!"ROLE_ADMIN".equals(role)) {
                     log.warn("Từ chối truy cập API Admin: userId={} không có quyền ROLE_ADMIN (role={}) trên {}", userId, role, path);
                     return onError(exchange, ErrorCode.FORBIDDEN);
                 }
+            }
+
+            // Chính sách Read-Only cho Admin: Chặn ROLE_ADMIN thực hiện thao tác ghi xã hội/thanh toán
+            // (Admin duyệt nội dung bằng GET và kiểm duyệt thông qua /api/v1/admin/**)
+            if ("ROLE_ADMIN".equals(role) && isAdminReadOnlySocialMutation(normalizedPath, method)) {
+                log.warn("Từ chối thao tác ghi xã hội/thanh toán từ tài khoản quản trị: userId={} trên {} {}", userId, method, path);
+                return onError(exchange, ErrorCode.FORBIDDEN);
             }
 
             // Kiểm tra token có nằm trong Redis Blacklist không (do đã đăng xuất)
@@ -206,9 +221,13 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
                 || PATH_MATCHER.match("/api/v1/users/me", path)
                 || PATH_MATCHER.match("/api/v1/users/me/**", path)
                 || PATH_MATCHER.match("/api/v1/friends/count", path)
+                || PATH_MATCHER.match("/api/v1/friends/requests", path)
                 || PATH_MATCHER.match("/api/v1/friends/requests/**", path)
+                || PATH_MATCHER.match("/api/v1/friends/blocks", path)
                 || PATH_MATCHER.match("/api/v1/friends/blocks/**", path)
                 || PATH_MATCHER.match("/api/v1/friends/suggestions", path)
+                || PATH_MATCHER.match("/api/v1/friends/suggestions/**", path)
+                || PATH_MATCHER.match("/api/v1/friends/status", path)
                 || PATH_MATCHER.match("/api/v1/friends/status/**", path)) {
             return false;
         }
@@ -227,6 +246,29 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
                 || PATH_MATCHER.match("/api/v1/users/username/*", path)
                 || PATH_MATCHER.match("/api/v1/friends/*", path)
                 || PATH_MATCHER.match("/api/v1/friends/*/count", path);
+    }
+
+    private boolean isInternalOnlyPath(String path) {
+        return PATH_MATCHER.match("/api/v1/auth/internal", path)
+                || PATH_MATCHER.match("/api/v1/*/internal/**", path);
+    }
+
+    private boolean isAdminReadOnlySocialMutation(String path, HttpMethod method) {
+        if (method == null
+                || HttpMethod.GET.equals(method)
+                || HttpMethod.HEAD.equals(method)
+                || HttpMethod.OPTIONS.equals(method)) {
+            return false;
+        }
+
+        return PATH_MATCHER.match("/api/v1/posts", path)
+                || PATH_MATCHER.match("/api/v1/posts/**", path)
+                || PATH_MATCHER.match("/api/v1/friends", path)
+                || PATH_MATCHER.match("/api/v1/friends/**", path)
+                || PATH_MATCHER.match("/api/v1/chats", path)
+                || PATH_MATCHER.match("/api/v1/chats/**", path)
+                || PATH_MATCHER.match("/api/v1/payments", path)
+                || PATH_MATCHER.match("/api/v1/payments/**", path);
     }
 
     /**
