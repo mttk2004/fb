@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import * as m from 'motion/react-m';
 import {
   Search,
   Home,
@@ -343,32 +344,50 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             <button
               onClick={() => setActiveTab('feed')}
               title="Bảng tin"
-              className={`px-4 py-1.5 rounded-full flex items-center gap-2 text-xs font-semibold transition-all cursor-pointer ${
+              className={`relative px-4 py-1.5 rounded-full flex items-center gap-2 text-xs font-semibold transition-colors cursor-pointer ${
                 activeTab === 'feed'
-                  ? 'bg-surface-light dark:bg-surface-dark text-fb-primary border border-divider-light/70 dark:border-divider-dark shadow-xs'
-                  : 'text-orbi-muted dark:text-[#B5ABA1] hover:text-orbi-ink dark:hover:text-[#F5F1EB] border border-transparent'
+                  ? 'text-fb-primary'
+                  : 'text-orbi-muted dark:text-[#B5ABA1] hover:text-orbi-ink dark:hover:text-[#F5F1EB]'
               }`}
             >
-              <Home className="w-4 h-4" />
-              <span>Bảng tin</span>
+              {activeTab === 'feed' && (
+                <m.span
+                  layoutId="top-nav-active-pill"
+                  transition={{ type: 'spring', stiffness: 480, damping: 34 }}
+                  className="absolute inset-0 rounded-full bg-surface-light dark:bg-surface-dark border border-divider-light/70 dark:border-divider-dark shadow-xs"
+                />
+              )}
+              <span className="relative z-10 flex items-center gap-2">
+                <Home className="w-4 h-4" />
+                <span>Bảng tin</span>
+              </span>
             </button>
 
             <button
               onClick={() => setActiveTab('friends')}
               title="Bạn bè"
-              className={`px-4 py-1.5 rounded-full flex items-center gap-2 text-xs font-semibold transition-all cursor-pointer ${
+              className={`relative px-4 py-1.5 rounded-full flex items-center gap-2 text-xs font-semibold transition-colors cursor-pointer ${
                 activeTab === 'friends'
-                  ? 'bg-surface-light dark:bg-surface-dark text-fb-primary border border-divider-light/70 dark:border-divider-dark shadow-xs'
-                  : 'text-orbi-muted dark:text-[#B5ABA1] hover:text-orbi-ink dark:hover:text-[#F5F1EB] border border-transparent'
+                  ? 'text-fb-primary'
+                  : 'text-orbi-muted dark:text-[#B5ABA1] hover:text-orbi-ink dark:hover:text-[#F5F1EB]'
               }`}
             >
-              <Users className="w-4 h-4" />
-              <span>Bạn bè</span>
-              {pendingFriendsCount > 0 && (
-                <span className="bg-fb-primary text-white text-[11px] font-semibold rounded-full h-5 min-w-[20px] px-1.5 flex items-center justify-center">
-                  {pendingFriendsCount}
-                </span>
+              {activeTab === 'friends' && (
+                <m.span
+                  layoutId="top-nav-active-pill"
+                  transition={{ type: 'spring', stiffness: 480, damping: 34 }}
+                  className="absolute inset-0 rounded-full bg-surface-light dark:bg-surface-dark border border-divider-light/70 dark:border-divider-dark shadow-xs"
+                />
               )}
+              <span className="relative z-10 flex items-center gap-2">
+                <Users className="w-4 h-4" />
+                <span>Bạn bè</span>
+                {pendingFriendsCount > 0 && (
+                  <span className="bg-fb-primary text-white text-[11px] font-semibold rounded-full h-5 min-w-[20px] px-1.5 flex items-center justify-center">
+                    {pendingFriendsCount}
+                  </span>
+                )}
+              </span>
             </button>
           </nav>
         )}

@@ -161,7 +161,12 @@ const PostCardComponent: React.FC<PostCardProps> = ({ post, priority = false, on
   };
 
   return (
-    <article className="bg-surface-light dark:bg-surface-dark rounded-2xl shadow-card border border-divider-light dark:border-divider-dark p-5 space-y-3.5 transition-colors">
+    <m.article
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22, ease: 'easeOut' }}
+      className="bg-surface-light dark:bg-surface-dark rounded-2xl shadow-card border border-divider-light dark:border-divider-dark p-5 space-y-3.5 transition-colors"
+    >
       {/* Header */}
       <div className="flex items-center justify-between">
         <div
@@ -439,7 +444,7 @@ const PostCardComponent: React.FC<PostCardProps> = ({ post, priority = false, on
         isOpen={isLikesModalOpen}
         onClose={() => setIsLikesModalOpen(false)}
       />
-    </article>
+    </m.article>
   );
 };
 

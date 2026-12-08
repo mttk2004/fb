@@ -1,6 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import { UserPlus, Check, X, MessageCircle } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
@@ -75,73 +77,92 @@ export const RightSidebar: React.FC = () => {
   return (
     <aside className="w-72 xl:w-80 hidden lg:block shrink-0 sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto py-5 pl-2 space-y-4">
       {/* Pending Requests Card */}
-      {pendingRequests.length > 0 && (
-        <div className="p-4 rounded-2xl bg-surface-light dark:bg-surface-dark border border-divider-light dark:border-divider-dark shadow-card space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="font-display text-sm font-bold text-orbi-ink dark:text-[#F5F1EB]">
-              Lời mời kết bạn ({totalPendingCount})
-            </h3>
-            <button
-              type="button"
-              onClick={() => navigate('/friends')}
-              className="text-xs font-semibold text-fb-primary hover:underline cursor-pointer"
-            >
-              Xem tất cả
-            </button>
-          </div>
+      <AnimatePresence initial={false}>
+        {pendingRequests.length > 0 && (
+          <m.div
+            key="pending-requests-card"
+            layout
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className="p-4 rounded-2xl bg-surface-light dark:bg-surface-dark border border-divider-light dark:border-divider-dark shadow-card space-y-3 overflow-hidden"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-sm font-bold text-orbi-ink dark:text-[#F5F1EB]">
+                Lời mời kết bạn ({totalPendingCount})
+              </h3>
+              <button
+                type="button"
+                onClick={() => navigate('/friends')}
+                className="text-xs font-semibold text-fb-primary hover:underline cursor-pointer"
+              >
+                Xem tất cả
+              </button>
+            </div>
 
-          <div className="space-y-3">
-            {visiblePendingRequests.map((req: FriendResponse) => {
-              const isVerified = Boolean(req.friend.isVerified);
-              return (
-                <div
-                  key={req.friendshipId}
-                  className="space-y-2.5 pt-2 first:pt-0 border-t first:border-t-0 border-divider-light/60 dark:border-divider-dark"
-                >
-                  <div
-                    onClick={() => navigate(`/profile/${req.friend.username || req.friend.id}`)}
-                    className="flex items-center gap-3 cursor-pointer group"
-                  >
-                    <Avatar src={req.friend.avatarUrl} name={req.friend.fullName} size="md" isVerified={isVerified} />
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-sm text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">
-                        <span className={cn('truncate', isVerified && 'font-bold')}>
-                          {req.friend.fullName}
-                        </span>
-                        {isVerified && <VerifiedBadge isVerified={true} size="xs" />}
-                      </p>
-                      <div onClick={(e) => e.stopPropagation()} className="text-xs text-orbi-muted dark:text-[#9A9086]">
-                        <MutualFriendsHover
-                          targetUserId={req.friend.id}
-                          targetUsername={req.friend.username}
-                          initialCount={req.mutualFriendsCount}
-                        />
+            <div className="space-y-3">
+              <AnimatePresence mode="popLayout" initial={false}>
+                {visiblePendingRequests.map((req: FriendResponse) => {
+                  const isVerified = Boolean(req.friend.isVerified);
+                  return (
+                    <m.div
+                      key={req.friendshipId}
+                      layout
+                      initial={{ opacity: 0, x: 18 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -24 }}
+                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                      className="space-y-2.5 pt-2 first:pt-0 border-t first:border-t-0 border-divider-light/60 dark:border-divider-dark"
+                    >
+                      <div
+                        onClick={() => navigate(`/profile/${req.friend.username || req.friend.id}`)}
+                        className="flex items-center gap-3 cursor-pointer group"
+                      >
+                        <Avatar src={req.friend.avatarUrl} name={req.friend.fullName} size="md" isVerified={isVerified} />
+                        <div className="min-w-0 flex-1">
+                          <p className="font-semibold text-sm text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">
+                            <span className={cn('truncate', isVerified && 'font-bold')}>
+                              {req.friend.fullName}
+                            </span>
+                            {isVerified && <VerifiedBadge isVerified={true} size="xs" />}
+                          </p>
+                          <div onClick={(e) => e.stopPropagation()} className="text-xs text-orbi-muted dark:text-[#9A9086]">
+                            <MutualFriendsHover
+                              targetUserId={req.friend.id}
+                              targetUsername={req.friend.username}
+                              initialCount={req.mutualFriendsCount}
+                            />
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
 
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => acceptMutation.mutate(req.friend.id)}
-                      className="flex-1 py-1.5 px-3 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
-                    >
-                      <Check className="w-3.5 h-3.5" />
-                      Xác nhận
-                    </button>
-                    <button
-                      onClick={() => rejectMutation.mutate(req.friend.id)}
-                      className="flex-1 py-1.5 px-3 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light/80 dark:border-divider-dark hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover text-orbi-ink dark:text-[#E7E3D9] text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                      Xóa
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
+                      <div className="flex items-center gap-2">
+                        <m.button
+                          whileTap={{ scale: 0.96 }}
+                          onClick={() => acceptMutation.mutate(req.friend.id)}
+                          className="flex-1 py-1.5 px-3 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          Xác nhận
+                        </m.button>
+                        <m.button
+                          whileTap={{ scale: 0.96 }}
+                          onClick={() => rejectMutation.mutate(req.friend.id)}
+                          className="flex-1 py-1.5 px-3 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light/80 dark:border-divider-dark hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover text-orbi-ink dark:text-[#E7E3D9] text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                          Xóa
+                        </m.button>
+                      </div>
+                    </m.div>
+                  );
+                })}
+              </AnimatePresence>
+            </div>
+          </m.div>
+        )}
+      </AnimatePresence>
 
       {/* Friend Suggestions Card */}
       {suggestions.length > 0 && (

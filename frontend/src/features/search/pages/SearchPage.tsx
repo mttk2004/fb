@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import * as m from 'motion/react-m';
 import {
   Search,
   Users,
@@ -90,35 +91,59 @@ export const SearchPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('posts')}
-            className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+            className={`relative flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
               activeTab === 'posts'
-                ? 'bg-fb-primary text-white shadow-xs'
+                ? 'text-white'
                 : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted dark:text-[#B5ABA1] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
             }`}
           >
-            <FileText className="w-3.5 h-3.5" />
-            <span>Bài viết</span>
-            <span className="font-mono text-[11px] opacity-85">{posts.length}</span>
+            {activeTab === 'posts' && (
+              <m.span
+                layoutId="search-active-tab-pill"
+                transition={{ type: 'spring', stiffness: 480, damping: 34 }}
+                className="absolute inset-0 rounded-full bg-fb-primary shadow-xs"
+              />
+            )}
+            <span className="relative z-10 flex items-center gap-2">
+              <FileText className="w-3.5 h-3.5" />
+              <span>Bài viết</span>
+              <span className="font-mono text-[11px] opacity-85">{posts.length}</span>
+            </span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('users')}
-            className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+            className={`relative flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
               activeTab === 'users'
-                ? 'bg-fb-primary text-white shadow-xs'
+                ? 'text-white'
                 : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted dark:text-[#B5ABA1] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
             }`}
           >
-            <Users className="w-3.5 h-3.5" />
-            <span>Mọi người</span>
-            <span className="font-mono text-[11px] opacity-85">{users.length}</span>
+            {activeTab === 'users' && (
+              <m.span
+                layoutId="search-active-tab-pill"
+                transition={{ type: 'spring', stiffness: 480, damping: 34 }}
+                className="absolute inset-0 rounded-full bg-fb-primary shadow-xs"
+              />
+            )}
+            <span className="relative z-10 flex items-center gap-2">
+              <Users className="w-3.5 h-3.5" />
+              <span>Mọi người</span>
+              <span className="font-mono text-[11px] opacity-85">{users.length}</span>
+            </span>
           </button>
         </div>
       </div>
 
       {/* Results Content */}
-      <div className="space-y-3">
+      <m.div
+        key={activeTab}
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.18, ease: 'easeOut' }}
+        className="space-y-3"
+      >
         {activeTab === 'users' ? (
           isLoadingUsers ? (
             <div className="bg-surface-light dark:bg-surface-dark rounded-2xl border border-divider-light dark:border-divider-dark p-4 space-y-3">
@@ -257,6 +282,8 @@ export const SearchPage: React.FC = () => {
                       <img
                         src={post.mediaUrls[0]}
                         alt="Media"
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                     </div>
@@ -268,7 +295,7 @@ export const SearchPage: React.FC = () => {
             </div>
           )
         )}
-      </div>
+      </m.div>
     </div>
   );
 };
