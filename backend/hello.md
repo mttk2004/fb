@@ -1,6 +1,6 @@
-# Project: Facebook-Mini (Spring Boot Learning Journey)
+# Project: Orbi (Spring Boot Learning Journey)
 
-Chào mừng bạn đến với kho lưu trữ của dự án **facebook-mini**! Đây là dự án thực hành cá nhân được xây dựng với mục tiêu học tập và làm chủ framework **Spring Boot** từ con số 0 theo phương pháp *Learning by Doing* (học qua thực hành).
+Chào mừng bạn đến với kho lưu trữ của dự án **orbi**! Đây là dự án thực hành cá nhân được xây dựng với mục tiêu học tập và làm chủ framework **Spring Boot** từ con số 0 theo phương pháp *Learning by Doing* (học qua thực hành).
 
 ---
 

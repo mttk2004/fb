@@ -1,4 +1,4 @@
-Dưới đây là bản thiết kế hệ thống và kế hoạch triển khai chi tiết cho dự án **Facebook Mini (Classic MVP)** theo kiến trúc **Microservices** hiện đại với **Spring Boot (Java 21+, Virtual Threads)**.
+Dưới đây là bản thiết kế hệ thống và kế hoạch triển khai chi tiết cho dự án **Orbi (Classic MVP)** theo kiến trúc **Microservices** hiện đại với **Spring Boot (Java 21+, Virtual Threads)**.
 
 ---
 

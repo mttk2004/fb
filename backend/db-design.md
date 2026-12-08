@@ -1,4 +1,4 @@
-Dưới đây là thiết kế cơ sở dữ liệu quan hệ (phù hợp với PostgreSQL hoặc MySQL) cho hệ thống **Facebook-mini**, bao gồm các tính năng cốt lõi: Quản lý người dùng, Kết bạn, Bài đăng (kèm ảnh/video), Bình luận đa cấp, Tương tác (Reactions) và Thông báo.
+Dưới đây là thiết kế cơ sở dữ liệu quan hệ (phù hợp với PostgreSQL hoặc MySQL) cho hệ thống **Orbi**, bao gồm các tính năng cốt lõi: Quản lý người dùng, Kết bạn, Bài đăng (kèm ảnh/video), Bình luận đa cấp, Tương tác (Reactions) và Thông báo.
 
 ---
 

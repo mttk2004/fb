@@ -1,4 +1,4 @@
-# Facebook Mini - Microservices Monorepo (v2)
+# Orbi - Microservices Monorepo (v2)
 
 Một dự án mạng xã hội thu nhỏ (MVP) áp dụng kiến trúc Microservices hiện đại, tuân thủ các nguyên tắc thiết kế **Clean Code**, **Event-Driven Architecture** và **First-Principles Thinking**.
 

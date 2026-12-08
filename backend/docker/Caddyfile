@@ -3,12 +3,12 @@
 # Copy nội dung này vào /etc/caddy/Caddyfile trên VPS Ubuntu và thay domain thật.
 #
 # Lưu ý khi dùng Cloudflare Proxy (đám mây cam):
-# - Dùng subdomain 1 cấp (fb.tuankiet.uk, fb-api.tuankiet.uk, fb-media.tuankiet.uk)
+# - Dùng subdomain 1 cấp (orbi.tuankiet.uk, orbi-api.tuankiet.uk, orbi-media.tuankiet.uk)
 #   để tương thích Universal SSL miễn phí (*.tuankiet.uk).
 # - Chế độ SSL/TLS trên Cloudflare đặt là: Full (strict).
 # ==============================================================================
 
-fb-api.tuankiet.uk {
+orbi-api.tuankiet.uk {
     encode zstd gzip
 
     # Hỗ trợ upload ảnh/video lớn qua media-service (tối đa 500MB theo cấu hình Spring)
@@ -21,7 +21,7 @@ fb-api.tuankiet.uk {
     }
 }
 
-fb-media.tuankiet.uk {
+orbi-media.tuankiet.uk {
     encode zstd gzip
 
     # Chặn các phương thức ghi trực tiếp từ bên ngoài, chỉ cho phép tải ảnh/video (GET/HEAD)

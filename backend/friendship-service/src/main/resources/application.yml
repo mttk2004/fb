@@ -10,7 +10,7 @@ spring:
     virtual:
       enabled: true
   datasource:
-    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:facebook_mini_db}
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:orbi_db}
     username: ${POSTGRES_USER:kiet}
     password: ${POSTGRES_PASSWORD:password123}
     driver-class-name: org.postgresql.Driver

@@ -6,7 +6,7 @@ INSERT INTO users (id, username, email, password_hash, is_active, role, deleted,
 VALUES (
     'admin-system-id',
     'admin',
-    'admin@facebookmini.com',
+    'admin@orbi.local',
     '$2a$10$lKQo3UVtIGyj33V7H3FBtOrkMb4fr75RTUV2JW6d3x4uzNRj.eWoi', -- Admin@123456
     true,
     'ROLE_ADMIN',

@@ -5,8 +5,8 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.facebookmini</groupId>
-        <artifactId>facebook-mini-root</artifactId>
+        <groupId>com.orbi</groupId>
+        <artifactId>orbi-root</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
@@ -16,7 +16,7 @@
     <dependencies>
         <!-- 1. Kéo thư viện common-lib của chúng ta vào -->
         <dependency>
-            <groupId>com.facebookmini</groupId>
+            <groupId>com.orbi</groupId>
             <artifactId>common-lib</artifactId>
             <version>${project.version}</version>
         </dependency>

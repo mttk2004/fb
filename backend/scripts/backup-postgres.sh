@@ -2,15 +2,15 @@
 # ==============================================================================
 # Script sao lưu PostgreSQL tự động hằng ngày (dùng với crontab trên VPS)
 # Ví dụ crontab (chạy 02:00 sáng mỗi ngày):
-#   0 2 * * * /path/to/fb/backend/scripts/backup-postgres.sh >> /var/log/fb-backup.log 2>&1
+#   0 2 * * * /path/to/orbi/backend/scripts/backup-postgres.sh >> /var/log/orbi-backup.log 2>&1
 # ==============================================================================
 set -euo pipefail
 
-BACKUP_DIR="${BACKUP_DIR:-/var/backups/facebook-mini}"
+BACKUP_DIR="${BACKUP_DIR:-/var/backups/orbi}"
 RETENTION_DAYS="${RETENTION_DAYS:-14}"
-CONTAINER_NAME="${CONTAINER_NAME:-fb_mini_postgres}"
-POSTGRES_USER="${POSTGRES_USER:-fb_admin}"
-POSTGRES_DB="${POSTGRES_DB:-facebook_mini_db}"
+CONTAINER_NAME="${CONTAINER_NAME:-orbi_postgres}"
+POSTGRES_USER="${POSTGRES_USER:-orbi_admin}"
+POSTGRES_DB="${POSTGRES_DB:-orbi_db}"
 
 mkdir -p "${BACKUP_DIR}"
 TIMESTAMP="$(date +%Y%m%d_%H%M%S)"

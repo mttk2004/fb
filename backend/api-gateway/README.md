@@ -1,6 +1,6 @@
 # API Gateway Module
 
-Đóng vai trò là "Người gác cổng" (Single Entry Point) cho toàn bộ hệ thống Facebook Mini.
+Đóng vai trò là "Người gác cổng" (Single Entry Point) cho toàn bộ hệ thống Orbi.
 
 ## 🎯 Chức năng chính (Responsibilities)
 1.  **Định tuyến (Routing):** Điều hướng mọi request từ Client (như Mobile App, Web React) đến đúng các Microservices ẩn bên trong.

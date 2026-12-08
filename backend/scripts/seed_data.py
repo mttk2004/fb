@@ -44,9 +44,9 @@ from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 # CẤU HÌNH MẶC ĐỊNH
 # ==============================================================================
 PG_USER = os.getenv("POSTGRES_USER", "kiet")
-PG_DB = os.getenv("POSTGRES_DB", "facebook_mini_db")
-PG_CONTAINER = os.getenv("PG_CONTAINER", "fb_mini_postgres")
-REDIS_CONTAINER = os.getenv("REDIS_CONTAINER", "fb_mini_redis")
+PG_DB = os.getenv("POSTGRES_DB", "orbi_db")
+PG_CONTAINER = os.getenv("PG_CONTAINER", "orbi_postgres")
+REDIS_CONTAINER = os.getenv("REDIS_CONTAINER", "orbi_redis")
 REDIS_PASSWORD = os.getenv("REDIS_PASSWORD", "")
 ES_URL = os.getenv("ELASTICSEARCH_URL", "http://localhost:9200").rstrip("/")
 DEFAULT_GATEWAY_URL = os.getenv("GATEWAY_URL", "http://localhost:8080").rstrip("/")
@@ -57,7 +57,7 @@ USER_PASSWORD_HASH = "$2a$10$1Hftf35IZQH.lyrmy5wr5eJC36ndkwyal0jFzWkwcFg5OpOJZty
 # Admin@123456
 ADMIN_PASSWORD_HASH = "$2a$10$lKQo3UVtIGyj33V7H3FBtOrkMb4fr75RTUV2JW6d3x4uzNRj.eWoi"
 
-# Snowflake epoch khớp 100% với com.facebookmini.common.snowflake.SnowflakeIdGenerator
+# Snowflake epoch khớp 100% với com.orbi.common.snowflake.SnowflakeIdGenerator
 SNOWFLAKE_EPOCH_MS = 1704067200000  # 2024-01-01T00:00:00Z
 SNOWFLAKE_DATACENTER_ID = 1
 SNOWFLAKE_WORKER_ID = 1
@@ -2139,7 +2139,7 @@ def rebuild_elasticsearch(dataset: SeedDataset, es_url: str) -> None:
     for u in dataset.users.values():
         bulk_lines.append(json.dumps({"index": {"_index": "users", "_id": u["user_id"]}}))
         bulk_lines.append(json.dumps({
-            "_class": "com.facebookmini.search.document.UserDocument",
+            "_class": "com.orbi.search.document.UserDocument",
             "id": u["user_id"],
             "userId": u["user_id"],
             "username": u["username"],
@@ -2153,7 +2153,7 @@ def rebuild_elasticsearch(dataset: SeedDataset, es_url: str) -> None:
         author_u = dataset.users[p["author"]]
         bulk_lines.append(json.dumps({"index": {"_index": "posts", "_id": p["id"]}}))
         bulk_lines.append(json.dumps({
-            "_class": "com.facebookmini.search.document.PostDocument",
+            "_class": "com.orbi.search.document.PostDocument",
             "id": p["id"],
             "userId": p["user_id"],
             "authorName": author_u["full_name"],

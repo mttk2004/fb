@@ -12,13 +12,13 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
 
-    <groupId>com.facebookmini</groupId>
-    <artifactId>facebook-mini-root</artifactId>
+    <groupId>com.orbi</groupId>
+    <artifactId>orbi-root</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging> <!-- RẤT QUAN TRỌNG: Packaging là pom đối với thư mục cha -->
 
-    <name>facebook-mini-root</name>
-    <description>Facebook Mini Microservices Monorepo</description>
+    <name>orbi-root</name>
+    <description>Orbi Microservices Monorepo</description>
 
     <!-- Khai báo các module con (Chúng ta sẽ tạo các thư mục này sau) -->
     <modules>

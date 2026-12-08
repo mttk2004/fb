@@ -20,4 +20,4 @@ minio:
   public-url: ${MINIO_PUBLIC_URL:http://localhost:9000}
   access-key: ${MINIO_ACCESS_KEY:kiet_admin}
   secret-key: ${MINIO_SECRET_KEY:password123}
-  bucket-name: ${MINIO_BUCKET_NAME:facebook-mini-bucket}
+  bucket-name: ${MINIO_BUCKET_NAME:orbi-media}

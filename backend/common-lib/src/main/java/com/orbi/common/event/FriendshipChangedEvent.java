@@ -1,0 +1,8 @@
+package com.orbi.common.event;
+
+
+public record FriendshipChangedEvent(
+        String user1Id,
+        String user2Id,
+        FriendshipAction action
+) {}

@@ -2,29 +2,29 @@ services:
   # 1. PostgreSQL Database
   postgres:
     image: postgres:16-alpine
-    container_name: fb_mini_postgres
+    container_name: orbi_postgres
     environment:
       POSTGRES_USER: kiet
       POSTGRES_PASSWORD: password123
-      POSTGRES_DB: facebook_mini_db
+      POSTGRES_DB: orbi_db
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U kiet -d facebook_mini_db"]
+      test: ["CMD-SHELL", "pg_isready -U kiet -d orbi_db"]
       interval: 5s
       timeout: 5s
       retries: 5
       start_period: 10s
     restart: unless-stopped
     networks:
-      - fb_mini_network
+      - orbi_network
 
   # 2. Redis cho Caching và Rate Limiting
   redis:
     image: redis:7.2-alpine
-    container_name: fb_mini_redis
+    container_name: orbi_redis
     ports:
       - "6379:6379"
     volumes:
@@ -37,12 +37,12 @@ services:
       start_period: 5s
     restart: unless-stopped
     networks:
-      - fb_mini_network
+      - orbi_network
 
   # 3. Apache Kafka (Event Broker)
   kafka:
     image: apache/kafka:latest
-    container_name: fb_mini_kafka
+    container_name: orbi_kafka
     ports:
       - "9092:9092"
     environment:
@@ -66,7 +66,7 @@ services:
   # 4. MinIO (S3-compatible Object Storage)
   minio:
     image: cgr.dev/chainguard/minio:latest
-    container_name: fb_mini_minio
+    container_name: orbi_minio
     user: "0:0"
     ports:
       - "9000:9000" # Cổng API để code gọi
@@ -85,12 +85,12 @@ services:
       start_period: 5s
     restart: unless-stopped
     networks:
-      - fb_mini_network
+      - orbi_network
 
   # 5. Elasticsearch (Máy chủ tìm kiếm)
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.12.1
-    container_name: fb_mini_elasticsearch
+    container_name: orbi_elasticsearch
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=false # Tạm tắt bảo mật để dev cho dễ
@@ -107,10 +107,10 @@ services:
       start_period: 20s
     restart: unless-stopped
     networks:
-      - fb_mini_network
+      - orbi_network
 
 networks:
-  fb_mini_network:
+  orbi_network:
     driver: bridge
 
 volumes:

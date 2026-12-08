@@ -1,5 +1,5 @@
-com.facebookmini.common.config.CommonWebMvcConfig
-com.facebookmini.common.exception.GlobalExceptionHandler
-com.facebookmini.common.security.JwtService
-com.facebookmini.common.outbox.OutboxEventPublisherHelper
-com.facebookmini.common.kafka.KafkaConsumerConfig
+com.orbi.common.config.CommonWebMvcConfig
+com.orbi.common.exception.GlobalExceptionHandler
+com.orbi.common.security.JwtService
+com.orbi.common.outbox.OutboxEventPublisherHelper
+com.orbi.common.kafka.KafkaConsumerConfig

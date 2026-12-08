@@ -2,27 +2,27 @@ services:
   # ================= 5 HẠ TẦNG (CHỈ GIAO TIẾP NỘI BỘ TRONG DOCKER NETWORK) =================
   postgres:
     image: postgres:16-alpine
-    container_name: fb_mini_postgres
+    container_name: orbi_postgres
     restart: unless-stopped
     mem_limit: 512m
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-fb_admin}
+      POSTGRES_USER: ${POSTGRES_USER:-orbi_admin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be provided in production}
-      POSTGRES_DB: ${POSTGRES_DB:-facebook_mini_db}
+      POSTGRES_DB: ${POSTGRES_DB:-orbi_db}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fb_admin} -d ${POSTGRES_DB:-facebook_mini_db}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-orbi_admin} -d ${POSTGRES_DB:-orbi_db}"]
       interval: 5s
       timeout: 5s
       retries: 5
       start_period: 10s
     networks:
-      - fb_mini_network
+      - orbi_network
 
   redis:
     image: redis:7.2-alpine
-    container_name: fb_mini_redis
+    container_name: orbi_redis
     restart: unless-stopped
     mem_limit: 256m
     command:
@@ -46,11 +46,11 @@ services:
       retries: 5
       start_period: 5s
     networks:
-      - fb_mini_network
+      - orbi_network
 
   kafka:
     image: confluentinc/cp-kafka:7.6.0
-    container_name: fb_mini_kafka
+    container_name: orbi_kafka
     restart: unless-stopped
     mem_limit: 768m
     environment:
@@ -78,15 +78,15 @@ services:
       retries: 5
       start_period: 20s
     networks:
-      - fb_mini_network
+      - orbi_network
 
   minio:
     image: cgr.dev/chainguard/minio:latest
-    container_name: fb_mini_minio
+    container_name: orbi_minio
     restart: unless-stopped
     mem_limit: 384m
     user: "0:0"
-    # Chỉ bind vào loopback 127.0.0.1 để Caddy Reverse Proxy HTTPS (vd: fb-media.tuankiet.uk)
+    # Chỉ bind vào loopback 127.0.0.1 để Caddy Reverse Proxy HTTPS (vd: orbi-media.tuankiet.uk)
     ports:
       - "127.0.0.1:9000:9000"
     environment:
@@ -102,13 +102,16 @@ services:
       retries: 3
       start_period: 5s
     networks:
-      - fb_mini_network
+      - orbi_network
 
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.12.1
-    container_name: fb_mini_elasticsearch
+    container_name: orbi_elasticsearch
     restart: unless-stopped
     mem_limit: 1152m
+    # Chỉ bind vào loopback 127.0.0.1 để phục vụ seed/debug cục bộ trên máy chủ
+    ports:
+      - "127.0.0.1:9200:9200"
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=false
@@ -122,17 +125,17 @@ services:
       retries: 5
       start_period: 25s
     networks:
-      - fb_mini_network
+      - orbi_network
 
   # ================= 8 MICROSERVICES =================
   api-gateway:
     build:
       context: ../api-gateway
       dockerfile: Dockerfile
-    container_name: fb_mini_gateway
+    container_name: orbi_gateway
     restart: unless-stopped
     mem_limit: 448m
-    # Chỉ bind vào loopback 127.0.0.1 để Caddy Reverse Proxy HTTPS (vd: fb-api.tuankiet.uk)
+    # Chỉ bind vào loopback 127.0.0.1 để Caddy Reverse Proxy HTTPS (vd: orbi-api.tuankiet.uk)
     ports:
       - "127.0.0.1:8080:8080"
     environment:
@@ -178,23 +181,23 @@ services:
       search-service:
         condition: service_healthy
     networks:
-      - fb_mini_network
+      - orbi_network
 
   auth-service:
     build:
       context: ../auth-service
       dockerfile: Dockerfile
-    container_name: fb_mini_auth
+    container_name: orbi_auth
     restart: unless-stopped
     mem_limit: 384m
     environment:
       JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0"
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
-      POSTGRES_DB: ${POSTGRES_DB:-facebook_mini_db}
-      POSTGRES_USER: ${POSTGRES_USER:-fb_admin}
+      POSTGRES_DB: ${POSTGRES_DB:-orbi_db}
+      POSTGRES_USER: ${POSTGRES_USER:-orbi_admin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be provided in production}
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-facebook_mini_db}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-orbi_db}
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       SPRING_DATA_REDIS_HOST: redis
@@ -224,23 +227,23 @@ services:
       redis:
         condition: service_healthy
     networks:
-      - fb_mini_network
+      - orbi_network
 
   user-service:
     build:
       context: ../user-service
       dockerfile: Dockerfile
-    container_name: fb_mini_user
+    container_name: orbi_user
     restart: unless-stopped
     mem_limit: 384m
     environment:
       JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0"
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
-      POSTGRES_DB: ${POSTGRES_DB:-facebook_mini_db}
-      POSTGRES_USER: ${POSTGRES_USER:-fb_admin}
+      POSTGRES_DB: ${POSTGRES_DB:-orbi_db}
+      POSTGRES_USER: ${POSTGRES_USER:-orbi_admin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be provided in production}
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-facebook_mini_db}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-orbi_db}
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD must be provided in production}
@@ -272,23 +275,23 @@ services:
       kafka:
         condition: service_healthy
     networks:
-      - fb_mini_network
+      - orbi_network
 
   friendship-service:
     build:
       context: ../friendship-service
       dockerfile: Dockerfile
-    container_name: fb_mini_friendship
+    container_name: orbi_friendship
     restart: unless-stopped
     mem_limit: 384m
     environment:
       JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0"
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
-      POSTGRES_DB: ${POSTGRES_DB:-facebook_mini_db}
-      POSTGRES_USER: ${POSTGRES_USER:-fb_admin}
+      POSTGRES_DB: ${POSTGRES_DB:-orbi_db}
+      POSTGRES_USER: ${POSTGRES_USER:-orbi_admin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be provided in production}
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-facebook_mini_db}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-orbi_db}
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:?INTERNAL_GATEWAY_SECRET must be provided in production}
@@ -304,23 +307,23 @@ services:
       kafka:
         condition: service_healthy
     networks:
-      - fb_mini_network
+      - orbi_network
 
   post-service:
     build:
       context: ../post-service
       dockerfile: Dockerfile
-    container_name: fb_mini_post
+    container_name: orbi_post
     restart: unless-stopped
     mem_limit: 448m
     environment:
       JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0"
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
-      POSTGRES_DB: ${POSTGRES_DB:-facebook_mini_db}
-      POSTGRES_USER: ${POSTGRES_USER:-fb_admin}
+      POSTGRES_DB: ${POSTGRES_DB:-orbi_db}
+      POSTGRES_USER: ${POSTGRES_USER:-orbi_admin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be provided in production}
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-facebook_mini_db}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-orbi_db}
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       REDIS_HOST: redis
@@ -345,20 +348,20 @@ services:
       redis:
         condition: service_healthy
     networks:
-      - fb_mini_network
+      - orbi_network
 
   media-service:
     build:
       context: ../media-service
       dockerfile: Dockerfile
-    container_name: fb_mini_media
+    container_name: orbi_media
     restart: unless-stopped
     mem_limit: 384m
     environment:
       JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0"
       MINIO_ENDPOINT: ${MINIO_ENDPOINT:-http://minio:9000}
       MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL:?MINIO_PUBLIC_URL must be provided in production}
-      MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-facebook-mini-bucket}
+      MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-orbi-media}
       MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:?MINIO_ACCESS_KEY must be provided in production}
       MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?MINIO_SECRET_KEY must be provided in production}
       INTERNAL_GATEWAY_SECRET: ${INTERNAL_GATEWAY_SECRET:?INTERNAL_GATEWAY_SECRET must be provided in production}
@@ -372,23 +375,23 @@ services:
       minio:
         condition: service_healthy
     networks:
-      - fb_mini_network
+      - orbi_network
 
   notification-service:
     build:
       context: ../notification-service
       dockerfile: Dockerfile
-    container_name: fb_mini_notification
+    container_name: orbi_notification
     restart: unless-stopped
     mem_limit: 384m
     environment:
       JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0"
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
-      POSTGRES_DB: ${POSTGRES_DB:-facebook_mini_db}
-      POSTGRES_USER: ${POSTGRES_USER:-fb_admin}
+      POSTGRES_DB: ${POSTGRES_DB:-orbi_db}
+      POSTGRES_USER: ${POSTGRES_USER:-orbi_admin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be provided in production}
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-facebook_mini_db}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-orbi_db}
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       SPRING_DATA_REDIS_HOST: redis
@@ -415,13 +418,13 @@ services:
       redis:
         condition: service_healthy
     networks:
-      - fb_mini_network
+      - orbi_network
 
   search-service:
     build:
       context: ../search-service
       dockerfile: Dockerfile
-    container_name: fb_mini_search
+    container_name: orbi_search
     restart: unless-stopped
     mem_limit: 384m
     environment:
@@ -446,10 +449,10 @@ services:
       kafka:
         condition: service_healthy
     networks:
-      - fb_mini_network
+      - orbi_network
 
 networks:
-  fb_mini_network:
+  orbi_network:
     driver: bridge
 
 volumes:

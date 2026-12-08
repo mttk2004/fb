@@ -15,14 +15,14 @@ if ! docker info >/dev/null 2>&1; then
     exit 1
 fi
 
-PG_CONTAINER="fb_mini_postgres"
+PG_CONTAINER="orbi_postgres"
 if [ "$(docker ps -q -f name=$PG_CONTAINER)" = "" ]; then
     echo "⚠️ Container $PG_CONTAINER chưa chạy. Đang khởi động hạ tầng..."
-    docker compose -f "$ROOT_DIR/docker/docker-compose.prod.yml" up -d fb_mini_postgres fb_mini_redis fb_mini_elasticsearch
+    docker compose -f "$ROOT_DIR/docker/docker-compose.prod.yml" up -d postgres redis elasticsearch
 fi
 
 echo "⏳ Đang kiểm tra kết nối PostgreSQL..."
-until docker exec "$PG_CONTAINER" pg_isready -U "${POSTGRES_USER:-kiet}" -d "${POSTGRES_DB:-facebook_mini_db}" >/dev/null 2>&1; do
+until docker exec "$PG_CONTAINER" pg_isready -U "${POSTGRES_USER:-kiet}" -d "${POSTGRES_DB:-orbi_db}" >/dev/null 2>&1; do
     sleep 2
 done
 echo "✅ PostgreSQL đã sẵn sàng!"
