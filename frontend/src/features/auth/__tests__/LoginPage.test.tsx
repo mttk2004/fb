@@ -66,7 +66,7 @@ describe('LoginPage Component', () => {
 
     renderLoginPage();
 
-    fireEvent.change(screen.getByPlaceholderText(/kiettest hoặc name@example.com/i), {
+    fireEvent.change(screen.getByPlaceholderText(/username hoặc name@example\.com/i), {
       target: { value: 'kiettest' },
     });
     fireEvent.change(screen.getByPlaceholderText('••••••••'), {
