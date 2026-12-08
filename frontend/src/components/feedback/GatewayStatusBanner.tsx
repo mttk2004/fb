@@ -30,7 +30,7 @@ export const GatewayStatusBanner: React.FC = () => {
     <footer className="mt-auto bg-orbi-oat/80 dark:bg-orbi-oat-dark/90 border-t border-divider-light dark:border-divider-dark px-4 py-2.5 text-xs">
       <div className="max-w-[1360px] mx-auto flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2">
-          <Server className="w-3.5 h-3.5 text-fb-primary" />
+          <Server className="w-3.5 h-3.5 text-orbi-primary" />
           <span className="font-medium text-orbi-muted dark:text-[#B5ABA1]">
             Hạ tầng Gateway:
           </span>
@@ -38,7 +38,7 @@ export const GatewayStatusBanner: React.FC = () => {
             className={`inline-flex items-center gap-1 font-semibold ${
               gatewayConnected
                 ? 'text-[#3C6753] dark:text-[#6EC299]'
-                : 'text-fb-primary dark:text-[#E58A68]'
+                : 'text-orbi-primary dark:text-[#E58A68]'
             }`}
           >
             {gatewayConnected ? (
@@ -55,7 +55,7 @@ export const GatewayStatusBanner: React.FC = () => {
           </span>
           <button
             onClick={() => setShowDetails(!showDetails)}
-            className="text-fb-primary hover:underline ml-1 font-medium cursor-pointer"
+            className="text-orbi-primary hover:underline ml-1 font-medium cursor-pointer"
           >
             {showDetails ? 'Ẩn chi tiết' : 'Xem cấu hình'}
           </button>

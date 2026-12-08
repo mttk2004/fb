@@ -35,10 +35,10 @@ describe('RichTextContent', () => {
   });
 
   it('biến URL thành liên kết mở tab mới an toàn', () => {
-    render(<RichTextContent text="Xem live demo tại https://fb.tuankiet.uk ngay!" />);
+    render(<RichTextContent text="Xem live demo tại https://orbi.tuankiet.uk ngay!" />);
 
-    const link = screen.getByRole('link', { name: 'https://fb.tuankiet.uk' });
-    expect(link).toHaveAttribute('href', 'https://fb.tuankiet.uk');
+    const link = screen.getByRole('link', { name: 'https://orbi.tuankiet.uk' });
+    expect(link).toHaveAttribute('href', 'https://orbi.tuankiet.uk');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   });

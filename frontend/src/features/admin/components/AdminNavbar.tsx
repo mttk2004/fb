@@ -67,7 +67,7 @@ export const AdminNavbar: React.FC = () => {
             onClick={() => navigate('/admin')}
             className={`px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
               isDashboardActive
-                ? 'bg-surface-light dark:bg-surface-dark text-fb-primary border border-divider-light/70 dark:border-divider-dark shadow-xs'
+                ? 'bg-surface-light dark:bg-surface-dark text-orbi-primary border border-divider-light/70 dark:border-divider-dark shadow-xs'
                 : 'text-orbi-muted dark:text-[#B5ABA1] hover:text-orbi-ink dark:hover:text-[#F5F1EB] border border-transparent'
             }`}
             title="Bảng điều khiển Quản trị (/admin)"
@@ -81,7 +81,7 @@ export const AdminNavbar: React.FC = () => {
             onClick={() => navigate('/')}
             className={`px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
               isFeedActive
-                ? 'bg-surface-light dark:bg-surface-dark text-fb-primary border border-divider-light/70 dark:border-divider-dark shadow-xs'
+                ? 'bg-surface-light dark:bg-surface-dark text-orbi-primary border border-divider-light/70 dark:border-divider-dark shadow-xs'
                 : 'text-orbi-muted dark:text-[#B5ABA1] hover:text-orbi-ink dark:hover:text-[#F5F1EB] border border-transparent'
             }`}
             title="Giám sát bảng tin (/)"
@@ -95,7 +95,7 @@ export const AdminNavbar: React.FC = () => {
             onClick={() => navigate('/search')}
             className={`px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
               isSearchActive
-                ? 'bg-surface-light dark:bg-surface-dark text-fb-primary border border-divider-light/70 dark:border-divider-dark shadow-xs'
+                ? 'bg-surface-light dark:bg-surface-dark text-orbi-primary border border-divider-light/70 dark:border-divider-dark shadow-xs'
                 : 'text-orbi-muted dark:text-[#B5ABA1] hover:text-orbi-ink dark:hover:text-[#F5F1EB] border border-transparent'
             }`}
             title="Tìm kiếm (/search)"
@@ -116,7 +116,7 @@ export const AdminNavbar: React.FC = () => {
             aria-label="Làm mới dữ liệu"
           >
             <RefreshCw
-              className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-fb-primary' : ''}`}
+              className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-orbi-primary' : ''}`}
             />
           </button>
 
@@ -124,7 +124,7 @@ export const AdminNavbar: React.FC = () => {
             onClick={() => navigate('/change-password')}
             className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
               isChangePasswordActive
-                ? 'bg-fb-primary text-white'
+                ? 'bg-orbi-primary text-white'
                 : 'bg-orbi-oat dark:bg-orbi-oat-dark hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover text-orbi-ink dark:text-[#F5F1EB]'
             }`}
             title="Đổi mật khẩu"

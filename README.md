@@ -9,7 +9,7 @@
 
 A full-stack, production-hardened social network platform built with an **Event-Driven Microservices Architecture** (Java 21 + Spring Boot 3.3 + Spring Cloud Gateway + Apache Kafka + PostgreSQL + Redis + Elasticsearch + MinIO) and a modern **React 18 + TypeScript + TailwindCSS** SPA frontend.
 
-* **Live Demo:** [https://fb.tuankiet.uk](https://fb.tuankiet.uk) *(Cloudflare Workers + Hetzner VPS + Caddy Auto-HTTPS)*
+* **Live Demo:** [https://orbi.tuankiet.uk](https://orbi.tuankiet.uk) *(Cloudflare Workers + Hetzner VPS + Caddy Auto-HTTPS)*
 * **Backend Standalone Repo:** [mttk2004/facebook-mini](https://github.com/mttk2004/facebook-mini)
 
 ---

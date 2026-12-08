@@ -72,7 +72,7 @@ export const MutualFriendsHover: React.FC<MutualFriendsHoverProps> = ({
       {/* Clickable text */}
       <span
         onClick={handleClick}
-        className="cursor-pointer text-slate-500 hover:text-fb-primary hover:underline transition-colors flex items-center gap-1 select-none"
+        className="cursor-pointer text-slate-500 hover:text-orbi-primary hover:underline transition-colors flex items-center gap-1 select-none"
         title="Nhấp để xem trang cá nhân"
       >
         <span>{count} bạn chung</span>
@@ -86,7 +86,7 @@ export const MutualFriendsHover: React.FC<MutualFriendsHoverProps> = ({
           }`}
         >
           <div className="flex items-center gap-1.5 pb-1.5 mb-1.5 border-b border-divider-light/60 dark:border-divider-dark text-caption font-bold text-slate-700 dark:text-slate-300">
-            <Users className="w-3 h-3 text-fb-primary" />
+            <Users className="w-3 h-3 text-orbi-primary" />
             <span>Bạn chung ({count})</span>
           </div>
 

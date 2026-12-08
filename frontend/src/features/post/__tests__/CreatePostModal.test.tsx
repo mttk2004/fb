@@ -60,7 +60,7 @@ describe('CreatePostModal Component', () => {
     );
 
     const textarea = screen.getByPlaceholderText('Tuấn Kiệt ơi, bạn đang nghĩ gì thế?');
-    fireEvent.change(textarea, { target: { value: 'Hello #FacebookMini!' } });
+    fireEvent.change(textarea, { target: { value: 'Hello #Orbi!' } });
 
     const submitBtn = screen.getByRole('button', { name: 'Đăng' });
     expect(submitBtn).not.toBeDisabled();
@@ -68,7 +68,7 @@ describe('CreatePostModal Component', () => {
 
     await waitFor(() => {
       expect(postApi.createPost).toHaveBeenCalledWith({
-        content: 'Hello #FacebookMini!',
+        content: 'Hello #Orbi!',
         visibility: PostVisibility.PUBLIC,
         mediaUrls: [],
       });

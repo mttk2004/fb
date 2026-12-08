@@ -61,12 +61,12 @@ export const PostLikesModal: React.FC<PostLikesModalProps> = ({ postId, isOpen, 
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="relative">
                     <Avatar src={user.avatarUrl || undefined} name={user.displayName || user.fullName} size="md" isVerified={user.isVerified} />
-                    <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-fb-primary text-white flex items-center justify-center ring-2 ring-surface-light dark:ring-surface-dark">
+                    <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-orbi-primary text-white flex items-center justify-center ring-2 ring-surface-light dark:ring-surface-dark">
                       <ThumbsUp className="w-2.5 h-2.5" />
                     </span>
                   </div>
                   <div className="min-w-0">
-                    <p className="text-body-sm font-semibold text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">
+                    <p className="text-body-sm font-semibold text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-orbi-primary transition-colors flex items-center gap-1">
                       <span className="truncate">{user.displayName || user.fullName}</span>
                       <VerifiedBadge isVerified={user.isVerified} size="xs" />
                     </p>

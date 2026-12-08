@@ -73,7 +73,7 @@ const PaymentResultPage = lazy(() =>
 const RouteLoadingFallback: React.FC = () => (
   <div className="w-full py-16 flex items-center justify-center">
     <div className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-surface-light dark:bg-surface-dark border border-divider-light dark:border-divider-dark shadow-xs text-xs font-medium text-orbi-muted">
-      <span className="w-4 h-4 rounded-full border-2 border-fb-primary/30 border-t-fb-primary animate-spin" />
+      <span className="w-4 h-4 rounded-full border-2 border-orbi-primary/30 border-t-orbi-primary animate-spin" />
       <span>Đang tải...</span>
     </div>
   </div>
@@ -252,7 +252,7 @@ export const App: React.FC = () => {
                       </button>
                       <button
                         onClick={() => navigate('/admin')}
-                        className="px-3.5 py-1.5 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold shrink-0 cursor-pointer text-xs transition-colors"
+                        className="px-3.5 py-1.5 rounded-full bg-orbi-primary hover:bg-orbi-primary-hover text-white font-semibold shrink-0 cursor-pointer text-xs transition-colors"
                       >
                         Bảng điều khiển
                       </button>

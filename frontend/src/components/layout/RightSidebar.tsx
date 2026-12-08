@@ -95,7 +95,7 @@ export const RightSidebar: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/friends')}
-                className="text-xs font-semibold text-fb-primary hover:underline cursor-pointer"
+                className="text-xs font-semibold text-orbi-primary hover:underline cursor-pointer"
               >
                 Xem tất cả
               </button>
@@ -121,7 +121,7 @@ export const RightSidebar: React.FC = () => {
                       >
                         <Avatar src={req.friend.avatarUrl} name={req.friend.fullName} size="md" isVerified={isVerified} />
                         <div className="min-w-0 flex-1">
-                          <p className="font-semibold text-sm text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">
+                          <p className="font-semibold text-sm text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-orbi-primary transition-colors flex items-center gap-1">
                             <span className={cn('truncate', isVerified && 'font-bold')}>
                               {req.friend.fullName}
                             </span>
@@ -141,7 +141,7 @@ export const RightSidebar: React.FC = () => {
                         <m.button
                           whileTap={{ scale: 0.96 }}
                           onClick={() => acceptMutation.mutate(req.friend.id)}
-                          className="flex-1 py-1.5 px-3 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                          className="flex-1 py-1.5 px-3 rounded-full bg-orbi-primary hover:bg-orbi-primary-hover text-white text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
                         >
                           <Check className="w-3.5 h-3.5" />
                           Xác nhận
@@ -187,7 +187,7 @@ export const RightSidebar: React.FC = () => {
                   >
                     <Avatar src={sug.friend.avatarUrl} name={sug.friend.fullName} size="sm" isVerified={isVerified} />
                     <div className="min-w-0">
-                      <p className="font-semibold text-xs text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">
+                      <p className="font-semibold text-xs text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-orbi-primary transition-colors flex items-center gap-1">
                         <span className={cn('truncate', isVerified && 'font-bold')}>
                           {sug.friend.fullName}
                         </span>
@@ -241,7 +241,7 @@ export const RightSidebar: React.FC = () => {
                 isOnline
                 isVerified={c.friend.isVerified}
               />
-              <span className="text-xs font-semibold text-orbi-ink dark:text-[#E7E3D9] truncate group-hover:text-fb-primary transition-colors flex items-center gap-1 flex-1 min-w-0">
+              <span className="text-xs font-semibold text-orbi-ink dark:text-[#E7E3D9] truncate group-hover:text-orbi-primary transition-colors flex items-center gap-1 flex-1 min-w-0">
                 <span className="truncate">{c.friend.fullName}</span>
                 <VerifiedBadge isVerified={c.friend.isVerified} size="xs" />
               </span>
@@ -255,7 +255,7 @@ export const RightSidebar: React.FC = () => {
                     avatarUrl: c.friend.avatarUrl ?? undefined,
                   });
                 }}
-                className="opacity-0 group-hover:opacity-100 p-1.5 rounded-full text-orbi-muted hover:text-fb-primary hover:bg-fb-primary/10 transition-all shrink-0 cursor-pointer"
+                className="opacity-0 group-hover:opacity-100 p-1.5 rounded-full text-orbi-muted hover:text-orbi-primary hover:bg-orbi-primary/10 transition-all shrink-0 cursor-pointer"
                 title={`Nhắn tin cho ${c.friend.fullName}`}
               >
                 <MessageCircle className="w-4 h-4" />

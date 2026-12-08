@@ -32,7 +32,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       'inline-flex items-center justify-center font-semibold transition-all duration-150 rounded-full cursor-pointer select-none focus:outline-hidden disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none active:scale-[0.98] disabled:active:scale-100';
 
     const variants = {
-      primary: 'bg-fb-primary text-white hover:bg-fb-primary-hover shadow-xs',
+      primary: 'bg-orbi-primary text-white hover:bg-orbi-primary-hover shadow-xs',
       secondary:
         'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover border border-divider-light/80 dark:border-divider-dark',
       danger: 'bg-[#93000A] text-white hover:bg-[#7A0008] shadow-xs',

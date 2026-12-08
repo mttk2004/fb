@@ -97,7 +97,7 @@ export const UserDetailDrawer: React.FC<UserDetailDrawerProps> = ({
           {/* Drawer Header */}
           <div className="px-6 py-4 border-b border-divider-light dark:border-divider-dark flex items-center justify-between bg-orbi-oat/50 dark:bg-orbi-oat-dark/50">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-fb-primary/12 text-fb-primary flex items-center justify-center">
+              <div className="w-8 h-8 rounded-full bg-orbi-primary/12 text-orbi-primary flex items-center justify-center">
                 <UserIcon className="w-4 h-4" />
               </div>
               <div>

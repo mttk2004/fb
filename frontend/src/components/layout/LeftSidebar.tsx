@@ -37,7 +37,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
       <aside className="w-60 xl:w-64 hidden md:flex flex-col shrink-0 sticky top-14 h-[calc(100vh-3.5rem)] py-5 pr-2">
         <div className="flex-1 overflow-y-auto space-y-4">
           <div className="p-4 rounded-2xl bg-surface-light dark:bg-surface-dark border border-divider-light dark:border-divider-dark space-y-2.5 shadow-card">
-            <div className="flex items-center gap-2 text-xs font-bold text-fb-primary">
+            <div className="flex items-center gap-2 text-xs font-bold text-orbi-primary">
               <User className="w-4 h-4" />
               Khách vãng lai
             </div>
@@ -62,7 +62,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
         {/* User profile mini-card */}
         <button
           onClick={() => setActiveTab('profile')}
-          className="w-full p-4 rounded-2xl bg-surface-light dark:bg-surface-dark border border-divider-light dark:border-divider-dark hover:border-fb-primary/40 transition-all text-left shadow-card group cursor-pointer"
+          className="w-full p-4 rounded-2xl bg-surface-light dark:bg-surface-dark border border-divider-light dark:border-divider-dark hover:border-orbi-primary/40 transition-all text-left shadow-card group cursor-pointer"
         >
           <div className="flex items-center gap-3">
             <Avatar
@@ -72,7 +72,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
               isVerified={currentUser.isVerified}
             />
             <div className="min-w-0 flex-1">
-              <p className="font-display font-semibold text-sm text-orbi-ink dark:text-[#F5F1EB] truncate flex items-center gap-1 group-hover:text-fb-primary transition-colors">
+              <p className="font-display font-semibold text-sm text-orbi-ink dark:text-[#F5F1EB] truncate flex items-center gap-1 group-hover:text-orbi-primary transition-colors">
                 <span className="truncate">{currentUser.fullName || currentUser.username}</span>
                 {currentUser.isVerified && <VerifiedBadge size="sm" />}
               </p>
@@ -87,7 +87,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
             onClick={() => setActiveTab('feed')}
             className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-sm font-semibold transition-all cursor-pointer ${
               activeTab === 'feed' && !isPrivacyActive
-                ? 'bg-fb-primary text-white shadow-xs'
+                ? 'bg-orbi-primary text-white shadow-xs'
                 : 'hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark text-orbi-muted dark:text-[#C8BEB4]'
             }`}
           >
@@ -99,7 +99,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
             onClick={() => setActiveTab('friends')}
             className={`w-full flex items-center justify-between px-4 py-2.5 rounded-full text-sm font-semibold transition-all cursor-pointer ${
               activeTab === 'friends'
-                ? 'bg-fb-primary text-white shadow-xs'
+                ? 'bg-orbi-primary text-white shadow-xs'
                 : 'hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark text-orbi-muted dark:text-[#C8BEB4]'
             }`}
           >
@@ -112,7 +112,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                 className={`text-xs font-bold px-1.5 rounded-full ${
                   activeTab === 'friends'
                     ? 'text-white/90'
-                    : 'text-fb-primary'
+                    : 'text-orbi-primary'
                 }`}
               >
                 {pendingFriendsCount}
@@ -124,7 +124,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
             onClick={() => setActiveTab('profile')}
             className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-sm font-semibold transition-all cursor-pointer ${
               activeTab === 'profile'
-                ? 'bg-fb-primary text-white shadow-xs'
+                ? 'bg-orbi-primary text-white shadow-xs'
                 : 'hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark text-orbi-muted dark:text-[#C8BEB4]'
             }`}
           >
@@ -136,7 +136,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
             onClick={() => navigate('/settings/blocking')}
             className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-sm font-semibold transition-all cursor-pointer ${
               isPrivacyActive
-                ? 'bg-fb-primary text-white shadow-xs'
+                ? 'bg-orbi-primary text-white shadow-xs'
                 : 'hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark text-orbi-muted dark:text-[#C8BEB4]'
             }`}
           >

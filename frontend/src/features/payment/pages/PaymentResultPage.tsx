@@ -81,7 +81,7 @@ export const PaymentResultPage: React.FC = () => {
       <div className="bg-surface-light dark:bg-surface-dark rounded-3xl shadow-card border border-divider-light dark:border-divider-dark p-7 sm:p-9 animate-scale-in text-center">
         {isLoading ? (
           <div className="py-12 space-y-4">
-            <div className="w-12 h-12 border-4 border-fb-primary border-t-transparent rounded-full animate-spin mx-auto" />
+            <div className="w-12 h-12 border-4 border-orbi-primary border-t-transparent rounded-full animate-spin mx-auto" />
             <p className="text-sm font-semibold text-orbi-ink dark:text-[#F5F1EB]">
               Đang xác thực giao dịch từ VNPay...
             </p>
@@ -109,7 +109,7 @@ export const PaymentResultPage: React.FC = () => {
               </div>
               <div className="flex justify-between items-center py-1 pb-2.5 border-b border-divider-light dark:border-divider-dark">
                 <span className="text-orbi-muted dark:text-[#9A9086]">Số tiền thanh toán</span>
-                <span className="font-display text-sm font-bold text-fb-primary">50.000 VNĐ</span>
+                <span className="font-display text-sm font-bold text-orbi-primary">50.000 VNĐ</span>
               </div>
               {orderCode && (
                 <div className="flex justify-between items-center pt-1">

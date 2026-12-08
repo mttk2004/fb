@@ -144,7 +144,7 @@ export const ForgotPasswordPage: React.FC = () => {
               className={`w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/60 text-sm transition-all focus:outline-hidden ${
                 fieldErrors.email
                   ? 'border border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25'
-                  : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
+                  : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-orbi-primary/25 focus:border-orbi-primary'
               }`}
             />
             {fieldErrors.email && (

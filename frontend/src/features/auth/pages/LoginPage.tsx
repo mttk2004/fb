@@ -170,7 +170,7 @@ export const LoginPage: React.FC = () => {
             className={`w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/60 dark:placeholder-[#8E847A] text-sm transition-all focus:outline-hidden ${
               fieldErrors.username || fieldErrors.usernameOrEmail
                 ? 'border border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25 bg-[#FFDAD6]/20 dark:bg-rose-950/20'
-                : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
+                : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-orbi-primary/25 focus:border-orbi-primary'
             }`}
           />
           {(fieldErrors.username || fieldErrors.usernameOrEmail) && (
@@ -187,7 +187,7 @@ export const LoginPage: React.FC = () => {
             </label>
             <Link
               to="/forgot-password"
-              className="text-caption text-fb-primary hover:underline font-semibold"
+              className="text-caption text-orbi-primary hover:underline font-semibold"
             >
               Quên mật khẩu?
             </Link>
@@ -205,7 +205,7 @@ export const LoginPage: React.FC = () => {
               className={`w-full px-3.5 py-2.5 pr-10 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/60 dark:placeholder-[#8E847A] text-sm transition-all focus:outline-hidden ${
                 fieldErrors.password
                   ? 'border border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25 bg-[#FFDAD6]/20 dark:bg-rose-950/20'
-                  : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
+                  : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-orbi-primary/25 focus:border-orbi-primary'
               }`}
             />
             <button
@@ -264,7 +264,7 @@ export const LoginPage: React.FC = () => {
               onClick={fillQuickTestAccount}
               className="flex-1 py-1.5 px-3 rounded-full border border-divider-light dark:border-divider-dark bg-orbi-oat/70 dark:bg-orbi-oat-dark hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover text-orbi-muted dark:text-[#B5ABA1] text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
-              <Sparkles className="w-3 h-3 text-fb-primary" />
+              <Sparkles className="w-3 h-3 text-orbi-primary" />
               Điền nhanh kiettest
             </button>
             <button

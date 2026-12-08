@@ -127,11 +127,11 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={`relative p-4 space-y-4 transition-colors ${
-          isDraggingOver ? 'bg-fb-primary/5 ring-2 ring-inset ring-fb-primary/60 rounded-b-2xl' : ''
+          isDraggingOver ? 'bg-orbi-primary/5 ring-2 ring-inset ring-orbi-primary/60 rounded-b-2xl' : ''
         }`}
       >
         {isDraggingOver && (
-          <div className="pointer-events-none absolute inset-3 z-20 rounded-2xl border-2 border-dashed border-fb-primary bg-surface-light/95 dark:bg-surface-dark/95 backdrop-blur-xs flex flex-col items-center justify-center gap-2 text-fb-primary animate-fade-in">
+          <div className="pointer-events-none absolute inset-3 z-20 rounded-2xl border-2 border-dashed border-orbi-primary bg-surface-light/95 dark:bg-surface-dark/95 backdrop-blur-xs flex flex-col items-center justify-center gap-2 text-orbi-primary animate-fade-in">
             <UploadCloud className="w-8 h-8" />
             <p className="text-sm font-bold">Thả ảnh hoặc video vào đây để tải lên</p>
             <p className="text-xs text-orbi-muted dark:text-[#9A9086]">Hỗ trợ tối đa 5 tệp cùng lúc</p>
@@ -149,7 +149,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
               <select
                 value={visibility}
                 onChange={(e) => setVisibility(e.target.value as PostVisibility)}
-                className="h-6 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light dark:border-divider-dark text-orbi-ink dark:text-[#E7E3D9] focus:ring-1 focus:ring-fb-primary cursor-pointer"
+                className="h-6 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light dark:border-divider-dark text-orbi-ink dark:text-[#E7E3D9] focus:ring-1 focus:ring-orbi-primary cursor-pointer"
               >
                 <option value={PostVisibility.PUBLIC}>🌐 Công khai (PUBLIC)</option>
                 <option value={PostVisibility.FRIENDS_ONLY}>👥 Bạn bè (FRIENDS_ONLY)</option>
@@ -220,7 +220,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
               type="button"
               onClick={handleAddSampleImage}
               title="Thêm ảnh mẫu"
-              className="px-3 py-1.5 rounded-full bg-surface-light dark:bg-surface-dark border border-divider-light dark:border-divider-dark hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark text-fb-primary transition-colors flex items-center gap-1 text-xs font-semibold"
+              className="px-3 py-1.5 rounded-full bg-surface-light dark:bg-surface-dark border border-divider-light dark:border-divider-dark hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark text-orbi-primary transition-colors flex items-center gap-1 text-xs font-semibold"
             >
               <Plus className="w-3.5 h-3.5" />
               Ảnh mẫu

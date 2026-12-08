@@ -83,7 +83,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
     switch (type) {
       case NotificationType.POST_LIKE:
         return (
-          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-fb-primary text-white flex items-center justify-center ring-2 ring-surface-light dark:ring-surface-dark">
+          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-orbi-primary text-white flex items-center justify-center ring-2 ring-surface-light dark:ring-surface-dark">
             <Heart className="w-2.5 h-2.5 fill-white" />
           </div>
         );
@@ -145,7 +145,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
                   <>
                     <button
                       onClick={() => markAllReadMutation.mutate()}
-                      className="text-xs font-semibold text-fb-primary hover:underline flex items-center gap-1 cursor-pointer"
+                      className="text-xs font-semibold text-orbi-primary hover:underline flex items-center gap-1 cursor-pointer"
                       title="Đánh dấu tất cả là đã đọc"
                     >
                       <Check className="w-3.5 h-3.5" />
@@ -222,7 +222,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
                         }
                       }}
                       className={`group relative flex items-start gap-3 p-3.5 hover:bg-orbi-oat/60 dark:hover:bg-orbi-oat-dark/60 transition-colors cursor-pointer ${
-                        !notif.isRead ? 'bg-fb-primary/[0.06]' : ''
+                        !notif.isRead ? 'bg-orbi-primary/[0.06]' : ''
                       }`}
                     >
                       <div className="relative shrink-0">
@@ -257,7 +257,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
                       </div>
                       <div className="shrink-0 flex items-center gap-1 self-center">
                         {!notif.isRead && (
-                          <span className="w-2 h-2 rounded-full bg-fb-primary" />
+                          <span className="w-2 h-2 rounded-full bg-orbi-primary" />
                         )}
                         <button
                           onClick={(e) => {
@@ -346,7 +346,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
                 <p>
                   Tài khoản của bạn vừa nhận được thông báo này từ Quản trị viên do có hành vi hoặc nội dung vi phạm <strong>Quy chuẩn cộng đồng</strong> của Orbi.
                 </p>
-                <p className="text-fb-primary font-medium">
+                <p className="text-orbi-primary font-medium">
                   Vui lòng tuân thủ đúng quy định về nội dung, bài viết và bình luận để tránh việc tài khoản bị áp dụng biện pháp hạn chế hoặc tạm khóa.
                 </p>
               </div>
@@ -362,7 +362,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
                     setSelectedWarning(null);
                     navigate(`/posts/${tid}`);
                   }}
-                  className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-fb-primary hover:bg-fb-primary/10 cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-orbi-primary hover:bg-orbi-primary/10 cursor-pointer"
                 >
                   Xem bài viết liên quan
                 </button>
@@ -371,7 +371,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedWarning(null)}
-                className="px-5 py-2 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs transition-colors cursor-pointer"
+                className="px-5 py-2 rounded-full bg-orbi-primary hover:bg-orbi-primary-hover text-white font-semibold text-xs transition-colors cursor-pointer"
               >
                 Tôi đã hiểu
               </button>

@@ -9,7 +9,7 @@ interface AdminLayoutProps {
 
 export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   return (
-    <div className="min-h-screen bg-main-light dark:bg-main-dark flex flex-col text-orbi-ink dark:text-[#F5F1EB] antialiased selection:bg-fb-primary selection:text-white">
+    <div className="min-h-screen bg-main-light dark:bg-main-dark flex flex-col text-orbi-ink dark:text-[#F5F1EB] antialiased selection:bg-orbi-primary selection:text-white">
       <AppToaster />
 
       {/* Admin Specific Navbar */}

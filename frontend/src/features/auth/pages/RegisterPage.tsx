@@ -140,7 +140,7 @@ export const RegisterPage: React.FC = () => {
             className={`w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/60 text-sm transition-all focus:outline-hidden ${
               fieldErrors.fullName
                 ? 'border border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25'
-                : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
+                : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-orbi-primary/25 focus:border-orbi-primary'
             }`}
           />
           {fieldErrors.fullName && (
@@ -166,7 +166,7 @@ export const RegisterPage: React.FC = () => {
             className={`w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/60 text-sm transition-all focus:outline-hidden ${
               fieldErrors.username
                 ? 'border border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25'
-                : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
+                : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-orbi-primary/25 focus:border-orbi-primary'
             }`}
           />
           {fieldErrors.username && (
@@ -192,7 +192,7 @@ export const RegisterPage: React.FC = () => {
             className={`w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/60 text-sm transition-all focus:outline-hidden ${
               fieldErrors.email
                 ? 'border border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25'
-                : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
+                : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-orbi-primary/25 focus:border-orbi-primary'
             }`}
           />
           {fieldErrors.email && (
@@ -219,7 +219,7 @@ export const RegisterPage: React.FC = () => {
               className={`w-full px-3.5 py-2.5 pr-10 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/60 text-sm transition-all focus:outline-hidden ${
                 fieldErrors.password
                   ? 'border border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25'
-                  : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
+                  : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-orbi-primary/25 focus:border-orbi-primary'
               }`}
             />
             <button
@@ -256,7 +256,7 @@ export const RegisterPage: React.FC = () => {
           Đã có tài khoản?{' '}
           <Link
             to="/login"
-            className="text-fb-primary font-bold hover:underline"
+            className="text-orbi-primary font-bold hover:underline"
           >
             Đăng nhập ngay
           </Link>

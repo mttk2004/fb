@@ -132,14 +132,14 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                 type="text"
                 value={editText}
                 onChange={(e) => setEditText(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl bg-surface-light dark:bg-surface-dark text-xs border border-fb-primary focus:ring-1 focus:ring-fb-primary text-orbi-ink dark:text-[#F5F1EB]"
+                className="w-full px-3.5 py-2 rounded-xl bg-surface-light dark:bg-surface-dark text-xs border border-orbi-primary focus:ring-1 focus:ring-orbi-primary text-orbi-ink dark:text-[#F5F1EB]"
                 autoFocus
               />
               <div className="flex items-center gap-1.5 text-micro">
                 <button
                   type="submit"
                   disabled={!editText.trim()}
-                  className="px-2.5 py-1 rounded-full bg-fb-primary text-white font-semibold hover:bg-fb-primary-hover disabled:opacity-50 transition-colors flex items-center gap-1"
+                  className="px-2.5 py-1 rounded-full bg-orbi-primary text-white font-semibold hover:bg-orbi-primary-hover disabled:opacity-50 transition-colors flex items-center gap-1"
                 >
                   <Check className="w-3 h-3" /> Lưu
                 </button>
@@ -160,7 +160,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <span
                   onClick={() => navigate(`/profile/${comment.author?.username || commentAuthorId}`)}
-                  className={`font-semibold text-orbi-ink dark:text-[#F5F1EB] flex items-center gap-1 cursor-pointer hover:text-fb-primary transition-colors ${
+                  className={`font-semibold text-orbi-ink dark:text-[#F5F1EB] flex items-center gap-1 cursor-pointer hover:text-orbi-primary transition-colors ${
                     comment.author?.isVerified ? 'font-bold' : ''
                   }`}
                 >
@@ -187,7 +187,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                 <button
                   onClick={handleLikeClick}
                   className={`hover:underline transition-colors cursor-pointer ${
-                    localIsLiked ? 'text-fb-primary font-bold' : 'hover:text-orbi-ink dark:hover:text-[#F5F1EB]'
+                    localIsLiked ? 'text-orbi-primary font-bold' : 'hover:text-orbi-ink dark:hover:text-[#F5F1EB]'
                   }`}
                 >
                   Thích
@@ -209,10 +209,10 @@ export const CommentItem: React.FC<CommentItemProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedCommentLikesId(comment.id)}
-                className="flex items-center gap-0.5 text-fb-primary font-semibold hover:underline cursor-pointer"
+                className="flex items-center gap-0.5 text-orbi-primary font-semibold hover:underline cursor-pointer"
                 title="Xem danh sách người đã thích"
               >
-                <ThumbsUp className="w-2.5 h-2.5 fill-fb-primary" />
+                <ThumbsUp className="w-2.5 h-2.5 fill-orbi-primary" />
                 <span>{localLikesCount}</span>
               </button>
             )}
@@ -222,7 +222,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                   <button
                     onClick={() => setIsEditing(true)}
                     aria-label="Chỉnh sửa bình luận"
-                    className="text-orbi-muted hover:text-fb-primary transition-colors cursor-pointer"
+                    className="text-orbi-muted hover:text-orbi-primary transition-colors cursor-pointer"
                   >
                     <Edit2 className="w-3 h-3" />
                   </button>
@@ -246,7 +246,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
         <button
           type="button"
           onClick={() => setShowReplies(true)}
-          className="flex items-center gap-1.5 text-caption font-semibold text-fb-primary hover:underline ml-10 mt-1 cursor-pointer"
+          className="flex items-center gap-1.5 text-caption font-semibold text-orbi-primary hover:underline ml-10 mt-1 cursor-pointer"
         >
           <CornerDownRight className="w-3.5 h-3.5" />
           <span>Xem {totalRepliesCount} câu trả lời</span>
@@ -263,13 +263,13 @@ export const CommentItem: React.FC<CommentItemProps> = ({
             value={replyText}
             onChange={(e) => setReplyText(e.target.value)}
             placeholder={`Trả lời ${comment.author?.fullName || authorName}...`}
-            className="flex-1 h-8 px-3.5 rounded-full bg-surface-light dark:bg-surface-dark border border-divider-light dark:border-divider-dark text-xs text-orbi-ink dark:text-[#F5F1EB] focus:outline-hidden focus:ring-1 focus:ring-fb-primary"
+            className="flex-1 h-8 px-3.5 rounded-full bg-surface-light dark:bg-surface-dark border border-divider-light dark:border-divider-dark text-xs text-orbi-ink dark:text-[#F5F1EB] focus:outline-hidden focus:ring-1 focus:ring-orbi-primary"
             autoFocus
           />
           <button
             type="submit"
             disabled={!replyText.trim()}
-            className="px-3 py-1 rounded-full bg-fb-primary text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
+            className="px-3 py-1 rounded-full bg-orbi-primary text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
           >
             Gửi
           </button>
@@ -305,14 +305,14 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                           type="text"
                           value={editReplyText}
                           onChange={(e) => setEditReplyText(e.target.value)}
-                          className="w-full px-3 py-1.5 rounded-xl bg-surface-light dark:bg-surface-dark text-xs border border-fb-primary focus:ring-1 focus:ring-fb-primary"
+                          className="w-full px-3 py-1.5 rounded-xl bg-surface-light dark:bg-surface-dark text-xs border border-orbi-primary focus:ring-1 focus:ring-orbi-primary"
                           autoFocus
                         />
                         <div className="flex items-center gap-1.5 text-micro">
                           <button
                             type="button"
                             onClick={() => handleSaveReplyEdit(reply.id)}
-                            className="px-2.5 py-0.5 rounded-full bg-fb-primary text-white font-semibold flex items-center gap-1"
+                            className="px-2.5 py-0.5 rounded-full bg-orbi-primary text-white font-semibold flex items-center gap-1"
                           >
                             <Check className="w-3 h-3" /> Lưu
                           </button>
@@ -330,7 +330,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                         <div className="flex items-center justify-between gap-2">
                           <span
                             onClick={() => navigate(`/profile/${reply.author?.username || replyAuthorId}`)}
-                            className={`font-semibold text-orbi-ink dark:text-[#F5F1EB] flex items-center gap-1 cursor-pointer hover:text-fb-primary transition-colors ${
+                            className={`font-semibold text-orbi-ink dark:text-[#F5F1EB] flex items-center gap-1 cursor-pointer hover:text-orbi-primary transition-colors ${
                               reply.author?.isVerified ? 'font-bold' : ''
                             }`}
                           >
@@ -354,7 +354,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                           <button
                             onClick={() => onLikeToggle(reply.id, isReplyLiked)}
                             className={`hover:underline transition-colors cursor-pointer ${
-                              isReplyLiked ? 'text-fb-primary font-bold' : 'hover:text-orbi-ink dark:hover:text-[#F5F1EB]'
+                              isReplyLiked ? 'text-orbi-primary font-bold' : 'hover:text-orbi-ink dark:hover:text-[#F5F1EB]'
                             }`}
                           >
                             Thích
@@ -379,10 +379,10 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                         <button
                           type="button"
                           onClick={() => setSelectedCommentLikesId(reply.id)}
-                          className="flex items-center gap-0.5 text-fb-primary font-semibold hover:underline cursor-pointer"
+                          className="flex items-center gap-0.5 text-orbi-primary font-semibold hover:underline cursor-pointer"
                           title="Xem danh sách người đã thích"
                         >
-                          <ThumbsUp className="w-2 h-2 fill-fb-primary" />
+                          <ThumbsUp className="w-2 h-2 fill-orbi-primary" />
                           <span>{reply.likesCount}</span>
                         </button>
                       )}
@@ -394,7 +394,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                                 setEditingReplyId(reply.id);
                                 setEditReplyText(reply.content);
                               }}
-                              className="text-orbi-muted hover:text-fb-primary transition-colors cursor-pointer"
+                              className="text-orbi-muted hover:text-orbi-primary transition-colors cursor-pointer"
                               title="Sửa"
                             >
                               <Edit2 className="w-2.5 h-2.5" />

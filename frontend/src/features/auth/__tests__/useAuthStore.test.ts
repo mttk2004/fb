@@ -31,8 +31,8 @@ describe('useAuthStore', () => {
     expect(state.accessToken).toBe('access-token-123');
     expect(state.refreshToken).toBe('refresh-token-456');
     expect(state.isAuthenticated).toBe(true);
-    expect(localStorage.getItem('fb_access_token')).toBe('access-token-123');
-    expect(localStorage.getItem('fb_refresh_token')).toBe('refresh-token-456');
+    expect(localStorage.getItem('orbi_access_token')).toBe('access-token-123');
+    expect(localStorage.getItem('orbi_refresh_token')).toBe('refresh-token-456');
   });
 
   it('cập nhật thông tin profile của currentUser và đồng bộ vào localStorage', () => {
@@ -40,7 +40,7 @@ describe('useAuthStore', () => {
 
     const state = useAuthStore.getState();
     expect(state.currentUser).toEqual(mockProfile);
-    expect(JSON.parse(localStorage.getItem('fb_user_profile') || '{}')).toEqual(mockProfile);
+    expect(JSON.parse(localStorage.getItem('orbi_user_profile') || '{}')).toEqual(mockProfile);
 
     // Cập nhật nâng cấp tích xanh
     const verifiedProfile = { ...mockProfile, isVerified: true };
@@ -74,8 +74,8 @@ describe('useAuthStore', () => {
     expect(state.refreshToken).toBeNull();
     expect(state.currentUser).toBeNull();
     expect(state.isAuthenticated).toBe(false);
-    expect(localStorage.getItem('fb_access_token')).toBeNull();
-    expect(localStorage.getItem('fb_refresh_token')).toBeNull();
-    expect(localStorage.getItem('fb_user_profile')).toBeNull();
+    expect(localStorage.getItem('orbi_access_token')).toBeNull();
+    expect(localStorage.getItem('orbi_refresh_token')).toBeNull();
+    expect(localStorage.getItem('orbi_user_profile')).toBeNull();
   });
 });

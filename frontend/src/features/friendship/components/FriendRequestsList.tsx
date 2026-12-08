@@ -113,7 +113,7 @@ export const FriendRequestsList: React.FC = () => {
           onClick={() => setSubTab('pending')}
           className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-colors flex items-center gap-2 cursor-pointer ${
             subTab === 'pending'
-              ? 'bg-fb-primary text-white shadow-xs'
+              ? 'bg-orbi-primary text-white shadow-xs'
               : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted dark:text-[#B5ABA1] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
           }`}
         >
@@ -121,7 +121,7 @@ export const FriendRequestsList: React.FC = () => {
           {pendingRequests.length > 0 && (
             <span
               className={`font-mono text-[11px] font-bold ${
-                subTab === 'pending' ? 'text-white/90' : 'text-fb-primary'
+                subTab === 'pending' ? 'text-white/90' : 'text-orbi-primary'
               }`}
             >
               {pendingRequests.length}
@@ -133,7 +133,7 @@ export const FriendRequestsList: React.FC = () => {
           onClick={() => setSubTab('friends')}
           className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-colors flex items-center gap-2 cursor-pointer ${
             subTab === 'friends'
-              ? 'bg-fb-primary text-white shadow-xs'
+              ? 'bg-orbi-primary text-white shadow-xs'
               : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted dark:text-[#B5ABA1] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
           }`}
         >
@@ -145,7 +145,7 @@ export const FriendRequestsList: React.FC = () => {
           onClick={() => setSubTab('sent')}
           className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-colors flex items-center gap-2 cursor-pointer ${
             subTab === 'sent'
-              ? 'bg-fb-primary text-white shadow-xs'
+              ? 'bg-orbi-primary text-white shadow-xs'
               : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted dark:text-[#B5ABA1] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
           }`}
         >
@@ -157,7 +157,7 @@ export const FriendRequestsList: React.FC = () => {
           onClick={() => setSubTab('suggestions')}
           className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-colors flex items-center gap-2 cursor-pointer ${
             subTab === 'suggestions'
-              ? 'bg-fb-primary text-white shadow-xs'
+              ? 'bg-orbi-primary text-white shadow-xs'
               : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted dark:text-[#B5ABA1] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
           }`}
         >
@@ -193,7 +193,7 @@ export const FriendRequestsList: React.FC = () => {
                       <div className="min-w-0 flex-1">
                         <div
                           onClick={() => navigate(`/profile/${req.friend.username || req.friend.id}`)}
-                          className="font-display font-bold text-sm text-orbi-ink dark:text-[#F5F1EB] truncate cursor-pointer hover:text-fb-primary transition-colors flex items-center gap-1"
+                          className="font-display font-bold text-sm text-orbi-ink dark:text-[#F5F1EB] truncate cursor-pointer hover:text-orbi-primary transition-colors flex items-center gap-1"
                         >
                           <span className="truncate">{req.friend.fullName}</span>
                           {isVerified && <VerifiedBadge isVerified={true} size="sm" />}
@@ -201,7 +201,7 @@ export const FriendRequestsList: React.FC = () => {
                         {req.friend.username && !isUuid(req.friend.username) && (
                           <p className="text-xs text-orbi-muted dark:text-[#9A9086] truncate">@{req.friend.username}</p>
                         )}
-                        <div className="text-caption mt-1 text-fb-primary">
+                        <div className="text-caption mt-1 text-orbi-primary">
                           <MutualFriendsHover
                             targetUserId={req.friend.id}
                             targetUsername={!isUuid(req.friend.username) ? req.friend.username : undefined}
@@ -214,7 +214,7 @@ export const FriendRequestsList: React.FC = () => {
                     <div className="pt-3 border-t border-divider-light/60 dark:border-divider-dark flex items-center gap-2.5">
                       <button
                         onClick={() => acceptMutation.mutate(req.friend.id)}
-                        className="flex-1 py-2 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                        className="flex-1 py-2 rounded-full bg-orbi-primary hover:bg-orbi-primary-hover text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" />
                         Xác nhận
@@ -239,7 +239,7 @@ export const FriendRequestsList: React.FC = () => {
       {subTab === 'sent' && (
         <div className="bg-surface-light dark:bg-surface-dark rounded-2xl border border-divider-light dark:border-divider-dark p-5 shadow-card">
           <h3 className="font-display text-sm font-bold text-orbi-ink dark:text-[#F5F1EB] mb-4 flex items-center gap-2">
-            <Users className="w-4 h-4 text-fb-primary" />
+            <Users className="w-4 h-4 text-orbi-primary" />
             Lời mời kết bạn đã gửi ({sentRequests.length})
           </h3>
 
@@ -263,7 +263,7 @@ export const FriendRequestsList: React.FC = () => {
                     >
                       <Avatar src={req.friend.avatarUrl} name={req.friend.fullName} size="md" isVerified={isVerified} />
                       <div className="min-w-0">
-                        <div className="text-sm font-semibold text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">
+                        <div className="text-sm font-semibold text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-orbi-primary transition-colors flex items-center gap-1">
                           <span className={cn('truncate', isVerified && 'font-bold')}>
                             {req.friend.fullName}
                           </span>
@@ -319,7 +319,7 @@ export const FriendRequestsList: React.FC = () => {
                     >
                       <Avatar src={item.friend.avatarUrl} name={item.friend.fullName} size="md" isOnline isVerified={isVerified} />
                       <div className="min-w-0">
-                        <div className="font-semibold text-sm text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">
+                        <div className="font-semibold text-sm text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-orbi-primary transition-colors flex items-center gap-1">
                           <span className={cn('truncate', isVerified && 'font-bold')}>
                             {item.friend.fullName}
                           </span>
@@ -366,7 +366,7 @@ export const FriendRequestsList: React.FC = () => {
                   <div className="min-w-0">
                     <div
                       onClick={() => navigate(`/profile/${sug.friend.username || sug.friend.id}`)}
-                      className="font-semibold text-sm text-orbi-ink dark:text-[#F5F1EB] truncate cursor-pointer hover:text-fb-primary transition-colors flex items-center gap-1"
+                      className="font-semibold text-sm text-orbi-ink dark:text-[#F5F1EB] truncate cursor-pointer hover:text-orbi-primary transition-colors flex items-center gap-1"
                     >
                       <span className={cn('truncate', isVerified && 'font-bold')}>
                         {sug.friend.fullName}

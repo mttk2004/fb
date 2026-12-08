@@ -5,13 +5,11 @@ export default {
   theme: {
     extend: {
       colors: {
-        fb: {
+        orbi: {
           primary: '#973311',
           'primary-hover': '#7E2A0E',
           'primary-active': '#68220B',
           'primary-soft': 'rgba(151, 51, 17, 0.12)',
-        },
-        orbi: {
           oat: '#EFECE4',
           'oat-hover': '#E7E3D9',
           'oat-dark': '#2B2622',

@@ -36,7 +36,7 @@ export const OrbiLogo: React.FC<OrbiLogoProps> = ({
     <div className={cn('inline-flex items-center gap-2.5 select-none', className)}>
       <div
         className={cn(
-          'rounded-full bg-fb-primary text-white flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-[1.03]',
+          'rounded-full bg-orbi-primary text-white flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-[1.03]',
           iconSizes[size]
         )}
       >

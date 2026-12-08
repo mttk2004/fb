@@ -142,9 +142,9 @@ export const VerifyPage: React.FC = () => {
         <MailCheck className="w-5 h-5 text-[#003547] dark:text-sky-300 shrink-0 mt-0.5" />
         <div className="space-y-1 text-xs">
           <p className="font-semibold">Mã xác thực đã được gửi đến:</p>
-          <p className="font-mono font-bold text-fb-primary">{email || '(Chưa nhập email)'}</p>
+          <p className="font-mono font-bold text-orbi-primary">{email || '(Chưa nhập email)'}</p>
           <p className="text-caption opacity-80">
-            (Kiểm tra Inbox/Spam hoặc xem log container <code>fb_mini_auth</code> khi test local)
+            (Kiểm tra Inbox/Spam hoặc xem log container <code>orbi_auth</code> khi test local)
           </p>
         </div>
       </div>
@@ -167,7 +167,7 @@ export const VerifyPage: React.FC = () => {
               className={`w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] text-sm transition-all focus:outline-hidden ${
                 fieldErrors.email
                   ? 'border border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25'
-                  : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
+                  : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-orbi-primary/25 focus:border-orbi-primary'
               }`}
             />
             {fieldErrors.email && (
@@ -195,7 +195,7 @@ export const VerifyPage: React.FC = () => {
             className={`w-full px-3 py-3 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] font-mono text-center text-xl tracking-widest font-bold transition-all focus:outline-hidden ${
               fieldErrors.otp
                 ? 'border border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25'
-                : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
+                : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-orbi-primary/25 focus:border-orbi-primary'
             }`}
           />
           {fieldErrors.otp && (

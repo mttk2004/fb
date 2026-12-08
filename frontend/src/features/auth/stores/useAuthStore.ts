@@ -15,17 +15,17 @@ interface AuthState {
 }
 
 export const useAuthStore = create<AuthState>((set) => {
-  const storedAccessToken = localStorage.getItem('fb_access_token');
-  const storedRefreshToken = localStorage.getItem('fb_refresh_token');
-  const storedUserJson = localStorage.getItem('fb_user_profile');
+  const storedAccessToken = localStorage.getItem('orbi_access_token');
+  const storedRefreshToken = localStorage.getItem('orbi_refresh_token');
+  const storedUserJson = localStorage.getItem('orbi_user_profile');
   let initialUser: UserProfile | null = null;
   try {
     if (storedUserJson) {
       initialUser = JSON.parse(storedUserJson);
       if (initialUser && initialUser.isActive === false) {
-        localStorage.removeItem('fb_access_token');
-        localStorage.removeItem('fb_refresh_token');
-        localStorage.removeItem('fb_user_profile');
+        localStorage.removeItem('orbi_access_token');
+        localStorage.removeItem('orbi_refresh_token');
+        localStorage.removeItem('orbi_user_profile');
         initialUser = null;
       }
     }
@@ -43,20 +43,20 @@ export const useAuthStore = create<AuthState>((set) => {
     setGatewayConnected: (status: boolean) => set({ gatewayConnected: status }),
 
     setTokens: (accessToken: string, refreshToken: string) => {
-      localStorage.setItem('fb_access_token', accessToken);
-      localStorage.setItem('fb_refresh_token', refreshToken);
+      localStorage.setItem('orbi_access_token', accessToken);
+      localStorage.setItem('orbi_refresh_token', refreshToken);
       set({ accessToken, refreshToken, isAuthenticated: true });
     },
 
     setCurrentUser: (user: UserProfile) => {
-      localStorage.setItem('fb_user_profile', JSON.stringify(user));
+      localStorage.setItem('orbi_user_profile', JSON.stringify(user));
       set({ currentUser: user });
     },
 
     loginSuccess: (tokens, profile) => {
-      localStorage.setItem('fb_access_token', tokens.accessToken);
-      localStorage.setItem('fb_refresh_token', tokens.refreshToken);
-      localStorage.setItem('fb_user_profile', JSON.stringify(profile));
+      localStorage.setItem('orbi_access_token', tokens.accessToken);
+      localStorage.setItem('orbi_refresh_token', tokens.refreshToken);
+      localStorage.setItem('orbi_user_profile', JSON.stringify(profile));
       set({
         accessToken: tokens.accessToken,
         refreshToken: tokens.refreshToken,
@@ -66,9 +66,9 @@ export const useAuthStore = create<AuthState>((set) => {
     },
 
     logout: () => {
-      localStorage.removeItem('fb_access_token');
-      localStorage.removeItem('fb_refresh_token');
-      localStorage.removeItem('fb_user_profile');
+      localStorage.removeItem('orbi_access_token');
+      localStorage.removeItem('orbi_refresh_token');
+      localStorage.removeItem('orbi_user_profile');
       set({
         accessToken: null,
         refreshToken: null,

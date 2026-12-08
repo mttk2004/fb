@@ -119,7 +119,7 @@ export const authApi = {
 
   logout: async (refreshToken?: string | null): Promise<void> => {
     try {
-      const token = refreshToken || (typeof window !== 'undefined' ? localStorage.getItem('fb_refresh_token') : null);
+      const token = refreshToken || (typeof window !== 'undefined' ? localStorage.getItem('orbi_refresh_token') : null);
       if (token) {
         await apiClient.post('/api/v1/auth/logout', { refreshToken: token });
       } else {

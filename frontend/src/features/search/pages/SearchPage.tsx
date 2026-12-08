@@ -74,7 +74,7 @@ export const SearchPage: React.FC = () => {
             value={localQuery}
             onChange={(e) => setLocalQuery(e.target.value)}
             placeholder="Tìm kiếm người dùng, bài viết, #hashtag..."
-            className="w-full h-12 pl-11 pr-28 rounded-full bg-surface-light dark:bg-surface-dark text-sm text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/70 border border-divider-light dark:border-divider-dark focus:border-fb-primary focus:ring-2 focus:ring-fb-primary/20 focus:outline-hidden shadow-card transition-all"
+            className="w-full h-12 pl-11 pr-28 rounded-full bg-surface-light dark:bg-surface-dark text-sm text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/70 border border-divider-light dark:border-divider-dark focus:border-orbi-primary focus:ring-2 focus:ring-orbi-primary/20 focus:outline-hidden shadow-card transition-all"
           />
           <Button
             type="submit"
@@ -101,7 +101,7 @@ export const SearchPage: React.FC = () => {
               <m.span
                 layoutId="search-active-tab-pill"
                 transition={{ type: 'spring', stiffness: 480, damping: 34 }}
-                className="absolute inset-0 rounded-full bg-fb-primary shadow-xs"
+                className="absolute inset-0 rounded-full bg-orbi-primary shadow-xs"
               />
             )}
             <span className="relative z-10 flex items-center gap-2">
@@ -124,7 +124,7 @@ export const SearchPage: React.FC = () => {
               <m.span
                 layoutId="search-active-tab-pill"
                 transition={{ type: 'spring', stiffness: 480, damping: 34 }}
-                className="absolute inset-0 rounded-full bg-fb-primary shadow-xs"
+                className="absolute inset-0 rounded-full bg-orbi-primary shadow-xs"
               />
             )}
             <span className="relative z-10 flex items-center gap-2">
@@ -192,7 +192,7 @@ export const SearchPage: React.FC = () => {
                         isVerified={isVerified}
                       />
                       <div className="min-w-0">
-                        <h3 className="font-display text-sm sm:text-base font-bold text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-fb-primary transition-colors flex items-center gap-1.5">
+                        <h3 className="font-display text-sm sm:text-base font-bold text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-orbi-primary transition-colors flex items-center gap-1.5">
                           <span className="truncate">{user.fullName || user.username}</span>
                           {isVerified && <VerifiedBadge size="sm" />}
                         </h3>
@@ -248,7 +248,7 @@ export const SearchPage: React.FC = () => {
                 <div
                   key={post.id}
                   onClick={() => navigate(`/posts/${post.id}`)}
-                  className="bg-surface-light dark:bg-surface-dark rounded-2xl border border-divider-light dark:border-divider-dark p-5 shadow-card hover:border-fb-primary/60 cursor-pointer transition-all flex items-start justify-between gap-4 group"
+                  className="bg-surface-light dark:bg-surface-dark rounded-2xl border border-divider-light dark:border-divider-dark p-5 shadow-card hover:border-orbi-primary/60 cursor-pointer transition-all flex items-start justify-between gap-4 group"
                 >
                   <div className="min-w-0 flex-1 space-y-2">
                     <div className="flex items-center gap-2.5">
@@ -258,7 +258,7 @@ export const SearchPage: React.FC = () => {
                         size="sm"
                       />
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <p className="text-xs font-bold text-orbi-ink dark:text-[#F5F1EB] group-hover:text-fb-primary transition-colors">
+                        <p className="text-xs font-bold text-orbi-ink dark:text-[#F5F1EB] group-hover:text-orbi-primary transition-colors">
                           {post.authorName || 'Người dùng Orbi'}
                         </p>
                         {post.createdAt && (
@@ -288,7 +288,7 @@ export const SearchPage: React.FC = () => {
                       />
                     </div>
                   ) : (
-                    <ExternalLink className="w-4 h-4 text-orbi-muted group-hover:text-fb-primary transition-colors shrink-0 mt-1" />
+                    <ExternalLink className="w-4 h-4 text-orbi-muted group-hover:text-orbi-primary transition-colors shrink-0 mt-1" />
                   )}
                 </div>
               ))}

@@ -12,7 +12,7 @@ import '@/index.css';
 const loadMotionFeatures = () => import('@/lib/motionFeatures').then((res) => res.default);
 
 // Initialize theme class on html tag
-const savedTheme = localStorage.getItem('fb_theme') || 'light';
+const savedTheme = localStorage.getItem('orbi_theme') || 'light';
 if (savedTheme === 'dark') {
   document.documentElement.classList.add('dark');
   document.documentElement.classList.remove('light');
@@ -21,7 +21,7 @@ if (savedTheme === 'dark') {
   document.documentElement.classList.add('light');
 }
 
-const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || 'facebook-mini-google-client-id.apps.googleusercontent.com';
+const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || 'orbi-google-client-id.apps.googleusercontent.com';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

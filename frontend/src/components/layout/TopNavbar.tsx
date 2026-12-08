@@ -211,7 +211,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                 }
               }}
               placeholder="Tìm kiếm người dùng hoặc bài viết..."
-              className="w-full h-9 pl-9 pr-14 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark text-xs text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/75 dark:placeholder-[#9A9086] border border-divider-light dark:border-divider-dark focus:outline-hidden focus:ring-2 focus:ring-fb-primary/30 focus:border-fb-primary/50 transition-all"
+              className="w-full h-9 pl-9 pr-14 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark text-xs text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/75 dark:placeholder-[#9A9086] border border-divider-light dark:border-divider-dark focus:outline-hidden focus:ring-2 focus:ring-orbi-primary/30 focus:border-orbi-primary/50 transition-all"
             />
             {searchQuery ? (
               <button
@@ -241,7 +241,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                       onClick={() => setSearchTab('users')}
                       className={`flex-1 py-1 text-xs font-semibold rounded-full transition-colors ${
                         searchTab === 'users'
-                          ? 'bg-surface-light dark:bg-surface-dark text-fb-primary shadow-xs'
+                          ? 'bg-surface-light dark:bg-surface-dark text-orbi-primary shadow-xs'
                           : 'text-orbi-muted dark:text-[#B5ABA1]'
                       }`}
                     >
@@ -252,7 +252,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                       onClick={() => setSearchTab('posts')}
                       className={`flex-1 py-1 text-xs font-semibold rounded-full transition-colors ${
                         searchTab === 'posts'
-                          ? 'bg-surface-light dark:bg-surface-dark text-fb-primary shadow-xs'
+                          ? 'bg-surface-light dark:bg-surface-dark text-orbi-primary shadow-xs'
                           : 'text-orbi-muted dark:text-[#B5ABA1]'
                       }`}
                     >
@@ -297,7 +297,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                           onClick={() => handlePostClick(post.id)}
                           className="flex items-start gap-2.5 p-2 rounded-xl hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark cursor-pointer transition-colors"
                         >
-                          <div className="p-2 rounded-xl bg-fb-primary/10 text-fb-primary shrink-0 mt-0.5">
+                          <div className="p-2 rounded-xl bg-orbi-primary/10 text-orbi-primary shrink-0 mt-0.5">
                             <FileText className="w-4 h-4" />
                           </div>
                           <div className="min-w-0 flex-1">
@@ -326,7 +326,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                         setIsSearchFocused(false);
                         navigate(`/search?q=${encodeURIComponent(debouncedQuery)}`);
                       }}
-                      className="w-full py-1.5 px-3 rounded-full text-xs font-semibold text-fb-primary hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full py-1.5 px-3 rounded-full text-xs font-semibold text-orbi-primary hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Search className="w-3.5 h-3.5" />
                       <span>Xem tất cả kết quả cho "{debouncedQuery}"</span>
@@ -346,7 +346,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
               title="Bảng tin"
               className={`relative px-4 py-1.5 rounded-full flex items-center gap-2 text-xs font-semibold transition-colors cursor-pointer ${
                 activeTab === 'feed'
-                  ? 'text-fb-primary'
+                  ? 'text-orbi-primary'
                   : 'text-orbi-muted dark:text-[#B5ABA1] hover:text-orbi-ink dark:hover:text-[#F5F1EB]'
               }`}
             >
@@ -368,7 +368,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
               title="Bạn bè"
               className={`relative px-4 py-1.5 rounded-full flex items-center gap-2 text-xs font-semibold transition-colors cursor-pointer ${
                 activeTab === 'friends'
-                  ? 'text-fb-primary'
+                  ? 'text-orbi-primary'
                   : 'text-orbi-muted dark:text-[#B5ABA1] hover:text-orbi-ink dark:hover:text-[#F5F1EB]'
               }`}
             >
@@ -383,7 +383,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                 <Users className="w-4 h-4" />
                 <span>Bạn bè</span>
                 {pendingFriendsCount > 0 && (
-                  <span className="bg-fb-primary text-white text-[11px] font-semibold rounded-full h-5 min-w-[20px] px-1.5 flex items-center justify-center">
+                  <span className="bg-orbi-primary text-white text-[11px] font-semibold rounded-full h-5 min-w-[20px] px-1.5 flex items-center justify-center">
                     {pendingFriendsCount}
                   </span>
                 )}
@@ -402,13 +402,13 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                 aria-label="Tin nhắn"
                 className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors relative cursor-pointer ${
                   isChatOpen
-                    ? 'bg-fb-primary text-white'
+                    ? 'bg-orbi-primary text-white'
                     : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
                 }`}
               >
                 <MessageCircle className="w-4.5 h-4.5" />
                 {unreadChatCount > 0 && !isChatOpen && (
-                  <span className="absolute -top-1 -right-1 bg-fb-primary text-white text-[10px] font-semibold rounded-full h-4.5 min-w-[18px] px-1 flex items-center justify-center ring-2 ring-surface-light dark:ring-surface-dark">
+                  <span className="absolute -top-1 -right-1 bg-orbi-primary text-white text-[10px] font-semibold rounded-full h-4.5 min-w-[18px] px-1 flex items-center justify-center ring-2 ring-surface-light dark:ring-surface-dark">
                     {unreadChatCount}
                   </span>
                 )}
@@ -426,13 +426,13 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                 aria-label="Thông báo"
                 className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors relative cursor-pointer ${
                   isNotifOpen
-                    ? 'bg-fb-primary text-white'
+                    ? 'bg-orbi-primary text-white'
                     : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
                 }`}
               >
                 <Bell className="w-4.5 h-4.5" />
                 {unreadNotifCount > 0 && !isNotifOpen && (
-                  <span className="absolute -top-1 -right-1 bg-fb-primary text-white text-[10px] font-semibold rounded-full h-4.5 min-w-[18px] px-1 flex items-center justify-center ring-2 ring-surface-light dark:ring-surface-dark">
+                  <span className="absolute -top-1 -right-1 bg-orbi-primary text-white text-[10px] font-semibold rounded-full h-4.5 min-w-[18px] px-1 flex items-center justify-center ring-2 ring-surface-light dark:ring-surface-dark">
                     {unreadNotifCount}
                   </span>
                 )}
@@ -558,7 +558,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
               <button
                 type="button"
                 onClick={onOpenAuthModal}
-                className="px-4 py-1.5 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                className="px-4 py-1.5 rounded-full bg-orbi-primary hover:bg-orbi-primary-hover text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
               >
                 Đăng nhập
               </button>

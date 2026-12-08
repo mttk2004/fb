@@ -157,7 +157,7 @@ describe('Admin Read-Only Enforcement & LeftSidebar Footer', () => {
 
     const feedBtn = screen.getByRole('button', { name: 'Bảng tin' });
     const privacyBtn = screen.getByRole('button', { name: 'Quyền riêng tư' });
-    expect(feedBtn.className).not.toContain('bg-fb-primary');
-    expect(privacyBtn.className).toContain('bg-fb-primary');
+    expect(feedBtn.className).not.toContain('bg-orbi-primary');
+    expect(privacyBtn.className).toContain('bg-orbi-primary');
   });
 });

@@ -69,7 +69,7 @@ export const BlockedUsersPage: React.FC = () => {
         <div className="flex items-center justify-between">
           <button
             onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-orbi-ink dark:text-[#F5F1EB] hover:text-fb-primary transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-orbi-ink dark:text-[#F5F1EB] hover:text-orbi-primary transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Quay lại</span>
@@ -92,7 +92,7 @@ export const BlockedUsersPage: React.FC = () => {
         <div className="flex items-center gap-2 pb-3 border-b border-divider-light dark:border-divider-dark">
           <button
             type="button"
-            className="px-4 py-1.5 rounded-full text-xs font-semibold bg-fb-primary text-white shadow-xs cursor-pointer"
+            className="px-4 py-1.5 rounded-full text-xs font-semibold bg-orbi-primary text-white shadow-xs cursor-pointer"
           >
             Danh sách chặn ({rawBlockedUsers.length})
           </button>
@@ -123,7 +123,7 @@ export const BlockedUsersPage: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm trong danh sách chặn..."
-            className="w-full h-10 pl-10 pr-9 rounded-full bg-surface-light dark:bg-surface-dark text-xs sm:text-sm text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/70 border border-divider-light dark:border-divider-dark focus:border-fb-primary focus:ring-2 focus:ring-fb-primary/20 focus:outline-hidden transition-all"
+            className="w-full h-10 pl-10 pr-9 rounded-full bg-surface-light dark:bg-surface-dark text-xs sm:text-sm text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/70 border border-divider-light dark:border-divider-dark focus:border-orbi-primary focus:ring-2 focus:ring-orbi-primary/20 focus:outline-hidden transition-all"
           />
           {searchQuery && (
             <button
@@ -194,7 +194,7 @@ export const BlockedUsersPage: React.FC = () => {
                       isVerified={friend.isVerified}
                     />
                     <div className="min-w-0">
-                      <div className="font-display text-sm font-bold text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">
+                      <div className="font-display text-sm font-bold text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-orbi-primary transition-colors flex items-center gap-1">
                         <span className="truncate">{friend.displayName || friend.fullName}</span>
                         <VerifiedBadge isVerified={friend.isVerified} size="sm" />
                       </div>
@@ -210,7 +210,7 @@ export const BlockedUsersPage: React.FC = () => {
                     size="sm"
                     onClick={() => unblockMutation.mutate(friend.id)}
                     isLoading={isUnblocking}
-                    leftIcon={<Unlock className="w-3.5 h-3.5 text-fb-primary" />}
+                    leftIcon={<Unlock className="w-3.5 h-3.5 text-orbi-primary" />}
                     className="text-xs font-semibold shrink-0"
                   >
                     Bỏ chặn

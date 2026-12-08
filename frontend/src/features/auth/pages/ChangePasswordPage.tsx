@@ -202,7 +202,7 @@ export const ChangePasswordPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-orbi-ink dark:text-[#F5F1EB] hover:text-fb-primary transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-orbi-ink dark:text-[#F5F1EB] hover:text-orbi-primary transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Quay lại</span>
@@ -235,7 +235,7 @@ export const ChangePasswordPage: React.FC = () => {
             </button>
             <button
               type="button"
-              className="px-4 py-1.5 rounded-full text-xs font-semibold bg-fb-primary text-white shadow-xs cursor-pointer"
+              className="px-4 py-1.5 rounded-full text-xs font-semibold bg-orbi-primary text-white shadow-xs cursor-pointer"
             >
               Đổi mật khẩu
             </button>
@@ -335,7 +335,7 @@ export const ChangePasswordPage: React.FC = () => {
                 href="https://myaccount.google.com/security"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white text-xs font-semibold shadow-xs transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-orbi-primary hover:bg-orbi-primary-hover text-white text-xs font-semibold shadow-xs transition-colors"
               >
                 <ShieldCheck className="w-4 h-4" />
                 <span>Quản lý bảo mật trên Google</span>
@@ -382,7 +382,7 @@ export const ChangePasswordPage: React.FC = () => {
                   className={`w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] text-sm transition-all focus:outline-hidden ${
                     fieldErrors.oldPassword
                       ? 'border-2 border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25'
-                      : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
+                      : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-orbi-primary/25 focus:border-orbi-primary'
                   }`}
                 />
               </div>
@@ -412,7 +412,7 @@ export const ChangePasswordPage: React.FC = () => {
                   className={`w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] text-sm transition-all focus:outline-hidden ${
                     fieldErrors.newPassword
                       ? 'border-2 border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25'
-                      : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
+                      : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-orbi-primary/25 focus:border-orbi-primary'
                   }`}
                 />
               </div>
@@ -442,7 +442,7 @@ export const ChangePasswordPage: React.FC = () => {
                   className={`w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] text-sm transition-all focus:outline-hidden ${
                     fieldErrors.confirmPassword
                       ? 'border-2 border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25'
-                      : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
+                      : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-orbi-primary/25 focus:border-orbi-primary'
                   }`}
                 />
               </div>

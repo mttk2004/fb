@@ -164,7 +164,7 @@ export const ChatFloatingBox: React.FC = () => {
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <div className="flex items-center gap-1 min-w-0">
-                  <h4 className="font-display text-sm font-bold text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-fb-primary transition-colors">
+                  <h4 className="font-display text-sm font-bold text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-orbi-primary transition-colors">
                     {displayName}
                   </h4>
                   <VerifiedBadge isVerified={targetProfile?.isVerified} size="sm" />
@@ -239,7 +239,7 @@ export const ChatFloatingBox: React.FC = () => {
                       <div
                         className={`max-w-[82%] px-3.5 py-2.5 rounded-2xl break-words [overflow-wrap:anywhere] text-[13px] leading-relaxed ${
                           isMe
-                            ? 'bg-fb-primary text-white rounded-br-sm'
+                            ? 'bg-orbi-primary text-white rounded-br-sm'
                             : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] rounded-bl-sm'
                         }`}
                       >
@@ -276,12 +276,12 @@ export const ChatFloatingBox: React.FC = () => {
                   placeholder={sendMutation.isPending ? 'Đang gửi tin nhắn...' : 'Nhập tin nhắn...'}
                   maxLength={5000}
                   disabled={sendMutation.isPending}
-                  className="flex-1 text-xs sm:text-sm px-4 py-2 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/70 border border-divider-light/80 dark:border-divider-dark focus:outline-none focus:ring-2 focus:ring-fb-primary/30 disabled:opacity-60"
+                  className="flex-1 text-xs sm:text-sm px-4 py-2 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/70 border border-divider-light/80 dark:border-divider-dark focus:outline-none focus:ring-2 focus:ring-orbi-primary/30 disabled:opacity-60"
                 />
                 <button
                   type="submit"
                   disabled={!content.trim() || sendMutation.isPending}
-                  className="w-9 h-9 rounded-full bg-fb-primary text-white hover:bg-fb-primary-hover disabled:opacity-40 disabled:cursor-not-allowed transition-all shrink-0 flex items-center justify-center shadow-xs cursor-pointer"
+                  className="w-9 h-9 rounded-full bg-orbi-primary text-white hover:bg-orbi-primary-hover disabled:opacity-40 disabled:cursor-not-allowed transition-all shrink-0 flex items-center justify-center shadow-xs cursor-pointer"
                   title="Gửi"
                 >
                   <Send className="w-4 h-4" />

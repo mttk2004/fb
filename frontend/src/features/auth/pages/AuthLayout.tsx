@@ -56,7 +56,7 @@ export const AuthLayout: React.FC = () => {
           {/* Editorial Warm Visual Showcase Frame */}
           <div className="hidden sm:grid grid-cols-2 gap-3 p-5 rounded-3xl bg-surface-light/70 dark:bg-surface-dark/60 border border-divider-light dark:border-divider-dark">
             <div className="p-3.5 rounded-2xl bg-main-light dark:bg-main-dark border border-divider-light/70 dark:border-divider-dark space-y-1.5">
-              <div className="w-8 h-8 rounded-full bg-fb-primary/12 text-fb-primary flex items-center justify-center">
+              <div className="w-8 h-8 rounded-full bg-orbi-primary/12 text-orbi-primary flex items-center justify-center">
                 <Zap className="w-4 h-4" />
               </div>
               <p className="font-display font-semibold text-xs text-orbi-ink dark:text-[#F5F1EB]">Spring Boot 3</p>
@@ -77,7 +77,7 @@ export const AuthLayout: React.FC = () => {
               <p className="text-[11px] text-orbi-muted dark:text-[#9A9086]">Kafka, Redis &amp; Outbox</p>
             </div>
             <div className="p-3.5 rounded-2xl bg-main-light dark:bg-main-dark border border-divider-light/70 dark:border-divider-dark space-y-1.5">
-              <div className="w-8 h-8 rounded-full bg-fb-primary/12 text-fb-primary flex items-center justify-center">
+              <div className="w-8 h-8 rounded-full bg-orbi-primary/12 text-orbi-primary flex items-center justify-center">
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <p className="font-display font-semibold text-xs text-orbi-ink dark:text-[#F5F1EB]">Bảo mật OTP</p>
@@ -121,7 +121,7 @@ export const AuthLayout: React.FC = () => {
                     aria-selected={isActive}
                     className={`py-2 px-3 rounded-full text-xs font-semibold text-center transition-all truncate ${
                       isActive
-                        ? 'bg-surface-light dark:bg-surface-dark text-fb-primary shadow-xs border border-divider-light/60 dark:border-divider-dark'
+                        ? 'bg-surface-light dark:bg-surface-dark text-orbi-primary shadow-xs border border-divider-light/60 dark:border-divider-dark'
                         : 'text-orbi-muted dark:text-[#B5ABA1] hover:text-orbi-ink dark:hover:text-[#F5F1EB] border border-transparent'
                     }`}
                   >

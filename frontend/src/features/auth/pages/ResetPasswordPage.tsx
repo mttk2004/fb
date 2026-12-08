@@ -161,7 +161,7 @@ export const ResetPasswordPage: React.FC = () => {
           {initialEmail && (
             <div className="p-3.5 bg-[#D6EFFA]/65 dark:bg-sky-950/40 rounded-2xl border border-[#B0DDF0] dark:border-sky-800/60 text-[#003547] dark:text-sky-100 text-xs">
               <p className="font-semibold">Mã OTP đã được gửi đến email:</p>
-              <p className="font-mono font-bold text-fb-primary mt-0.5">{email}</p>
+              <p className="font-mono font-bold text-orbi-primary mt-0.5">{email}</p>
             </div>
           )}
 
@@ -184,7 +184,7 @@ export const ResetPasswordPage: React.FC = () => {
                   className={`w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] text-sm transition-all focus:outline-hidden ${
                     fieldErrors.email
                       ? 'border border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25'
-                      : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
+                      : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-orbi-primary/25 focus:border-orbi-primary'
                   }`}
                 />
                 {fieldErrors.email && (
@@ -213,7 +213,7 @@ export const ResetPasswordPage: React.FC = () => {
                 className={`w-full px-3 py-3 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] font-mono text-center text-xl tracking-widest font-bold transition-all focus:outline-hidden ${
                   fieldErrors.otp
                     ? 'border border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25'
-                    : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
+                    : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-orbi-primary/25 focus:border-orbi-primary'
                 }`}
               />
               {fieldErrors.otp && (
@@ -241,7 +241,7 @@ export const ResetPasswordPage: React.FC = () => {
                   className={`w-full px-3.5 py-2.5 pr-10 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] text-sm transition-all focus:outline-hidden ${
                     fieldErrors.password || fieldErrors.newPassword
                       ? 'border border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25'
-                      : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-fb-primary/25 focus:border-fb-primary'
+                      : 'border border-divider-light dark:border-divider-dark focus:ring-2 focus:ring-orbi-primary/25 focus:border-orbi-primary'
                   }`}
                 />
                 <button

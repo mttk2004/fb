@@ -48,7 +48,7 @@ export const PostDetailView: React.FC = () => {
         </div>
       ) : error || !post ? (
         <div className="bg-surface-light dark:bg-surface-dark rounded-2xl border border-divider-light dark:border-divider-dark p-8 text-center space-y-3 shadow-card">
-          <AlertCircle className="w-12 h-12 mx-auto text-fb-primary" />
+          <AlertCircle className="w-12 h-12 mx-auto text-orbi-primary" />
           <h3 className="font-display text-base font-bold text-orbi-ink dark:text-[#F5F1EB]">
             Không tìm thấy bài viết
           </h3>
@@ -57,7 +57,7 @@ export const PostDetailView: React.FC = () => {
           </p>
           <button
             onClick={() => navigate('/')}
-            className="px-5 py-2 rounded-full bg-fb-primary text-white text-body-sm font-semibold hover:bg-fb-primary-hover transition-colors inline-block cursor-pointer"
+            className="px-5 py-2 rounded-full bg-orbi-primary text-white text-body-sm font-semibold hover:bg-orbi-primary-hover transition-colors inline-block cursor-pointer"
           >
             Về trang chủ
           </button>

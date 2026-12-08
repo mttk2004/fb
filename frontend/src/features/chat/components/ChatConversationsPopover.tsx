@@ -102,7 +102,7 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3.5 border-b border-divider-light dark:border-divider-dark">
           <h3 className="font-display text-base font-bold text-orbi-ink dark:text-[#F5F1EB] flex items-center gap-2">
-            <MessageSquare className="w-4 h-4 text-fb-primary" />
+            <MessageSquare className="w-4 h-4 text-orbi-primary" />
             Đoạn chat
           </h3>
         </div>
@@ -145,7 +145,7 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
                     onClose();
                   }}
                   className={`group flex items-start gap-3 p-3.5 hover:bg-orbi-oat/60 dark:hover:bg-orbi-oat-dark/60 transition-colors cursor-pointer relative ${
-                    conv.unreadCount > 0 ? 'bg-fb-primary/[0.06] font-semibold' : ''
+                    conv.unreadCount > 0 ? 'bg-orbi-primary/[0.06] font-semibold' : ''
                   }`}
                 >
                   <Avatar src={avatarUrl || undefined} name={displayName} size="md" isVerified={profile?.isVerified} />
@@ -175,7 +175,7 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
                   </div>
                   <div className="flex items-center gap-1 shrink-0 self-center">
                     {conv.unreadCount > 0 && (
-                      <span className="w-2 h-2 rounded-full bg-fb-primary" />
+                      <span className="w-2 h-2 rounded-full bg-orbi-primary" />
                     )}
                     <button
                       onClick={(e) => handleDeleteConversation(e, conv.otherUserId, displayName)}

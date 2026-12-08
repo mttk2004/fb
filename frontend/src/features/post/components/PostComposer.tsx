@@ -46,7 +46,7 @@ export const PostComposer: React.FC = () => {
 
           <button
             onClick={() => setIsModalOpen(true)}
-            className="px-4 py-1.5 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white text-xs font-semibold transition-colors shadow-xs cursor-pointer"
+            className="px-4 py-1.5 rounded-full bg-orbi-primary hover:bg-orbi-primary-hover text-white text-xs font-semibold transition-colors shadow-xs cursor-pointer"
           >
             Đăng bài
           </button>

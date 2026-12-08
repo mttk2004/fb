@@ -426,7 +426,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
               <button
                 type="button"
                 onClick={() => navigate(`/login?redirect=${encodeURIComponent(window.location.pathname)}`)}
-                className="px-4 py-2 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs flex items-center gap-2 transition-all shadow-xs cursor-pointer"
+                className="px-4 py-2 rounded-full bg-orbi-primary hover:bg-orbi-primary-hover text-white font-semibold text-xs flex items-center gap-2 transition-all shadow-xs cursor-pointer"
               >
                 <LogIn className="w-4 h-4" />
                 <span>Đăng nhập để kết nối với {profile?.fullName || 'người dùng này'}</span>
@@ -461,7 +461,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
                         avatarUrl: profile?.avatarUrl,
                       });
                     }}
-                    className="px-4 py-2 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+                    className="px-4 py-2 rounded-full bg-orbi-primary hover:bg-orbi-primary-hover text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
                     title="Gửi tin nhắn"
                   >
                     <MessageCircle className="w-3.5 h-3.5" />
@@ -509,7 +509,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
               <button
                 type="button"
                 onClick={() => setActiveTab('friends')}
-                className="flex items-center gap-1.5 hover:text-fb-primary transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 hover:text-orbi-primary transition-colors cursor-pointer"
               >
                 <Users className="w-3.5 h-3.5" />
                 <span><strong className="font-semibold text-orbi-ink dark:text-[#F5F1EB]">{friendsCount}</strong> bạn bè</span>
@@ -547,7 +547,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
 
             {/* Dòng hiển thị bạn chung */}
             {!isMyProfile && !isAdmin && !isBlocked && mutualCount > 0 && (
-              <div className="flex items-center justify-center sm:justify-start gap-1.5 text-xs text-fb-primary font-medium pt-1">
+              <div className="flex items-center justify-center sm:justify-start gap-1.5 text-xs text-orbi-primary font-medium pt-1">
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   <strong>{profile?.fullName}</strong> có{' '}
@@ -573,7 +573,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
             onClick={() => setActiveTab('posts')}
             className={`px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
               activeTab === 'posts'
-                ? 'bg-fb-primary text-white shadow-xs'
+                ? 'bg-orbi-primary text-white shadow-xs'
                 : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted dark:text-[#B5ABA1] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
             }`}
           >
@@ -585,7 +585,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
             onClick={() => setActiveTab('friends')}
             className={`px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
               activeTab === 'friends'
-                ? 'bg-fb-primary text-white shadow-xs'
+                ? 'bg-orbi-primary text-white shadow-xs'
                 : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted dark:text-[#B5ABA1] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
             }`}
           >
@@ -620,7 +620,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
                 <button
                   type="button"
                   onClick={() => setIsVerifiedModalOpen(true)}
-                  className="px-5 py-2 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-95 cursor-pointer inline-flex items-center gap-2"
+                  className="px-5 py-2 rounded-full bg-orbi-primary hover:bg-orbi-primary-hover text-white font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-95 cursor-pointer inline-flex items-center gap-2"
                 >
                   <BadgeCheck className="w-4 h-4" />
                   <span>Nhận tích xanh ngay</span>
@@ -704,7 +704,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border-none focus:ring-1 focus:ring-fb-primary text-slate-900 dark:text-slate-100"
+              className="w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border-none focus:ring-1 focus:ring-orbi-primary text-slate-900 dark:text-slate-100"
             />
           </div>
 
@@ -716,7 +716,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
               rows={3}
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border-none focus:ring-1 focus:ring-fb-primary text-slate-900 dark:text-slate-100 resize-none"
+              className="w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border-none focus:ring-1 focus:ring-orbi-primary text-slate-900 dark:text-slate-100 resize-none"
             />
           </div>
 
@@ -729,7 +729,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
                 type="text"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border-none focus:ring-1 focus:ring-fb-primary text-slate-900 dark:text-slate-100"
+                className="w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border-none focus:ring-1 focus:ring-orbi-primary text-slate-900 dark:text-slate-100"
               />
             </div>
 
@@ -740,7 +740,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
               <select
                 value={gender}
                 onChange={(e) => setGender(e.target.value as Gender)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border-none focus:ring-1 focus:ring-fb-primary text-slate-900 dark:text-slate-100"
+                className="w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border-none focus:ring-1 focus:ring-orbi-primary text-slate-900 dark:text-slate-100"
               >
                 <option value={Gender.MALE}>Nam</option>
                 <option value={Gender.FEMALE}>Nữ</option>
@@ -757,7 +757,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
               type="date"
               value={dob}
               onChange={(e) => setDob(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border-none focus:ring-1 focus:ring-fb-primary text-slate-900 dark:text-slate-100"
+              className="w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border-none focus:ring-1 focus:ring-orbi-primary text-slate-900 dark:text-slate-100"
             />
           </div>
 
@@ -773,7 +773,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ userId }) => {
               type="button"
               onClick={() => updateProfileMutation.mutate()}
               disabled={updateProfileMutation.isPending}
-              className="px-5 py-2 rounded-full bg-fb-primary text-white font-semibold hover:bg-fb-primary-hover cursor-pointer"
+              className="px-5 py-2 rounded-full bg-orbi-primary text-white font-semibold hover:bg-orbi-primary-hover cursor-pointer"
             >
               {updateProfileMutation.isPending ? 'Đang lưu...' : 'Lưu thay đổi'}
             </button>

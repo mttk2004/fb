@@ -91,8 +91,8 @@ export const VerifiedBadgeModal: React.FC<VerifiedBadgeModalProps> = ({
         </div>
 
         {/* Price Card: Lifetime 50.000 VND */}
-        <div className="p-4 rounded-2xl border-2 border-fb-primary bg-fb-primary/[0.05] relative">
-          <span className="absolute -top-2.5 right-4 px-2.5 py-0.5 rounded-full bg-fb-primary text-white text-micro font-bold uppercase tracking-wider shadow-xs">
+        <div className="p-4 rounded-2xl border-2 border-orbi-primary bg-orbi-primary/[0.05] relative">
+          <span className="absolute -top-2.5 right-4 px-2.5 py-0.5 rounded-full bg-orbi-primary text-white text-micro font-bold uppercase tracking-wider shadow-xs">
             Gói trọn đời
           </span>
           <div className="flex items-center justify-between">
@@ -105,7 +105,7 @@ export const VerifiedBadgeModal: React.FC<VerifiedBadgeModalProps> = ({
               </p>
             </div>
             <div className="text-right">
-              <span className="font-display text-xl font-extrabold text-fb-primary">50.000</span>
+              <span className="font-display text-xl font-extrabold text-orbi-primary">50.000</span>
               <span className="text-xs font-semibold text-orbi-muted ml-1">VNĐ</span>
             </div>
           </div>

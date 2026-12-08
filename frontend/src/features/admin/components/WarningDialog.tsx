@@ -54,7 +54,7 @@ export const WarningDialog: React.FC<WarningDialogProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between p-4 px-5 border-b border-divider-light dark:border-divider-dark bg-orbi-oat/60 dark:bg-orbi-oat-dark/60">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-fb-primary/12 text-fb-primary flex items-center justify-center">
+            <div className="w-8 h-8 rounded-full bg-orbi-primary/12 text-orbi-primary flex items-center justify-center">
               <AlertTriangle className="w-4 h-4" />
             </div>
             <div>
@@ -76,7 +76,7 @@ export const WarningDialog: React.FC<WarningDialogProps> = ({
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div className="p-3.5 bg-orbi-oat dark:bg-orbi-oat-dark rounded-2xl border border-divider-light dark:border-divider-dark text-xs text-orbi-ink dark:text-[#F5F1EB]">
             Cảnh báo sẽ được chuyển tới tài khoản{' '}
-            <strong className="text-fb-primary">{target.fullName}</strong> (@{target.username}).
+            <strong className="text-orbi-primary">{target.fullName}</strong> (@{target.username}).
           </div>
 
           <div>
@@ -89,7 +89,7 @@ export const WarningDialog: React.FC<WarningDialogProps> = ({
               placeholder="Nhập nội dung cảnh báo chi tiết..."
               rows={3}
               required
-              className="w-full p-3 text-xs rounded-2xl border border-divider-light dark:border-divider-dark bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] placeholder:text-orbi-muted/70 focus:outline-none focus:ring-2 focus:ring-fb-primary/25 resize-none"
+              className="w-full p-3 text-xs rounded-2xl border border-divider-light dark:border-divider-dark bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] placeholder:text-orbi-muted/70 focus:outline-none focus:ring-2 focus:ring-orbi-primary/25 resize-none"
             />
           </div>
 

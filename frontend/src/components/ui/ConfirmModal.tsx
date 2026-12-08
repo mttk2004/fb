@@ -85,7 +85,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
                 className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${
                   variant === 'danger'
                     ? 'bg-[#FFDAD6] dark:bg-rose-950/50 text-[#93000A] dark:text-rose-300'
-                    : 'bg-fb-primary/12 text-fb-primary'
+                    : 'bg-orbi-primary/12 text-orbi-primary'
                 }`}
               >
                 {icon || <Trash2 className="w-5 h-5" />}

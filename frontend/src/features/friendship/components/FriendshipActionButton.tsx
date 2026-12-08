@@ -175,7 +175,7 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
       <button
         type="button"
         onClick={() => navigate(`/login?redirect=${encodeURIComponent(window.location.pathname)}`)}
-        className={`px-4 py-2 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer ${className}`}
+        className={`px-4 py-2 rounded-full bg-orbi-primary hover:bg-orbi-primary-hover text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer ${className}`}
         title="Đăng nhập để kết bạn"
       >
         <UserPlus className="w-3.5 h-3.5" />
@@ -281,7 +281,7 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
           {isPendingAction ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
           ) : (
-            <Clock className="w-3.5 h-3.5 text-fb-primary" />
+            <Clock className="w-3.5 h-3.5 text-orbi-primary" />
           )}
           <span>Đã gửi lời mời</span>
           <ChevronDown className="w-3.5 h-3.5 text-orbi-muted ml-0.5" />
@@ -318,7 +318,7 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
         <button
           onClick={() => acceptRequestMutation.mutate()}
           disabled={isPendingAction}
-          className="px-4 py-2 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+          className="px-4 py-2 rounded-full bg-orbi-primary hover:bg-orbi-primary-hover text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
         >
           {acceptRequestMutation.isPending ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -360,7 +360,7 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
           {unblockMutation.isPending ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
           ) : (
-            <Unlock className="w-3.5 h-3.5 text-fb-primary" />
+            <Unlock className="w-3.5 h-3.5 text-orbi-primary" />
           )}
           <span>Bỏ chặn</span>
         </button>
@@ -379,7 +379,7 @@ export const FriendshipActionButton: React.FC<FriendshipActionButtonProps> = ({
       <button
         onClick={() => sendRequestMutation.mutate()}
         disabled={isPendingAction}
-        className="px-4 py-2 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+        className="px-4 py-2 rounded-full bg-orbi-primary hover:bg-orbi-primary-hover text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
       >
         {sendRequestMutation.isPending ? (
           <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -485,7 +485,7 @@ const ConfirmActionModal: React.FC<ConfirmActionModalProps> = ({
             className={`px-4 py-2 rounded-full text-white font-semibold flex items-center gap-1.5 transition-colors shadow-xs ${
               isDanger
                 ? 'bg-[#93000A] hover:bg-[#7A0008]'
-                : 'bg-fb-primary hover:bg-fb-primary-hover'
+                : 'bg-orbi-primary hover:bg-orbi-primary-hover'
             }`}
           >
             {isLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}

@@ -83,7 +83,7 @@ export const ProfileFriendsFullTab: React.FC<ProfileFriendsFullTabProps> = ({
             onClick={() => setActiveSubTab('all')}
             className={`px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
               activeSubTab === 'all'
-                ? 'bg-fb-primary text-white shadow-xs'
+                ? 'bg-orbi-primary text-white shadow-xs'
                 : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-muted dark:text-[#B5ABA1] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
             }`}
           >
@@ -114,7 +114,7 @@ export const ProfileFriendsFullTab: React.FC<ProfileFriendsFullTabProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm kiếm bạn bè..."
-            className="w-full pl-9 pr-3 py-1.5 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light dark:border-divider-dark text-xs text-orbi-ink dark:text-[#F5F1EB] focus:outline-hidden focus:ring-2 focus:ring-fb-primary/25"
+            className="w-full pl-9 pr-3 py-1.5 rounded-full bg-orbi-oat dark:bg-orbi-oat-dark border border-divider-light dark:border-divider-dark text-xs text-orbi-ink dark:text-[#F5F1EB] focus:outline-hidden focus:ring-2 focus:ring-orbi-primary/25"
           />
         </div>
       </div>
@@ -131,7 +131,7 @@ export const ProfileFriendsFullTab: React.FC<ProfileFriendsFullTabProps> = ({
           <button
             type="button"
             onClick={() => navigate(`/login?redirect=${encodeURIComponent(window.location.pathname)}`)}
-            className="px-3.5 py-1.5 rounded-full bg-fb-primary hover:bg-fb-primary-hover text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shrink-0 self-start sm:self-auto cursor-pointer"
+            className="px-3.5 py-1.5 rounded-full bg-orbi-primary hover:bg-orbi-primary-hover text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shrink-0 self-start sm:self-auto cursor-pointer"
           >
             <LogIn className="w-3.5 h-3.5" />
             <span>Đăng nhập ngay</span>
@@ -181,7 +181,7 @@ export const ProfileFriendsFullTab: React.FC<ProfileFriendsFullTabProps> = ({
                   className="transition-all shrink-0"
                 />
                 <div className="min-w-0">
-                  <p className="font-semibold text-xs text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-fb-primary transition-colors flex items-center gap-1">
+                  <p className="font-semibold text-xs text-orbi-ink dark:text-[#F5F1EB] truncate group-hover:text-orbi-primary transition-colors flex items-center gap-1">
                     <span className="truncate">{friend.displayName}</span>
                     <VerifiedBadge isVerified={friend.isVerified} size="xs" />
                   </p>

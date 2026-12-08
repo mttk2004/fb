@@ -136,12 +136,12 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ postId }) => {
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder="Viết bình luận công khai..."
-              className="w-full h-9 pl-4 pr-10 rounded-full bg-surface-light dark:bg-surface-dark text-xs text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/70 dark:placeholder-[#8E847A] border border-divider-light dark:border-divider-dark focus:outline-hidden focus:ring-2 focus:ring-fb-primary/30 focus:border-fb-primary/50"
+              className="w-full h-9 pl-4 pr-10 rounded-full bg-surface-light dark:bg-surface-dark text-xs text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/70 dark:placeholder-[#8E847A] border border-divider-light dark:border-divider-dark focus:outline-hidden focus:ring-2 focus:ring-orbi-primary/30 focus:border-orbi-primary/50"
             />
             <button
               type="submit"
               disabled={!inputText.trim() || createCommentMutation.isPending}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-fb-primary hover:text-fb-primary-hover disabled:text-orbi-muted/40 transition-colors cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-orbi-primary hover:text-orbi-primary-hover disabled:text-orbi-muted/40 transition-colors cursor-pointer"
             >
               <Send className="w-4 h-4" />
             </button>

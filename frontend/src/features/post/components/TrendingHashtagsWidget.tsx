@@ -34,7 +34,7 @@ export const TrendingHashtagsWidget: React.FC = () => {
         <span className="font-display text-sm font-bold text-orbi-ink dark:text-[#F5F1EB]">
           Chủ đề nổi bật
         </span>
-        <TrendingUp className="w-4 h-4 text-fb-primary" />
+        <TrendingUp className="w-4 h-4 text-orbi-primary" />
       </div>
 
       <div className="space-y-1">
@@ -45,7 +45,7 @@ export const TrendingHashtagsWidget: React.FC = () => {
             onClick={() => navigate(`/search?q=${encodeURIComponent(item.tag)}&tab=posts`)}
             className="w-full flex items-center justify-between gap-2 px-2 -mx-2 py-1.5 rounded-xl hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark transition-colors text-left group cursor-pointer"
           >
-            <span className="text-xs font-semibold text-fb-primary group-hover:underline truncate">
+            <span className="text-xs font-semibold text-orbi-primary group-hover:underline truncate">
               #{item.tag.replace(/^#/, '')}
             </span>
             <span className="font-mono text-[11px] font-medium text-orbi-muted dark:text-[#9A9086] shrink-0">

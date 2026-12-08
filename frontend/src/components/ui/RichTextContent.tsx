@@ -29,7 +29,7 @@ export const RichTextContent: React.FC<RichTextContentProps> = ({ text, classNam
                 e.stopPropagation();
                 navigate(`/search?q=${encodeURIComponent(part)}&tab=posts`);
               }}
-              className="text-fb-primary hover:underline font-medium inline cursor-pointer"
+              className="text-orbi-primary hover:underline font-medium inline cursor-pointer"
             >
               {part}
             </button>
@@ -46,7 +46,7 @@ export const RichTextContent: React.FC<RichTextContentProps> = ({ text, classNam
                 e.stopPropagation();
                 navigate(`/profile/${encodeURIComponent(username)}`);
               }}
-              className="text-fb-primary hover:underline font-medium inline cursor-pointer"
+              className="text-orbi-primary hover:underline font-medium inline cursor-pointer"
             >
               {part}
             </button>
@@ -61,7 +61,7 @@ export const RichTextContent: React.FC<RichTextContentProps> = ({ text, classNam
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="text-fb-primary hover:underline break-all"
+              className="text-orbi-primary hover:underline break-all"
             >
               {part}
             </a>

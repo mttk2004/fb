@@ -180,7 +180,7 @@ const PostCardComponent: React.FC<PostCardProps> = ({ post, priority = false, on
             isVerified={post.author?.isVerified}
           />
           <div>
-            <h3 className="font-display font-semibold text-sm text-orbi-ink dark:text-[#F5F1EB] group-hover:text-fb-primary transition-colors leading-tight flex items-center gap-1.5">
+            <h3 className="font-display font-semibold text-sm text-orbi-ink dark:text-[#F5F1EB] group-hover:text-orbi-primary transition-colors leading-tight flex items-center gap-1.5">
               <span className={post.author?.isVerified ? 'font-bold' : ''}>
                 {authorName}
               </span>
@@ -256,7 +256,7 @@ const PostCardComponent: React.FC<PostCardProps> = ({ post, priority = false, on
                         <span>Ai có thể xem bài viết?</span>
                         <button
                           onClick={() => setIsPrivacySubmenu(false)}
-                          className="text-fb-primary hover:underline text-micro"
+                          className="text-orbi-primary hover:underline text-micro"
                         >
                           Quay lại
                         </button>
@@ -266,7 +266,7 @@ const PostCardComponent: React.FC<PostCardProps> = ({ post, priority = false, on
                         onClick={() => updatePrivacyMutation.mutate(PostVisibility.PUBLIC)}
                         disabled={updatePrivacyMutation.isPending}
                         className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark transition-colors ${
-                          post.visibility === PostVisibility.PUBLIC ? 'font-semibold text-fb-primary' : 'text-orbi-ink dark:text-[#E7E3D9]'
+                          post.visibility === PostVisibility.PUBLIC ? 'font-semibold text-orbi-primary' : 'text-orbi-ink dark:text-[#E7E3D9]'
                         }`}
                       >
                         <div className="flex items-center gap-2">
@@ -276,14 +276,14 @@ const PostCardComponent: React.FC<PostCardProps> = ({ post, priority = false, on
                             <p className="text-micro text-orbi-muted/80 font-normal">Bất kỳ ai trên Orbi</p>
                           </div>
                         </div>
-                        {post.visibility === PostVisibility.PUBLIC && <Check className="w-4 h-4 text-fb-primary" />}
+                        {post.visibility === PostVisibility.PUBLIC && <Check className="w-4 h-4 text-orbi-primary" />}
                       </button>
 
                       <button
                         onClick={() => updatePrivacyMutation.mutate(PostVisibility.FRIENDS_ONLY)}
                         disabled={updatePrivacyMutation.isPending}
                         className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark transition-colors ${
-                          post.visibility === PostVisibility.FRIENDS_ONLY ? 'font-semibold text-fb-primary' : 'text-orbi-ink dark:text-[#E7E3D9]'
+                          post.visibility === PostVisibility.FRIENDS_ONLY ? 'font-semibold text-orbi-primary' : 'text-orbi-ink dark:text-[#E7E3D9]'
                         }`}
                       >
                         <div className="flex items-center gap-2">
@@ -293,14 +293,14 @@ const PostCardComponent: React.FC<PostCardProps> = ({ post, priority = false, on
                             <p className="text-micro text-orbi-muted/80 font-normal">Chỉ bạn bè của bạn</p>
                           </div>
                         </div>
-                        {post.visibility === PostVisibility.FRIENDS_ONLY && <Check className="w-4 h-4 text-fb-primary" />}
+                        {post.visibility === PostVisibility.FRIENDS_ONLY && <Check className="w-4 h-4 text-orbi-primary" />}
                       </button>
 
                       <button
                         onClick={() => updatePrivacyMutation.mutate(PostVisibility.PRIVATE)}
                         disabled={updatePrivacyMutation.isPending}
                         className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-orbi-oat dark:hover:bg-orbi-oat-dark transition-colors ${
-                          post.visibility === PostVisibility.PRIVATE ? 'font-semibold text-fb-primary' : 'text-orbi-ink dark:text-[#E7E3D9]'
+                          post.visibility === PostVisibility.PRIVATE ? 'font-semibold text-orbi-primary' : 'text-orbi-ink dark:text-[#E7E3D9]'
                         }`}
                       >
                         <div className="flex items-center gap-2">
@@ -310,7 +310,7 @@ const PostCardComponent: React.FC<PostCardProps> = ({ post, priority = false, on
                             <p className="text-micro text-orbi-muted/80 font-normal">Chỉ riêng bạn có thể xem</p>
                           </div>
                         </div>
-                        {post.visibility === PostVisibility.PRIVATE && <Check className="w-4 h-4 text-fb-primary" />}
+                        {post.visibility === PostVisibility.PRIVATE && <Check className="w-4 h-4 text-orbi-primary" />}
                       </button>
                     </div>
                   )}
@@ -340,9 +340,9 @@ const PostCardComponent: React.FC<PostCardProps> = ({ post, priority = false, on
             {likesCountLocally > 0 && (
               <button
                 onClick={() => setIsLikesModalOpen(true)}
-                className="flex items-center gap-1.5 font-semibold text-fb-primary hover:underline focus:outline-hidden cursor-pointer"
+                className="flex items-center gap-1.5 font-semibold text-orbi-primary hover:underline focus:outline-hidden cursor-pointer"
               >
-                <span className="w-4 h-4 rounded-full bg-fb-primary text-white flex items-center justify-center">
+                <span className="w-4 h-4 rounded-full bg-orbi-primary text-white flex items-center justify-center">
                   <ThumbsUp className="w-2.5 h-2.5 fill-white" />
                 </span>
                 <span>{likesCountLocally}</span>
@@ -374,7 +374,7 @@ const PostCardComponent: React.FC<PostCardProps> = ({ post, priority = false, on
               transition={{ type: 'spring', stiffness: 500, damping: 24 }}
               className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                 isLikedLocally
-                  ? 'bg-fb-primary/15 text-fb-primary dark:bg-fb-primary/25 dark:text-[#F29A79]'
+                  ? 'bg-orbi-primary/15 text-orbi-primary dark:bg-orbi-primary/25 dark:text-[#F29A79]'
                   : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#E7E3D9] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
               }`}
             >
@@ -389,7 +389,7 @@ const PostCardComponent: React.FC<PostCardProps> = ({ post, priority = false, on
               >
                 <ThumbsUp
                   className={`w-3.5 h-3.5 ${
-                    isLikedLocally ? 'fill-fb-primary dark:fill-[#F29A79]' : ''
+                    isLikedLocally ? 'fill-orbi-primary dark:fill-[#F29A79]' : ''
                   }`}
                 />
               </m.span>
