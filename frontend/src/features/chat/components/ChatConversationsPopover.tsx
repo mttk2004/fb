@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import { MessageSquare, MessageCircle, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { chatApi } from '@/features/chat/api/chatApi';
@@ -28,7 +30,9 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
     queryKey: ['chat', 'conversations'],
     queryFn: () => chatApi.getConversations(),
     enabled: isOpen,
-    refetchInterval: 10000,
+    staleTime: 10_000,
+    refetchInterval: isOpen ? 20_000 : false,
+    refetchIntervalInBackground: false,
   });
 
   // Lấy danh sách ID người chat để tải thông tin hồ sơ (fullName, avatar)
@@ -72,12 +76,29 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
     setConversationToDelete({ userId: otherUserId, name });
   };
 
-  if (!isOpen) return null;
-
   return (
     <>
-      <div className="fixed inset-0 z-40" onClick={onClose} />
-      <div className="fixed inset-x-3 top-16 sm:inset-x-auto sm:top-full sm:absolute sm:right-0 sm:mt-2 sm:w-96 rounded-2xl bg-surface-light dark:bg-surface-dark shadow-popover border border-divider-light dark:border-divider-dark z-50 overflow-hidden animate-scale-in">
+      <AnimatePresence>
+        {isOpen && (
+          <m.div
+            key="chat-popover-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.14 }}
+            className="fixed inset-0 z-40"
+            onClick={onClose}
+          />
+        )}
+        {isOpen && (
+          <m.div
+            key="chat-popover-panel"
+            initial={{ opacity: 0, scale: 0.95, y: -6 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: -6 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-x-3 top-16 sm:inset-x-auto sm:top-full sm:absolute sm:right-0 sm:mt-2 sm:w-96 rounded-2xl bg-surface-light dark:bg-surface-dark shadow-popover border border-divider-light dark:border-divider-dark z-50 overflow-hidden origin-top-right"
+          >
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3.5 border-b border-divider-light dark:border-divider-dark">
           <h3 className="font-display text-base font-bold text-orbi-ink dark:text-[#F5F1EB] flex items-center gap-2">
@@ -169,7 +190,9 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
             })
           )}
         </div>
-      </div>
+          </m.div>
+        )}
+      </AnimatePresence>
 
       {/* Modal xác nhận xóa cuộc trò chuyện */}
       <ConfirmModal

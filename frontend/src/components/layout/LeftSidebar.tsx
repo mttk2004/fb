@@ -21,11 +21,12 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   const location = useLocation();
   const { currentUser, isAuthenticated } = useAuthStore();
 
+  // Dùng chung cache queryKey ['friends', 'pending-count'] với TopNavbar, tránh nhân đôi polling
   const { data: pendingFriendsCount = 0 } = useQuery({
     queryKey: ['friends', 'pending-count'],
     queryFn: () => friendApi.getPendingCount(),
     enabled: isAuthenticated,
-    refetchInterval: 15000,
+    staleTime: 30_000,
   });
 
   const isPrivacyActive =

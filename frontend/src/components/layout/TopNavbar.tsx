@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -21,7 +21,9 @@ import {
 import { Avatar } from '@/components/ui/Avatar';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { OrbiLogo } from '@/components/ui/OrbiLogo';
-import { VerifiedBadgeModal } from '@/features/payment/components/VerifiedBadgeModal';
+const VerifiedBadgeModal = lazy(() =>
+  import('@/features/payment/components/VerifiedBadgeModal').then((m) => ({ default: m.VerifiedBadgeModal }))
+);
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 import { useThemeStore } from '@/features/theme/useThemeStore';
 import { NotificationPopover } from '@/features/notification/components/NotificationPopover';
@@ -135,12 +137,14 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     });
   }, [searchResults]);
 
-  // Badge 1: Unread notifications count
+  // Badge 1: Unread notifications count (STOMP realtime handles instant updates; polling is fallback)
   const { data: unreadNotifCount = 0 } = useQuery({
     queryKey: ['notifications', 'unread-count'],
     queryFn: () => notificationApi.getUnreadCount(),
     enabled: isAuthenticated,
-    refetchInterval: 15000,
+    staleTime: 30_000,
+    refetchInterval: 45_000,
+    refetchIntervalInBackground: false,
   });
 
   // Badge 1b: Unread chat messages count
@@ -148,7 +152,9 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     queryKey: ['chat', 'unread-count'],
     queryFn: () => chatApi.getUnreadCount(),
     enabled: isAuthenticated,
-    refetchInterval: 10000,
+    staleTime: 20_000,
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: false,
   });
 
   // Badge 2: Pending friend requests count
@@ -156,7 +162,9 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     queryKey: ['friends', 'pending-count'],
     queryFn: () => friendApi.getPendingCount(),
     enabled: isAuthenticated,
-    refetchInterval: 15000,
+    staleTime: 30_000,
+    refetchInterval: 45_000,
+    refetchIntervalInBackground: false,
   });
 
   const handleUserClick = (userId: string) => {
@@ -547,11 +555,15 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
         </div>
       </div>
 
-      {/* Meta Verified Lifetime Modal */}
-      <VerifiedBadgeModal
-        isOpen={isVerifiedModalOpen}
-        onClose={() => setIsVerifiedModalOpen(false)}
-      />
+      {/* Verified Badge Lifetime Modal (lazy-loaded on demand) */}
+      {isVerifiedModalOpen && (
+        <Suspense fallback={null}>
+          <VerifiedBadgeModal
+            isOpen={isVerifiedModalOpen}
+            onClose={() => setIsVerifiedModalOpen(false)}
+          />
+        </Suspense>
+      )}
     </header>
   );
 };

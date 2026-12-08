@@ -115,6 +115,8 @@ export const Avatar: React.FC<AvatarProps> = ({
           <img
             src={src}
             alt={name || 'Avatar'}
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             className="w-full h-full rounded-full object-cover ring-1 ring-black/5 dark:ring-white/10"
             onError={() => setHasError(true)}

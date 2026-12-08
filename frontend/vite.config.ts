@@ -14,6 +14,30 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 3000,
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return;
+          if (id.includes('/react/') || id.includes('/react-dom/') || id.includes('/react-router')) {
+            return 'vendor-react';
+          }
+          if (id.includes('/@tanstack/') || id.includes('/axios/') || id.includes('/zustand/')) {
+            return 'vendor-query';
+          }
+          if (id.includes('/@stomp/')) {
+            return 'vendor-realtime';
+          }
+          if (id.includes('/lucide-react/')) {
+            return 'vendor-icons';
+          }
+          if (id.includes('/sonner/') || id.includes('/date-fns/') || id.includes('/@react-oauth/')) {
+            return 'vendor-ui';
+          }
+        },
+      },
+    },
+  },
   test: {
     globals: true,
     environment: 'jsdom',

@@ -3,14 +3,17 @@ import { ImageViewerModal } from '@/components/ui/ImageViewerModal';
 
 interface MediaGridProps {
   mediaUrls: string[];
+  priority?: boolean;
 }
 
-export const MediaGrid: React.FC<MediaGridProps> = ({ mediaUrls }) => {
+export const MediaGrid: React.FC<MediaGridProps> = ({ mediaUrls, priority = false }) => {
   const [activeImageIndex, setActiveImageIndex] = useState<number | null>(null);
 
   if (!mediaUrls || mediaUrls.length === 0) return null;
 
   const count = mediaUrls.length;
+  const imgLoading: 'eager' | 'lazy' = priority ? 'eager' : 'lazy';
+  const highPriorityAttr: Record<string, string> = priority ? { fetchpriority: 'high' } : {};
 
   return (
     <>
@@ -23,6 +26,9 @@ export const MediaGrid: React.FC<MediaGridProps> = ({ mediaUrls }) => {
             <img
               src={mediaUrls[0]}
               alt="Post attachment"
+              loading={imgLoading}
+              decoding="async"
+              {...highPriorityAttr}
               referrerPolicy="no-referrer"
               className="w-full object-cover max-h-[500px] hover:opacity-95 transition-opacity"
             />
@@ -40,6 +46,9 @@ export const MediaGrid: React.FC<MediaGridProps> = ({ mediaUrls }) => {
                 <img
                   src={url}
                   alt={`Attachment ${idx + 1}`}
+                  loading={idx === 0 ? imgLoading : 'lazy'}
+                  decoding="async"
+                  {...(idx === 0 ? highPriorityAttr : {})}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover hover:opacity-95 transition-opacity"
                 />
@@ -57,6 +66,9 @@ export const MediaGrid: React.FC<MediaGridProps> = ({ mediaUrls }) => {
               <img
                 src={mediaUrls[0]}
                 alt="Attachment 1"
+                loading={imgLoading}
+                decoding="async"
+                {...highPriorityAttr}
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover hover:opacity-95 transition-opacity"
               />
@@ -71,6 +83,8 @@ export const MediaGrid: React.FC<MediaGridProps> = ({ mediaUrls }) => {
                   <img
                     src={url}
                     alt={`Attachment ${idx + 2}`}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover hover:opacity-95 transition-opacity"
                   />
@@ -91,6 +105,9 @@ export const MediaGrid: React.FC<MediaGridProps> = ({ mediaUrls }) => {
                 <img
                   src={url}
                   alt={`Attachment ${idx + 1}`}
+                  loading={idx === 0 ? imgLoading : 'lazy'}
+                  decoding="async"
+                  {...(idx === 0 ? highPriorityAttr : {})}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover hover:opacity-95 transition-opacity"
                 />
@@ -110,6 +127,9 @@ export const MediaGrid: React.FC<MediaGridProps> = ({ mediaUrls }) => {
                 <img
                   src={url}
                   alt={`Attachment ${idx + 1}`}
+                  loading={idx === 0 ? imgLoading : 'lazy'}
+                  decoding="async"
+                  {...(idx === 0 ? highPriorityAttr : {})}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover hover:opacity-95 transition-opacity"
                 />
@@ -122,6 +142,8 @@ export const MediaGrid: React.FC<MediaGridProps> = ({ mediaUrls }) => {
               <img
                 src={mediaUrls[3]}
                 alt="Attachment 4"
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />

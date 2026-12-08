@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import { Check, Heart, MessageCircle, UserPlus, Bell, Trash2, AlertTriangle, ShieldAlert, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { notificationApi } from '@/features/notification/api/notificationApi';
@@ -77,8 +79,6 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
     },
   });
 
-  if (!isOpen && !selectedWarning) return null;
-
   const getActionIcon = (type: NotificationType) => {
     switch (type) {
       case NotificationType.POST_LIKE:
@@ -114,10 +114,27 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
 
   return (
     <>
-      {isOpen && (
-        <>
-          <div className="fixed inset-0 z-40" onClick={onClose} />
-          <div className="fixed inset-x-3 top-16 sm:inset-x-auto sm:top-full sm:absolute sm:right-0 sm:mt-2 sm:w-96 rounded-2xl bg-surface-light dark:bg-surface-dark shadow-popover border border-divider-light dark:border-divider-dark z-50 overflow-hidden animate-scale-in">
+      <AnimatePresence>
+        {isOpen && (
+          <m.div
+            key="notif-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.14 }}
+            className="fixed inset-0 z-40"
+            onClick={onClose}
+          />
+        )}
+        {isOpen && (
+          <m.div
+            key="notif-panel"
+            initial={{ opacity: 0, scale: 0.95, y: -6 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: -6 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-x-3 top-16 sm:inset-x-auto sm:top-full sm:absolute sm:right-0 sm:mt-2 sm:w-96 rounded-2xl bg-surface-light dark:bg-surface-dark shadow-popover border border-divider-light dark:border-divider-dark z-50 overflow-hidden origin-top-right"
+          >
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3.5 border-b border-divider-light dark:border-divider-dark">
               <h3 className="font-display text-base font-bold text-orbi-ink dark:text-[#F5F1EB]">
@@ -258,9 +275,9 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
                 })
               )}
             </div>
-          </div>
-        </>
-      )}
+          </m.div>
+        )}
+      </AnimatePresence>
 
       {/* Modal xác nhận xóa thông báo */}
       <ConfirmModal

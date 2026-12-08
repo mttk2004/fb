@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import * as m from 'motion/react-m';
 import {
   ThumbsUp,
   MessageCircle,
@@ -29,10 +30,11 @@ import { toast } from 'sonner';
 
 interface PostCardProps {
   post: PostResponse;
+  priority?: boolean;
   onAuthorClick?: (userId: string) => void;
 }
 
-export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
+const PostCardComponent: React.FC<PostCardProps> = ({ post, priority = false, onAuthorClick }) => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { currentUser } = useAuthStore();
@@ -323,7 +325,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
 
       {/* Media Grid */}
       {post.mediaUrls && post.mediaUrls.length > 0 && (
-        <MediaGrid mediaUrls={post.mediaUrls} />
+        <MediaGrid mediaUrls={post.mediaUrls} priority={priority} />
       )}
 
       {/* Stats Bar */}
@@ -360,21 +362,34 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
       <div className="flex items-center justify-between gap-2 pt-2 border-t border-divider-light/60 dark:border-divider-dark">
         <div className="flex items-center gap-2">
           {!isAdmin && (
-            <button
+            <m.button
+              type="button"
               onClick={handleLikeClick}
-              className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              whileTap={{ scale: 0.92 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 24 }}
+              className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                 isLikedLocally
                   ? 'bg-fb-primary/15 text-fb-primary dark:bg-fb-primary/25 dark:text-[#F29A79]'
                   : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#E7E3D9] hover:bg-orbi-oat-hover dark:hover:bg-orbi-oat-dark-hover'
               }`}
             >
-              <ThumbsUp
-                className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                  isLikedLocally ? 'fill-fb-primary dark:fill-[#F29A79]' : ''
-                } ${isLikePopping ? 'scale-125 -rotate-12' : 'scale-100'}`}
-              />
+              <m.span
+                className="inline-flex items-center justify-center"
+                animate={
+                  isLikePopping
+                    ? { scale: [1, 1.38, 0.94, 1.06, 1], rotate: [0, -16, 8, 0] }
+                    : { scale: 1, rotate: 0 }
+                }
+                transition={{ duration: 0.42, ease: 'easeOut' }}
+              >
+                <ThumbsUp
+                  className={`w-3.5 h-3.5 ${
+                    isLikedLocally ? 'fill-fb-primary dark:fill-[#F29A79]' : ''
+                  }`}
+                />
+              </m.span>
               <span>Thích</span>
-            </button>
+            </m.button>
           )}
 
           <button
@@ -427,3 +442,5 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onAuthorClick }) => {
     </article>
   );
 };
+
+export const PostCard = React.memo(PostCardComponent);

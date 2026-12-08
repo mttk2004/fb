@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import { X, Send, Minus, MessageCircle, Trash2, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import { chatApi } from '@/features/chat/api/chatApi';
@@ -48,7 +50,9 @@ export const ChatFloatingBox: React.FC = () => {
     queryKey: ['chat', 'messages', activeTarget?.userId],
     queryFn: () => (activeTarget ? chatApi.getMessages(activeTarget.userId, 0, 50) : Promise.resolve([])),
     enabled: Boolean(activeTarget && isOpen),
-    refetchInterval: 5000,
+    staleTime: 5_000,
+    refetchInterval: isMinimized ? false : 10_000,
+    refetchIntervalInBackground: false,
   });
 
   const sendMutation = useMutation({
@@ -111,7 +115,7 @@ export const ChatFloatingBox: React.FC = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  if (!isOpen || !activeTarget || !currentUser) return null;
+  const shouldRenderBox = Boolean(isOpen && activeTarget && currentUser);
 
   // Sắp xếp tin nhắn theo thứ tự từ cũ đến mới để hiển thị luồng chat
   const sortedMessages = [...messages].sort(
@@ -138,10 +142,17 @@ export const ChatFloatingBox: React.FC = () => {
 
   return (
     <>
-      <div
-        data-testid="chat-floating-box"
-        className="fixed inset-x-2 bottom-16 sm:inset-x-auto sm:bottom-0 sm:right-8 sm:w-[368px] sm:min-w-[368px] sm:max-w-[368px] bg-surface-light dark:bg-surface-dark rounded-2xl sm:rounded-b-none sm:rounded-t-2xl shadow-modal border border-divider-light dark:border-divider-dark z-50 overflow-hidden flex flex-col transition-all duration-200"
-      >
+      <AnimatePresence>
+        {shouldRenderBox && (
+          <m.div
+            key={activeTarget?.userId || 'chat-box'}
+            data-testid="chat-floating-box"
+            initial={{ opacity: 0, y: 24, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+            className="fixed inset-x-2 bottom-16 sm:inset-x-auto sm:bottom-0 sm:right-8 sm:w-[368px] sm:min-w-[368px] sm:max-w-[368px] bg-surface-light dark:bg-surface-dark rounded-2xl sm:rounded-b-none sm:rounded-t-2xl shadow-modal border border-divider-light dark:border-divider-dark z-50 overflow-hidden flex flex-col origin-bottom-right"
+          >
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 bg-orbi-oat dark:bg-orbi-oat-dark border-b border-divider-light dark:border-divider-dark">
           <div
@@ -218,7 +229,13 @@ export const ChatFloatingBox: React.FC = () => {
                 sortedMessages.map((msg) => {
                   const isMe = msg.senderId === currentUser?.userId;
                   return (
-                    <div key={msg.id} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
+                    <m.div
+                      key={msg.id}
+                      initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      transition={{ duration: 0.16, ease: 'easeOut' }}
+                      className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
+                    >
                       <div
                         className={`max-w-[82%] px-3.5 py-2.5 rounded-2xl break-words [overflow-wrap:anywhere] text-[13px] leading-relaxed ${
                           isMe
@@ -234,7 +251,7 @@ export const ChatFloatingBox: React.FC = () => {
                       >
                         {formatRelativeTime(msg.createdAt)}
                       </span>
-                    </div>
+                    </m.div>
                   );
                 })
               )}
@@ -273,7 +290,9 @@ export const ChatFloatingBox: React.FC = () => {
             )}
           </>
         )}
-      </div>
+          </m.div>
+        )}
+      </AnimatePresence>
 
       {/* Modal xác nhận xóa cuộc trò chuyện */}
       <ConfirmModal

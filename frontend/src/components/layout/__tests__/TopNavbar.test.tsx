@@ -92,7 +92,7 @@ describe('TopNavbar Component', () => {
     fireEvent.click(screen.getByRole('button', { name: /Kiệt/i }));
     fireEvent.click(screen.getByRole('button', { name: /Đăng ký Tích Xanh/i }));
 
-    const dialog = screen.getByRole('dialog');
+    const dialog = await screen.findByRole('dialog');
     expect(dialog).toBeInTheDocument();
     const header = container.querySelector('header');
     expect(header?.contains(dialog)).toBe(false);
