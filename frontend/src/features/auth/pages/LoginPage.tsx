@@ -166,7 +166,7 @@ export const LoginPage: React.FC = () => {
               setUsernameOrEmail(e.target.value);
               clearFieldError('username', 'usernameOrEmail');
             }}
-            placeholder="kiettest hoặc name@example.com"
+            placeholder="username hoặc name@example.com"
             className={`w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] placeholder-orbi-muted/60 dark:placeholder-[#8E847A] text-sm transition-all focus:outline-hidden ${
               fieldErrors.username || fieldErrors.usernameOrEmail
                 ? 'border border-[#93000A] focus:ring-2 focus:ring-[#93000A]/25 bg-[#FFDAD6]/20 dark:bg-rose-950/20'
