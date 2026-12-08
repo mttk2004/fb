@@ -24,7 +24,7 @@ services:
     image: redis:7.2-alpine
     container_name: orbi_redis
     restart: unless-stopped
-    mem_limit: 256m
+    mem_limit: 192m
     command:
       - redis-server
       - --requirepass
@@ -32,7 +32,7 @@ services:
       - --appendonly
       - "yes"
       - --maxmemory
-      - 192mb
+      - 128mb
       - --maxmemory-policy
       - allkeys-lru
     environment:
@@ -84,7 +84,7 @@ services:
     image: cgr.dev/chainguard/minio:latest
     container_name: orbi_minio
     restart: unless-stopped
-    mem_limit: 384m
+    mem_limit: 256m
     user: "0:0"
     # Chỉ bind vào loopback 127.0.0.1 để Caddy Reverse Proxy HTTPS (vd: orbi-media.tuankiet.uk)
     ports:
@@ -139,7 +139,7 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
     environment:
-      JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0"
+      JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=60.0"
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD must be provided in production}
@@ -189,9 +189,9 @@ services:
       dockerfile: Dockerfile
     container_name: orbi_auth
     restart: unless-stopped
-    mem_limit: 384m
+    mem_limit: 480m
     environment:
-      JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0"
+      JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=60.0"
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_DB: ${POSTGRES_DB:-orbi_db}
@@ -235,9 +235,9 @@ services:
       dockerfile: Dockerfile
     container_name: orbi_user
     restart: unless-stopped
-    mem_limit: 384m
+    mem_limit: 480m
     environment:
-      JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0"
+      JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=60.0"
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_DB: ${POSTGRES_DB:-orbi_db}
@@ -283,9 +283,9 @@ services:
       dockerfile: Dockerfile
     container_name: orbi_friendship
     restart: unless-stopped
-    mem_limit: 384m
+    mem_limit: 480m
     environment:
-      JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0"
+      JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=60.0"
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_DB: ${POSTGRES_DB:-orbi_db}
@@ -315,9 +315,9 @@ services:
       dockerfile: Dockerfile
     container_name: orbi_post
     restart: unless-stopped
-    mem_limit: 448m
+    mem_limit: 512m
     environment:
-      JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0"
+      JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=60.0"
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_DB: ${POSTGRES_DB:-orbi_db}
@@ -356,9 +356,9 @@ services:
       dockerfile: Dockerfile
     container_name: orbi_media
     restart: unless-stopped
-    mem_limit: 384m
+    mem_limit: 320m
     environment:
-      JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0"
+      JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=60.0"
       MINIO_ENDPOINT: ${MINIO_ENDPOINT:-http://minio:9000}
       MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL:?MINIO_PUBLIC_URL must be provided in production}
       MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-orbi-media}
@@ -383,9 +383,9 @@ services:
       dockerfile: Dockerfile
     container_name: orbi_notification
     restart: unless-stopped
-    mem_limit: 384m
+    mem_limit: 480m
     environment:
-      JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0"
+      JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=60.0"
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_DB: ${POSTGRES_DB:-orbi_db}
@@ -428,7 +428,7 @@ services:
     restart: unless-stopped
     mem_limit: 384m
     environment:
-      JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0"
+      JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=60.0"
       ELASTICSEARCH_URIS: http://elasticsearch:9200
       SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
