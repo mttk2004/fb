@@ -77,7 +77,7 @@ export const ChatConversationsPopover: React.FC<ChatConversationsPopoverProps> =
   return (
     <>
       <div className="fixed inset-0 z-40" onClick={onClose} />
-      <div className="absolute right-0 top-full mt-2 w-90 sm:w-96 rounded-2xl bg-surface-light dark:bg-surface-dark shadow-popover border border-divider-light dark:border-divider-dark z-50 overflow-hidden animate-scale-in">
+      <div className="fixed inset-x-3 top-16 sm:inset-x-auto sm:top-full sm:absolute sm:right-0 sm:mt-2 sm:w-96 rounded-2xl bg-surface-light dark:bg-surface-dark shadow-popover border border-divider-light dark:border-divider-dark z-50 overflow-hidden animate-scale-in">
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3.5 border-b border-divider-light dark:border-divider-dark">
           <h3 className="font-display text-base font-bold text-orbi-ink dark:text-[#F5F1EB] flex items-center gap-2">

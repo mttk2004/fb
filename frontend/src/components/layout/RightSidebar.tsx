@@ -66,6 +66,8 @@ export const RightSidebar: React.FC = () => {
   });
 
   const pendingRequests = pendingData?.content || [];
+  const totalPendingCount = pendingData?.totalElements ?? pendingRequests.length;
+  const visiblePendingRequests = pendingRequests.slice(0, 1);
   const contacts = friendsData?.content || [];
 
   if (!isAuthenticated) return null;
@@ -77,7 +79,7 @@ export const RightSidebar: React.FC = () => {
         <div className="p-4 rounded-2xl bg-surface-light dark:bg-surface-dark border border-divider-light dark:border-divider-dark shadow-card space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="font-display text-sm font-bold text-orbi-ink dark:text-[#F5F1EB]">
-              Lời mời kết bạn
+              Lời mời kết bạn ({totalPendingCount})
             </h3>
             <button
               type="button"
@@ -89,7 +91,7 @@ export const RightSidebar: React.FC = () => {
           </div>
 
           <div className="space-y-3">
-            {pendingRequests.map((req: FriendResponse) => {
+            {visiblePendingRequests.map((req: FriendResponse) => {
               const isVerified = Boolean(req.friend.isVerified);
               return (
                 <div

@@ -138,7 +138,10 @@ export const ChatFloatingBox: React.FC = () => {
 
   return (
     <>
-      <div className="fixed inset-x-2 bottom-16 sm:inset-x-auto sm:bottom-0 sm:right-8 sm:w-92 bg-surface-light dark:bg-surface-dark rounded-2xl sm:rounded-b-none sm:rounded-t-2xl shadow-modal border border-divider-light dark:border-divider-dark z-50 overflow-hidden flex flex-col transition-all duration-200">
+      <div
+        data-testid="chat-floating-box"
+        className="fixed inset-x-2 bottom-16 sm:inset-x-auto sm:bottom-0 sm:right-8 sm:w-[368px] sm:min-w-[368px] sm:max-w-[368px] bg-surface-light dark:bg-surface-dark rounded-2xl sm:rounded-b-none sm:rounded-t-2xl shadow-modal border border-divider-light dark:border-divider-dark z-50 overflow-hidden flex flex-col transition-all duration-200"
+      >
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 bg-orbi-oat dark:bg-orbi-oat-dark border-b border-divider-light dark:border-divider-dark">
           <div
@@ -217,7 +220,7 @@ export const ChatFloatingBox: React.FC = () => {
                   return (
                     <div key={msg.id} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
                       <div
-                        className={`max-w-[82%] px-3.5 py-2.5 rounded-2xl break-words text-[13px] leading-relaxed ${
+                        className={`max-w-[82%] px-3.5 py-2.5 rounded-2xl break-words [overflow-wrap:anywhere] text-[13px] leading-relaxed ${
                           isMe
                             ? 'bg-fb-primary text-white rounded-br-sm'
                             : 'bg-orbi-oat dark:bg-orbi-oat-dark text-orbi-ink dark:text-[#F5F1EB] rounded-bl-sm'

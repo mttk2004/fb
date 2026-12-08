@@ -224,7 +224,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                   className="fixed inset-0 z-40"
                   onClick={() => setIsSearchFocused(false)}
                 />
-                <div className="absolute left-0 top-full mt-2 w-90 sm:w-96 bg-surface-light dark:bg-surface-dark rounded-2xl shadow-popover border border-divider-light dark:border-divider-dark p-2.5 z-50 max-h-96 overflow-y-auto animate-scale-in">
+                <div className="absolute left-0 top-full mt-2 w-[min(92vw,22.5rem)] sm:w-96 bg-surface-light dark:bg-surface-dark rounded-2xl shadow-popover border border-divider-light dark:border-divider-dark p-2.5 z-50 max-h-96 overflow-y-auto animate-scale-in">
                   {/* Search tab switcher */}
                   <div className="flex items-center gap-1 p-1 bg-orbi-oat dark:bg-orbi-oat-dark rounded-full mb-2 border border-divider-light/60 dark:border-divider-dark">
                     <button
