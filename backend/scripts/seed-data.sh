@@ -6,6 +6,13 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
+if [ -f "$ROOT_DIR/.env" ]; then
+    set -a
+    # shellcheck disable=SC1091
+    source "$ROOT_DIR/.env"
+    set +a
+fi
+
 echo "========================================================"
 echo "   Orbi — Tự động làm sạch & nạp dữ liệu mẫu (v3)       "
 echo "========================================================"
@@ -18,7 +25,11 @@ fi
 PG_CONTAINER="orbi_postgres"
 if [ "$(docker ps -q -f name=$PG_CONTAINER)" = "" ]; then
     echo "⚠️ Container $PG_CONTAINER chưa chạy. Đang khởi động hạ tầng..."
-    docker compose -f "$ROOT_DIR/docker/docker-compose.prod.yml" up -d postgres redis elasticsearch
+    if [ -f "$ROOT_DIR/.env" ]; then
+        docker compose -f "$ROOT_DIR/docker/docker-compose.prod.yml" --env-file "$ROOT_DIR/.env" up -d postgres redis elasticsearch
+    else
+        docker compose -f "$ROOT_DIR/docker/docker-compose.yml" up -d postgres redis elasticsearch
+    fi
 fi
 
 echo "⏳ Đang kiểm tra kết nối PostgreSQL..."

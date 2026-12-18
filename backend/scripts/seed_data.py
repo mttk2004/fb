@@ -40,6 +40,35 @@ import uuid
 from collections import defaultdict
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
+# Đảm bảo hiển thị tiếng Việt & emoji không lỗi UnicodeEncodeError trên Windows Console
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
+
+def _load_dotenv_if_present(env_path: str) -> None:
+    """Tự động nạp backend/.env (không ghi đè biến đã export sẵn trong shell)."""
+    if not os.path.isfile(env_path):
+        return
+    with open(env_path, "r", encoding="utf-8") as fh:
+        for raw_line in fh:
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, val = line.split("=", 1)
+            key = key.strip()
+            val = val.strip()
+            if len(val) >= 2 and val[0] == val[-1] and val[0] in ('"', "'"):
+                val = val[1:-1]
+            if key and key not in os.environ:
+                os.environ[key] = val
+
+
+_load_dotenv_if_present(
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".env"))
+)
+
 # ==============================================================================
 # CẤU HÌNH MẶC ĐỊNH
 # ==============================================================================
